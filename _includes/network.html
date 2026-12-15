@@ -65,6 +65,13 @@
     <button data-add="Client">+ Client</button>
     <button data-add="Server">+ DHCP server</button>
     <button data-add="AP">+ Wi-Fi AP</button>
+    <button id="net-wifi" aria-controls="wifi-qr">
+      <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+        <path fill-rule="evenodd" d="M0 0h7v7H0zm2 2v3h3V2zM9 0h7v7H9zm2 2v3h3V2zM0 9h7v7H0zm2 2v3h3v-3z"/>
+        <path d="M9 9h3v3H9zm5 0h2v5h-2zm-2 3h2v2h-2zm-3 2h2v2H9zm5 0h2v2h-2z"/>
+      </svg>
+      Wi-Fi QR
+    </button>
     <select id="net-example" aria-label="Load example">
       <option value="">Examples</option>
       <option value="wifi">Wi-Fi and DHCP</option>
@@ -72,6 +79,35 @@
       <option value="routed">Two routers</option>
     </select>
     <button id="net-clear">Clear</button>
+  </div>
+  <div id="wifi-qr" hidden>
+    <div class="wifi-fields">
+      <button id="wifi-back">← Back to network</button>
+      <h3>Wi-Fi QR code</h3>
+      <label>Network name (SSID)
+        <input id="wifi-name" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+      </label>
+      <label>Security
+        <select id="wifi-security">
+          <option value="WPA">WPA / WPA2 Personal</option>
+          <option value="nopass">Open network</option>
+        </select>
+      </label>
+      <div id="wifi-secret">
+        <label for="wifi-password">Password</label>
+        <div class="wifi-password-row">
+          <input type="password" id="wifi-password" autocomplete="new-password" spellcheck="false" autocapitalize="off" autocorrect="off">
+          <button id="wifi-generate">Generate</button>
+        </div>
+        <label><input type="checkbox" id="wifi-show">Show password</label>
+      </div>
+      <label><input type="checkbox" id="wifi-hidden">Hidden network</label>
+    </div>
+    <div class="wifi-preview">
+      <canvas hidden aria-label="Wi-Fi QR code"></canvas>
+      <output role="status"></output>
+      <button id="wifi-download" disabled>Download PNG</button>
+    </div>
   </div>
   <div class="net-workspace">
     <div class="net-left">

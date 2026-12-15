@@ -119,7 +119,7 @@ dialog:has(#netlab) {
 .net-test { padding: 15px var(--space); border-top: 1px solid var(--line); }
 .net-pair { align-items: end; }
 .net-pair label { flex: 1; }
-#netlab #net-ping {
+#netlab :is(#net-ping, #wifi-download) {
   background: var(--accent);
   border: none;
   padding: 0 25px;
@@ -127,8 +127,8 @@ dialog:has(#netlab) {
   color: #052317;
   font-weight: 640;
 }
-#netlab #net-ping:hover { background: #92ffd5; }
-#net-ping:disabled { opacity: .5; cursor: default; }
+#netlab :is(#net-ping, #wifi-download):enabled:hover { background: #92ffd5; }
+#net-ping:disabled, #wifi-download:disabled { opacity: .5; cursor: default; }
 #net-result { min-height: 22px; margin-top: 10px; line-height: 1.65; font-size: 13px; color: #c2d2dc; }
 #net-result strong { color: var(--accent); margin-right: 10px; font-weight: 600; }
 #net-result[data-state=failed] strong { color: #ff9988; }
@@ -164,6 +164,26 @@ dialog:has(#netlab) {
 #net-pool label { grid-template-columns: 107px 1fr; align-items: center; }
 #net-pool output { margin: 0; }
 #netlab #net-check { height: 36px; padding: 0 10px; }
+#netlab #net-wifi { display: flex; align-items: center; gap: 7px; color: var(--accent); }
+#net-wifi svg { width: 14px; height: 14px; }
+#wifi-qr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.wifi-fields, .wifi-preview {
+  display: grid;
+  align-content: center;
+  padding: clamp(18px, 4vw, 56px);
+  gap: 16px;
+  min-width: 0;
+}
+.wifi-fields { background: #151c22; }
+#netlab #wifi-back { justify-self: start; padding: 4px 0; background: none; border: 0; color: var(--accent); }
+.wifi-fields h3 { font-size: 22px; letter-spacing: -.03em; }
+.wifi-password-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 4px 0 12px; }
+#wifi-qr label:has([type=checkbox]) { display: flex; align-items: center; gap: 9px; }
+#wifi-qr input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.wifi-preview { justify-items: center; text-align: center; background: radial-gradient(#1c323a, #0b1116 80%); }
+.wifi-preview output { color: #b7cacf; font-size: 13px; }
+.wifi-preview output:empty { display: none; }
+.wifi-preview canvas { width: min(100%, 252px); height: auto; image-rendering: pixelated; }
 .net-pair select { text-overflow: ellipsis; }
 .net-route span { font-size: 13px; color: #a7b6bd; }
 .net-route { display: grid; grid-template-columns: 1.15fr 1fr 30px; gap: 5px; margin-top: 5px; }
@@ -177,6 +197,10 @@ dialog:has(#netlab) {
   #net-map { min-height: 325px; }
   #netlab :is(input, select) { font-size: 16px; }
   #netlab :is(#net-ping,#net-check) { min-height: 40px; }
+  #wifi-qr { grid-template-columns: 100%; }
+  .wifi-fields, .wifi-preview { gap: 12px; padding: 16px var(--space); }
+  .wifi-fields h3 { margin: 0; }
+  .wifi-preview canvas { width: min(100%, 196px); }
 }
 @media (max-width: 580px) {
   .net-heading h2 { font-size: 19px; }

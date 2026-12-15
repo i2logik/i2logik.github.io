@@ -442,6 +442,17 @@ panel.querySelector("#net-clear").onclick = () => {
   selected = null;
   render();
 };
+panel.querySelector("#net-wifi").onclick = async () => {
+  const point = selected?.type === "AP" ? selected : selected?.ports.find(port => port.wireless)?.peer?.node;
+  try {
+    const { openWifi } = await import("./wifi.js?v=1");
+    if (panel.closest("dialog[open]")) openWifi(point?.ssid ?? nodes.find(node => node.type === "AP")?.ssid ?? "");
+  } catch (error) {
+    clearTest();
+    status.textContent = "Could not load the QR tool. Reload the page and try again.";
+    console.error(error);
+  }
+};
 check.onclick = () => {
   clearTest();
   const issues = checkNetwork(nodes);
