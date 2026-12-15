@@ -32,7 +32,7 @@ function start() {
   }
 
   const log = run();
-  assert.match(log, /Linux 6\.1\.195 riscv32\nlab@i2logik:~\$ $/);
+  assert.match(log, /Linux 6\.1\.195\nlab@devboard:~\$ $/);
   return run;
 }
 
@@ -43,6 +43,7 @@ test("the emulator imports only console I/O and shutdown", () => {
 
 test("Linux boots with a restricted account and no network or disk utilities", () => {
   const run = start();
+  assert.match(run("hostname"), /\ndevboard\n/);
   assert.match(run("id"), /uid=1000\(lab\) gid=1000\(lab\)/);
   assert.match(run("ulimit -Hu"), /\n16\n/);
   assert.match(run("ulimit -Hn"), /\n256\n/);

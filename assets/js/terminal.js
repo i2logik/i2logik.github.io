@@ -4,7 +4,7 @@ const serial = document.querySelector("#serial");
 const assets = new URL("../lab/", import.meta.url);
 
 export function startLinux(onStop) {
-  const worker = new Worker(new URL("worker.js?v=2", assets));
+  const worker = new Worker(new URL("worker.js?v=3", assets));
   const frame = document.createElement("iframe");
   let timeout;
   let ready = false;
@@ -45,8 +45,8 @@ export function startLinux(onStop) {
     }
   };
   frame.sandbox = "allow-scripts";
-  frame.title = "RISC-V Linux console";
-  frame.src = new URL("console.html?v=2", assets);
+  frame.title = "Devboard Linux console";
+  frame.src = new URL("console.html?v=3", assets);
   frame.addEventListener("load", () => {
     if (stopped) return;
     const channel = new MessageChannel();

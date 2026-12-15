@@ -1,8 +1,8 @@
 # Lab VM
 
 GitHub Pages serves the files in `assets/lab` directly. In Serial, select
-`/dev/ttyUSB0` and press Connect. This virtual USB adapter needs no hardware
-or browser permission. It stays connected if the board loses power.
+`/dev/ttyUSB0 · Devboard` and press Connect. The virtual USB adapter needs
+no hardware or browser permission. It stays connected if the board loses power.
 
 Minimising Serial or returning to the room pauses Linux. Disconnecting,
 closing Serial or losing board power discards the guest and its files.

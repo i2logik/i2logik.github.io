@@ -27,7 +27,7 @@ async function download(path) {
 }
 
 async function boot() {
-  const [wasm, file] = await Promise.all([download("rv32.wasm"), download("linux.gz?v=2")]);
+  const [wasm, file] = await Promise.all([download("rv32.wasm"), download("linux.gz?v=3")]);
   const { instance } = await WebAssembly.instantiate(wasm, { env });
   let image = file;
   if (file[0] === 31 && file[1] === 139) {
@@ -53,7 +53,7 @@ function tick() {
     if (!ready) {
       if (!tail) postMessage({ started: true });
       tail += output;
-      ready = tail.includes("lab@i2logik:~$");
+      ready = tail.includes("lab@devboard:~$");
       if (ready) postMessage({ ready });
       tail = tail.slice(-32);
     }
