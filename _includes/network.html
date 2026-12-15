@@ -68,6 +68,7 @@
     <select id="net-example" aria-label="Load example">
       <option value="">Examples</option>
       <option value="wifi">Wi-Fi and DHCP</option>
+      <option value="dual">Ethernet + Wi-Fi</option>
       <option value="routed">Two routers</option>
     </select>
     <button id="net-clear">Clear</button>
@@ -91,13 +92,14 @@
     <aside id="net-settings">
       <div class="net-title"><h3></h3><button id="net-delete">Remove</button></div>
       <div id="net-ports"></div>
-      <div id="net-client">
-        <label>Address assignment<select id="net-mode">
+      <template id="net-client">
+        <select>
           <option value="manual">Static</option>
           <option value="auto">DHCP</option>
-        </select></label>
-        <output id="net-lease"></output>
-      </div>
+        </select>
+        <output></output>
+        <label>Gateway<input placeholder="None" inputmode="decimal" autocomplete="off"></label>
+      </template>
       <div id="net-radio">
         <label>Wi-Fi name (SSID)<input id="net-ssid" maxlength="32" autocomplete="off"></label>
         <label><input type="checkbox" id="radio-on">Enable radio</label>

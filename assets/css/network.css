@@ -148,10 +148,14 @@ dialog:has(#netlab) {
   padding-block: 11px;
   border-bottom: 1px solid var(--line);
 }
-.net-port input { grid-column: 1 / -1; }
+.net-port:not(.net-interface) input, .net-interface b, .net-interface label { grid-column: 1 / -1; }
+.net-interface b { font-weight: 560; color: #d3e2ea; }
+.net-interface label { grid-template-columns: 103px 1fr; gap: 7px; align-items: center; }
+#net-settings .net-interface output { align-self: center; margin: 0; overflow-wrap: anywhere; line-height: 1.35; }
+#net-settings .net-interface input:read-only { background-color: transparent; border-color: var(--line); }
 #netlab .net-port button { font: 13px var(--mono); color: #ff9988; padding: 6px 2px; }
 #netlab .net-port [aria-pressed=true] { color: #78e9bb; }
-#net-gateway, #net-static, #net-radio, #net-server, #net-client { margin-top: 14px; }
+#net-gateway, #net-static, #net-radio, #net-server { margin-top: 14px; }
 #net-settings label:has([type=checkbox]) { display: flex; align-items: center; gap: 8px; margin-block: 10px; color: var(--text); }
 #net-settings input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
 #net-settings input:read-only { color: #a9c9c7; }

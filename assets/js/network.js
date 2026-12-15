@@ -1,6 +1,6 @@
 import {
-  assignLeases, checkNetwork, connect, device, example, isBridge, join, ping, wirelessExample
-} from "./routing.js?v=2";
+  assignLeases, checkNetwork, connect, device, dualExample, example, isBridge, join, ping, wirelessExample
+} from "./routing.js?v=3";
 
 const panel = document.querySelector("#netlab");
 const map = panel.querySelector("#net-map");
@@ -14,7 +14,6 @@ const to = panel.querySelector("#net-to");
 const test = panel.querySelector("#net-ping");
 const status = panel.querySelector("#net-result");
 const compact = matchMedia("(max-width: 580px)");
-const mode = panel.querySelector("#net-mode");
 const ssid = panel.querySelector("#net-ssid");
 const radio = panel.querySelector("#radio-on");
 const isolation = panel.querySelector("#net-isolate");
@@ -25,7 +24,8 @@ const examples = panel.querySelector("#net-example");
 const check = panel.querySelector("#net-check");
 let nodes = wirelessExample();
 let selected = nodes[0];
-let endpoints = [];
+let sources = [];
+let targets = [];
 let result;
 
 function line(start, end, style) {
@@ -68,32 +68,51 @@ function clearTest() {
   drawLinks();
 }
 
+function portOption(port) {
+  const name = port.node.name + (port.node.ports.length > 1 ? " " + port.name : "");
+  return new Option(name + (port.address && !compact.matches ? " · " + port.address.split("/")[0] : ""));
+}
+
 function updateEndpoints() {
-  const previousFrom = endpoints[from.selectedIndex];
-  const previousTo = endpoints[to.selectedIndex];
-  endpoints = nodes.filter(node => !isBridge(node)).flatMap(node => node.ports);
-  for (const select of [from, to]) {
-    select.replaceChildren();
-    for (const port of endpoints) {
-      const name = port.node.name + (port.node.type === "Router" ? " " + port.name : "");
-      select.add(new Option(name + (port.address && !compact.matches ? " · " + port.address.split("/")[0] : "")));
+  const previousFrom = sources[from.selectedIndex];
+  const previousTo = targets[to.selectedIndex];
+  sources = [];
+  targets = [];
+  from.replaceChildren();
+  to.replaceChildren();
+  for (const node of nodes) {
+    if (isBridge(node)) continue;
+    let ports = node.ports;
+    if (node.type === "Client") {
+      ports = ports.filter(port => port.peer || port.address || port.automatic);
+      if (!ports.length) ports = [node.ports[0]];
+      sources.push(node);
+      from.add(ports.length > 1 ? new Option(node.name + " · Auto") : portOption(ports[0]));
+    }
+    for (const port of ports) {
+      targets.push(port);
+      to.add(portOption(port));
+      if (node.type === "Client" && ports.length === 1) continue;
+      sources.push(port);
+      from.add(portOption(port));
     }
   }
-  from.selectedIndex = endpoints.includes(previousFrom) ? endpoints.indexOf(previousFrom) : 0;
-  to.selectedIndex = endpoints.includes(previousTo) ? endpoints.indexOf(previousTo) : 1;
-  if (from.selectedIndex === to.selectedIndex) {
-    to.selectedIndex = endpoints.findIndex(p => p.node !== endpoints[from.selectedIndex]?.node);
-  }
+  from.selectedIndex = sources.includes(previousFrom) ? sources.indexOf(previousFrom)
+    : Math.max(0, sources.indexOf(previousFrom?.node));
+  const source = sources[from.selectedIndex];
+  const origin = source?.node || source;
+  to.selectedIndex = targets.includes(previousTo) ? targets.indexOf(previousTo)
+    : targets.findIndex(port => port.node !== origin);
   clearTest();
   check.disabled = !nodes.length;
-  test.disabled = !endpoints.some(p => p.node !== endpoints[0].node);
+  test.disabled = !targets.some(port => port.node !== origin);
 }
 
 function runTest() {
-  const source = endpoints[from.selectedIndex];
-  const target = endpoints[to.selectedIndex];
+  const source = sources[from.selectedIndex];
+  const target = targets[to.selectedIndex];
   clearTest();
-  if (!source || !target || source.node === target.node) {
+  if (!source || !target || (source.node || source) === target.node) {
     status.textContent = "Choose two different devices.";
     return;
   }
@@ -109,14 +128,18 @@ function runTest() {
     map.querySelectorAll(".net-device")[index].classList.add("blocked");
   }
   const path = document.createElement("div");
-  const format = nodes => nodes.map(node => node.name).join(" → ");
-  path.textContent = format(result.request);
+  const format = (nodes, start, end) => nodes.map(node => {
+    const port = node === start?.node ? start : node === end?.node ? end : null;
+    return node.name + (port && node.type === "Client" ? " " + port.name : "");
+  }).join(" → ");
+  path.textContent = format(result.request, result.source, target);
   status.append(path);
   if (result.reply.length) {
     const back = document.createElement("div");
     const reversed = [...result.request].reverse();
-    back.textContent = format(reversed) === format(result.reply)
-      ? "Reply returned along the same path." : "Reply · " + format(result.reply);
+    const reply = format(result.reply, result.returnPort, result.source);
+    back.textContent = format(reversed, target, result.source) === reply
+      ? "Reply returned along the same path." : "Reply · " + reply;
     status.append(back);
   }
   drawLinks();
@@ -166,9 +189,18 @@ function addIcon(node) {
 }
 
 function showLeases() {
+  if (selected?.type === "Client") {
+    ports.querySelectorAll(".net-interface").forEach((row, index) => {
+      const port = selected.ports[index];
+      const lease = row.querySelector("output");
+      if (!lease || !port.automatic) return;
+      lease.textContent = port.leaseError || port.address + "\n" + port.server.name;
+      row.querySelector("label input").value = port.gateway;
+    });
+  }
   if (selected?.pool?.enabled) {
-    const leases = nodes.filter(node => node.automatic && node.server === selected);
-    const rows = leases.map(client => client.name + " · " + client.ports[0].address);
+    const leases = nodes.flatMap(node => node.ports).filter(port => port.server === selected);
+    const rows = leases.map(port => port.node.name + " " + port.name + " · " + port.address);
     panel.querySelector("#net-leases").textContent = rows.join("\n") || "No leases";
   }
 }
@@ -181,9 +213,10 @@ function updateLabels() {
     const label = buttons[i].querySelector("small");
     const up = node.ports.filter(port => port.up);
     const active = up.filter(port => port.peer?.up);
-    const address = up.find(port => port.address)?.address;
+    const address = active.find(port => port.address)?.address || up.find(port => port.address)?.address;
     if (node.type === "AP") label.textContent = node.radio ? node.ssid || "No SSID" : "Radio off";
     else if (!up.length) label.textContent = "Down";
+    else if (node.type === "Client" && active.length > 1) label.textContent = "LAN + Wi-Fi";
     else if (node.type === "Client" || node.type === "Server") label.textContent = address?.split("/")[0] || "No IP";
     else label.textContent = active.length + " / " + node.ports.length + " ports";
   });
@@ -204,6 +237,39 @@ function field(label, object, key, hint) {
   return input;
 }
 
+function clientSettings(row, port) {
+  const controls = panel.querySelector("#net-client").content.cloneNode(true);
+  const mode = controls.querySelector("select");
+  mode.setAttribute("aria-label", port.name + " address assignment");
+  mode.value = port.automatic ? "auto" : "manual";
+  mode.onchange = () => {
+    port.automatic = mode.value === "auto";
+    if (port.automatic) {
+      port.manualAddress = port.address;
+      port.manualGateway = port.gateway;
+    } else {
+      port.address = port.manualAddress || "";
+      port.gateway = port.manualGateway || "";
+      port.server = null;
+      port.leaseError = "";
+    }
+    updateLabels();
+    inspect();
+  };
+  if (!port.automatic) {
+    controls.querySelector("output").replaceWith(field(port.name + " IPv4 address and prefix", port, "address", "IPv4 / prefix"));
+  }
+  const gatewayField = controls.querySelector("label input");
+  gatewayField.setAttribute("aria-label", port.name + " gateway");
+  gatewayField.value = port.gateway;
+  gatewayField.readOnly = port.automatic;
+  gatewayField.oninput = () => {
+    port.gateway = gatewayField.value.trim();
+    clearTest();
+  };
+  row.append(controls);
+}
+
 function inspect() {
   settings.hidden = !selected;
   if (!selected) return;
@@ -215,6 +281,12 @@ function inspect() {
   for (const port of selected.ports) {
     const row = document.createElement("div");
     row.className = "net-port";
+    if (client) {
+      row.classList.add("net-interface");
+      const heading = document.createElement("b");
+      heading.textContent = port.wireless ? "Wi-Fi" : "Ethernet";
+      row.append(heading);
+    }
     const state = document.createElement("button");
     state.setAttribute("aria-pressed", port.up);
     state.textContent = port.name + (port.up ? " · Up" : " · Down");
@@ -226,37 +298,28 @@ function inspect() {
     row.append(state);
     const cable = document.createElement("select");
     cable.setAttribute("aria-label", port.name + " connection");
-    cable.add(new Option(port.peer ? "Disconnect" : "Connect to…"));
-    const peers = nodes.filter(node => node !== selected).flatMap(node => node.ports)
-      .filter(other => !other.peer || other === port.peer);
+    cable.add(new Option(port.peer ? "Disconnect" : port.wireless ? "Join Wi-Fi…" : "Connect to…"));
+    const peers = port.wireless ? nodes.filter(node => node.type === "AP")
+      : nodes.filter(node => node !== selected).flatMap(node => node.ports)
+        .filter(other => !other.wireless && (!other.peer || other === port.peer));
     for (const peer of peers) {
-      cable.add(new Option(peer.node.name + " · " + peer.name));
+      const label = port.wireless ? peer.ssid + " (" + peer.name + ")" : peer.node.name + " · " + peer.name;
+      cable.add(new Option(label));
     }
-    const accessPoints = client ? nodes.filter(node => node.type === "AP") : [];
-    for (const point of accessPoints) {
-      cable.add(new Option("Wi-Fi · " + point.ssid + " (" + point.name + ")"));
-    }
-    if (port.peer?.wireless) cable.selectedIndex = 1 + peers.length + accessPoints.indexOf(port.peer.node);
-    else cable.selectedIndex = peers.indexOf(port.peer) + 1;
+    cable.selectedIndex = peers.indexOf(port.wireless ? port.peer?.node : port.peer) + 1;
     cable.onchange = () => {
-      const index = cable.selectedIndex - 1;
-      if (index >= peers.length) join(port, accessPoints[index - peers.length]);
-      else connect(port, peers[index] || null);
+      const peer = peers[cable.selectedIndex - 1];
+      if (port.wireless && peer) join(port, peer);
+      else connect(port, peer || null);
       updateLabels();
       inspect();
     };
     row.append(cable);
-    if (!bridge && !selected.automatic) {
+    if (client) clientSettings(row, port);
+    else if (!bridge) {
       row.append(field(port.name + " IPv4 address and prefix", port, "address", "IPv4 / prefix"));
     }
     ports.append(row);
-  }
-  panel.querySelector("#net-client").hidden = !client;
-  mode.value = selected.automatic ? "auto" : "manual";
-  const lease = panel.querySelector("#net-lease");
-  lease.hidden = !selected.automatic;
-  if (selected.automatic) {
-    lease.textContent = selected.leaseError || selected.ports[0].address + " from " + selected.server.name;
   }
   panel.querySelector("#net-radio").hidden = !ap;
   if (ap) {
@@ -266,9 +329,8 @@ function inspect() {
     const clients = selected.stations.map(port => port.peer.node.name);
     panel.querySelector("#net-stations").textContent = clients.join(", ") || "No clients";
   }
-  gateway.hidden = bridge;
+  gateway.hidden = bridge || client;
   const gatewayField = gateway.querySelector("input");
-  gatewayField.readOnly = Boolean(selected.automatic);
   gatewayField.value = selected.gateway;
   panel.querySelector("#net-server").hidden = !selected.pool;
   if (selected.pool) {
@@ -278,8 +340,8 @@ function inspect() {
     serving.replaceChildren(...selected.ports.map(port => new Option(port.name)));
     serving.selectedIndex = selected.pool.port;
     for (const input of poolInputs) input.value = selected.pool[input.dataset.pool];
-    showLeases();
   }
+  showLeases();
   panel.querySelector("#net-static").hidden = selected.type !== "Router";
   routes.replaceChildren();
   if (selected.routes.length) {
@@ -329,19 +391,6 @@ function add(type) {
   render();
 }
 
-mode.onchange = () => {
-  selected.automatic = mode.value === "auto";
-  if (selected.automatic) {
-    selected.manualAddress = selected.ports[0].address;
-    selected.manualGateway = selected.gateway;
-  } else {
-    selected.ports[0].address = selected.manualAddress || "";
-    selected.gateway = selected.manualGateway || "";
-    selected.server = null;
-  }
-  updateLabels();
-  inspect();
-};
 ssid.oninput = () => {
   selected.ssid = ssid.value.trim();
   updateLabels();
@@ -408,7 +457,8 @@ check.onclick = () => {
 };
 examples.onchange = () => {
   if (!examples.value) return;
-  nodes = examples.value === "wifi" ? wirelessExample() : example();
+  const load = { wifi: wirelessExample, dual: dualExample, routed: example };
+  nodes = load[examples.value]();
   examples.value = "";
   selected = nodes[0];
   render();
