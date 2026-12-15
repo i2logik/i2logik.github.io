@@ -594,6 +594,13 @@ dialog:has(#full-scale:checked) { width: 96vw; }
   #portfolio .sheet { padding-inline: 4%; }
 }
 
+.uart {
+  position: absolute;
+  left: 24.77%;
+  top: 38.56%;
+  width: 31.31%;
+  pointer-events: none;
+}
 .sign {
   position: absolute;
   left: 43.94%;

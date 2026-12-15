@@ -48,6 +48,7 @@ function update() {
   meter.lastElementChild.textContent = (volts / loadOhms).toFixed(3) + " A";
   bench.classList.toggle("output-off", !enabled);
   bench.classList.toggle("brownout", enabled && volts < brownoutVoltage);
+  bench.dispatchEvent(new Event("powerchange"));
   output.textContent = enabled ? "Output on" : "Output off";
   output.setAttribute("aria-pressed", enabled);
   if (!knob) return;

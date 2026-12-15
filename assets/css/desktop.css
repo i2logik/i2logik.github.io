@@ -40,8 +40,7 @@
   color: #e1fff2;
   font: clamp(13px, 1.45vw, 20px)/1.4 var(--mono);
 }
-#boot { position: absolute; color: #c4eadc; font: 15px var(--mono); }
-.vm-links { display: flex; gap: 16px; font-size: 12px; padding: 4px 6px 0; }
+.vm-links { display: flex; gap: 16px; }
 .vm-links a:hover { color: #124c54; text-decoration: underline; }
 #screen { container-type: size; }
 #desktop {
@@ -210,15 +209,18 @@
 #desktop .taskbar button:active { box-shadow: var(--inset); }
 #desktop .taskbar button[data-app=desk] { border-right: 2px groove #ffffe9; }
 .taskbar time { margin-left: auto; padding: 4px 10px; white-space: pre; text-align: center; box-shadow: var(--inset); font-size: 13px; }
-#shell { left: 12%; right: 12%; }
-#shell.maximised, .window.maximised { inset: var(--top) 0 var(--bottom); }
-.window .console { grid-template-columns: minmax(0,1fr); }
-#serial-display { min-width: 0; width: 100%; }
+.window.maximised { inset: var(--top) 0 var(--bottom); }
+.window .console { grid-template: minmax(0,1fr) / minmax(0,1fr); }
+#serial[data-board] :is(.serial-tools label, #custom-baud, #serial-display, .serial-status span),
+#serial:not([data-board]) :is(#display, .vm-links) { display: none; }
+#serial[data-board]:not([data-connected]) #serial-clear { visibility: hidden; }
+#serial-display { display: grid; min-width: 0; min-height: 0; width: 100%; height: 100%; }
 #serial-display .xterm { width: fit-content; margin: auto; }
 .serial-tools, .serial-status, .serial-tools label { display: flex; flex-wrap: wrap; align-items: center; color: inherit; gap: 8px; }
 .serial-tools { padding: 4px 2px 7px; }
 .serial-tools label { gap: 5px; font-size: inherit; }
-#desktop #baud, #desktop #custom-baud, #line-end { width: 114px; padding: 6px; color: black; background: #fffffa; font: inherit; border: 0; border-radius: 0; box-shadow: var(--inset); }
+#desktop #baud, #desktop #custom-baud, #line-end, #serial-port { width: 114px; padding: 6px; color: black; background: #fffffa; font: inherit; border: 0; border-radius: 0; box-shadow: var(--inset); }
+#serial-port { width: 197px; }
 #line-end { width: 79px; }
 #desktop .serial-tools button { min-height: 28px; }
 #serial-connect { min-width: 94px; }
@@ -245,7 +247,7 @@
   #computer { width: 98vw; --screen-width: calc(98vw - 2 * var(--bezel) - 2px); }
 }
 @container (max-width: 880px) or (max-height: 485px) {
-  #shell, .window { inset: var(--top) 0 var(--bottom); }
+  .window { inset: var(--top) 0 var(--bottom); }
   .window:not(#player) .titlebar { cursor: var(--arrow, default); }
   #player { inset: 14% auto auto 50%; }
   .taskbar button span { display: none; }
@@ -266,14 +268,23 @@
   .serial-tools { gap: 4px 8px; }
   #serial-connect { min-width: 80px; }
   #serial-clear { margin-left: 0; }
+  #serial-port { width: 166px; }
+  #serial[data-board] #serial-port { flex: 1; max-width: 202px; min-width: 0; }
   .serial-status { font-size: 11px; }
   .serial-status > * { padding: 5px; }
 }
 @container (orientation: portrait) {
   #desktop::before { background-size: 60% auto, 146cqh 100%; }
 }
+@container (max-width: 330px), (max-height: 270px) {
+  .serial-tools { gap: 4px; }
+  #desktop .serial-tools button { padding-inline: 5px; }
+  #serial-connect { min-width: 74px; }
+  #desktop #baud { width: 90px; }
+  #serial-port { padding-inline: 3px; }
+}
 @container (max-width: 500px) and (max-height: 560px) {
-  .shortcuts { left: 4px; right: 4px; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .shortcuts { left: 4px; right: 4px; grid-template-columns: repeat(3, 1fr); gap: 2px; }
   #desktop .shortcuts button { padding-inline: 0; }
   .shortcuts span { font-size: 12px; }
 }

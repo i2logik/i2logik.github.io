@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 148">
+  <defs>
+    <linearGradient id="plug" x2=".2" y2="1">
+      <stop stop-color="#56616b"/>
+      <stop offset=".18" stop-color="#343f49"/>
+      <stop offset=".74" stop-color="#161b24"/>
+      <stop offset="1" stop-color="#0d1116"/>
+    </linearGradient>
+    <linearGradient id="sleeve" x2="0" y2="1">
+      <stop stop-color="#74c4c7" stop-opacity=".75"/>
+      <stop offset=".12" stop-color="#50a6aa" stop-opacity=".25"/>
+      <stop offset=".65" stop-color="#064659" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#011521" stop-opacity=".86"/>
+    </linearGradient>
+    <filter id="shadow" x="-12%" y="-30%" width="124%" height="190%">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+    <path id="usb" d="M626 60C640 85 576 82 542 79S465 82 414 74C374 68 360 38 314 52L287 60"/>
+    <path id="ground" d="M70 74C67 34 103 47 133 54S199 55 238 66"/>
+    <path id="rx" d="M78 74C77 41 105 40 148 65S196 73 239 70"/>
+    <path id="tx" d="M86 74C87 48 115 57 143 69S208 86 241 74"/>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <g transform="translate(2 5)" stroke="#02060b" opacity=".8" filter="url(#shadow)">
+      <use href="#usb" stroke-width="10"/>
+      <path d="M240 73L286 61" stroke-width="21"/>
+      <g stroke-width="4.5">
+        <use href="#ground"/><use href="#rx"/><use href="#tx"/>
+      </g>
+    </g>
+    <use href="#usb" stroke="#080c13" stroke-width="8"/>
+    <use href="#usb" stroke="#212934" stroke-width="5" y="-1"/>
+    <use href="#usb" stroke="#5c7582" stroke-opacity=".64" stroke-width="1.6" y="-2.5"/>
+  </g>
+  <g stroke="#05090f" stroke-linejoin="round">
+    <path fill="#b4b7b1" d="M607 37H624L627 42H610Z"/>
+    <path fill="url(#plug)" d="M615 49L625 47L632 60L622 63Z"/>
+    <path fill="#090f17" d="M605 39L612 53L614 59H634L633 52L627 39Z"/>
+    <path fill="url(#plug)" stroke="#38434d" d="M605 39H626L633 52H612Z"/>
+    <path d="M624 60L630 58M623 58L629 56" fill="none" stroke="#475560"/>
+  </g>
+  <g fill="none" stroke-width="4.4">
+    <use href="#ground" stroke="#15171a"/>
+    <use href="#ground" y="-1.2" stroke="#58616a" stroke-width="1.5"/>
+    <use href="#rx" stroke="#994220"/>
+    <use href="#rx" y="-1" stroke="#f39a42" stroke-width="2.4"/>
+    <use href="#tx" stroke="#1c555d"/>
+    <use href="#tx" y="-1" stroke="#5bbebe" stroke-width="2.4"/>
+  </g>
+  <path fill="url(#plug)" stroke="#03090e" d="M66 90V72H73V90ZM74 90V72H81V90ZM82 90V72H89V90Z"/>
+  <g transform="matrix(1 -.23 .37 .85 230 61)">
+    <path d="M54 9H75V19H54Z" fill="url(#plug)"/>
+    <path stroke="#0a0c0e" stroke-width="1.6" d="M67 9V19M70 9V19M73 9V19"/>
+    <rect width="55" height="27" x="8" y="3" rx="3" fill="#050f16"/>
+    <rect width="57" height="26" x="7" rx="3" fill="#0b5360" stroke="#072431"/>
+    <path stroke="#dea858" stroke-width="2" d="M1 8H19M1 14H19M1 20H19"/>
+    <path d="M-4 6H10V22H-4Z" fill="#121822"/>
+    <path stroke="#3c4653" d="M-4 7H10M-4 12H10M-4 18H10"/>
+    <path d="M25 4H40M25 22H40" stroke="#ced1bd" stroke-width="4" stroke-dasharray="1.5 1.3"/>
+    <rect width="18" height="14" x="23" y="6" rx="1" fill="#171c22"/>
+    <rect width="5" height="11" x="49" y="8" rx="2" fill="#bdc1bb"/>
+    <path stroke="#efd995" stroke-width="2" d="M16 6H20M16 20H20M43 6H47M43 19H47"/>
+    <rect width="57" height="26" x="7" rx="3" fill="url(#sleeve)" stroke="#538e99"/>
+    <rect x="13" y="10" width="4" height="3" fill="#fcad51"/>
+  </g>
+</svg>

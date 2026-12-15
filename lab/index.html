@@ -12,6 +12,7 @@ header:
     <div class="panorama">
       <div class="room" id="bench">
         <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser" fetchpriority="high" draggable="false">
+        <img class="uart" src="{{ '/assets/images/usb-uart.svg' | relative_url }}" alt="USB serial adapter connecting the workstation to the RISC-V board" draggable="false">
         <img class="sign" src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="" draggable="false">
         <div class="crt">
           <h1>i2logik <span>Embedded Systems</span></h1>
@@ -144,7 +145,7 @@ header:
   </form>
 </dialog>
 <script src="{{ '/assets/lab/xterm.js' | relative_url }}?v=6.0.0"></script>
-{% assign modules = "lab,terminal,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
+{% assign modules = "lab,desktop,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
 {% for module in modules %}
 <script type="module" src="{{ '/assets/js/' | append: module | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endfor %}
