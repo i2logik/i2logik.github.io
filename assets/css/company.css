@@ -62,16 +62,21 @@ header { border-bottom: 1px solid var(--rule); }
 nav { --gap: clamp(24px, 3vw, 56px); font-size: 15px; font-weight: 500; }
 nav a { padding-block: 10px; }
 nav a + a { margin-left: var(--gap); }
-nav .lab-link + a { margin-left: min(12px, var(--gap)); }
-nav .lab-link, nav a:last-child {
+nav a[href$="#contact"] {
   gap: 18px;
   border: 1px solid #56615e;
   border-radius: 5px;
   padding: 10px 17px;
 }
-nav .lab-link { gap: 10px; }
 nav svg { color: var(--accent); }
-nav .lab-link:hover, nav a:last-child:hover { border-color: currentColor; }
+nav a[href$="#contact"]:hover { border-color: currentColor; }
+nav .lab-link {
+  margin-left: min(24px, var(--gap));
+  color: var(--muted);
+  font-size: max(12px, .93em);
+  font-weight: 450;
+}
+nav .lab-link:hover { color: var(--accent); }
 
 .hero {
   position: relative;
@@ -183,21 +188,19 @@ h2 {
 }
 .services { display: grid; align-content: start; gap: 26px; }
 .services article { display: grid; grid-template-columns: 36px 1fr; gap: 5px 18px; }
-.services svg {
-  grid-row: span 2;
-  width: 34px;
-  height: 34px;
+.service svg {
   stroke: var(--accent);
   fill: none;
   stroke-width: 1.6;
   stroke-linejoin: round;
 }
+.services svg { grid-row: span 2; width: 34px; height: 34px; }
 h3 { font-size: clamp(19px, 1.45vw, 24px); line-height: 1.25; letter-spacing: -.03em; font-weight: 570; }
-.services p, .service-lists li { font-size: clamp(16px, 1.12vw, 18px); }
+.services p, .service-lists li { font-size: clamp(16px, 1.12vw, 18px); text-wrap: pretty; }
 .service-lists ul { padding: 0 0 0 3vw; list-style: none; border-left: 1px solid var(--rule); }
-.service-lists li { display: flex; align-items: baseline; gap: 14px; }
-.service-lists li::before { content: ""; background: var(--accent); width: 10px; height: 1px; flex: none; translate: 0 -.31em; }
-.service-lists li + li { margin-top: 10px; }
+.service-lists li { display: flex; align-items: flex-start; gap: 13px; }
+.service-lists li svg { width: 1.25em; height: 1.25em; margin-top: .15em; }
+.service-lists li + li { margin-top: 12px; }
 .industries {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -258,6 +261,8 @@ footer a svg { transform: rotate(-90deg); }
   .industries img { aspect-ratio: 1.95; object-fit: cover; margin-bottom: .55em; }
   .split, .service { grid-template-columns: 1fr; gap: 26px; }
   .service-lists ul { border: 0; padding: 0; }
+  .service-lists li { gap: 18px; }
+  .service-lists li svg { width: 36px; }
   #contact a { font-size: 8.3vw; }
   footer .wrap { flex-direction: column; align-items: flex-start; }
 }
@@ -265,7 +270,7 @@ footer a svg { transform: rotate(-90deg); }
   .bar { min-height: 70px; width: 92%; }
   .brand img { width: min(18vw, 82px); height: auto; }
   nav { font-size: 13px; --gap: 2.75vw; }
-  nav .lab-link, nav a:last-child { border: 0; padding-inline: 0; color: var(--accent); }
+  nav a[href$="#contact"] { border: 0; padding-inline: 0; color: var(--accent); }
   nav svg { display: none; }
 }
 @media (max-width: 610px) {
@@ -275,6 +280,8 @@ footer a svg { transform: rotate(-90deg); }
   .button, .text-link { font-size: 14px; gap: 7px; }
   .services article { grid-template-columns: 28px 1fr; gap: 5px 13px; }
   .services svg { width: 28px; height: 28px; }
+  .service-lists li { gap: 13px; }
+  .service-lists li svg { width: 28px; }
   .service-lists summary { gap: 11px; }
   .service-lists summary h3 { font-size: clamp(17px, 5vw, 21px); }
 }

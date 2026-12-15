@@ -39,12 +39,7 @@
         <nav aria-label="Main">
           {% for item in site.data.navigation.main %}
             {% if item.url == '/lab/' %}
-              <a href="{{ item.url | relative_url }}" class="lab-link">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1 16h5V7h6v9h6V7h5"/>
-                </svg>
-                {{ item.title }}
-              </a>
+              <a href="{{ item.url | relative_url }}" class="lab-link">{{ item.title }}</a>
             {% else %}
               <a href="{% unless page.lab %}{{ home }}{% endunless %}{{ item.url }}">{{ item.title }}{% if item.url == '#contact' %}<svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg>{% endif %}</a>
             {% endif %}
