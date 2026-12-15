@@ -3,6 +3,7 @@ const escapeGap = Symbol();
 let idleTicks = 0;
 const encoder = new TextEncoder();
 let output = "";
+let port;
 let cpu;
 let idle = false;
 let paused = false;
@@ -26,7 +27,7 @@ async function download(path) {
 }
 
 async function boot() {
-  const [wasm, file] = await Promise.all([download("rv32.wasm"), download("linux.gz")]);
+  const [wasm, file] = await Promise.all([download("rv32.wasm"), download("linux.gz?v=2")]);
   const { instance } = await WebAssembly.instantiate(wasm, { env });
   let image = file;
   if (file[0] === 31 && file[1] === 139) {
@@ -50,33 +51,40 @@ function tick() {
   } while (!idle && !stopped && output.length < 4096 && performance.now() < end);
   if (output) {
     if (!ready) {
+      if (!tail) postMessage({ started: true });
       tail += output;
-      ready = tail.includes("lab@i2logik:~#");
+      ready = tail.includes("lab@i2logik:~$");
+      if (ready) postMessage({ ready });
       tail = tail.slice(-32);
     }
     writing = true;
     const bytes = Uint8Array.from(output, char => char.charCodeAt(0));
-    postMessage({ output: bytes, ready }, [bytes.buffer]);
+    port.postMessage(bytes, [bytes.buffer]);
     output = "";
   }
   if (stopped) postMessage({ stopped });
   else if (!writing) timer = setTimeout(tick, idle || ready ? 10 : 0);
 }
 
-onmessage = ({ data }) => {
-  if (data.flushed) {
+function consoleMessage({ data }) {
+  if (data.flushed && writing) {
     writing = false;
-    timer = setTimeout(tick, ready ? 10 : 0);
+    if (!paused) timer = setTimeout(tick, ready ? 10 : 0);
   }
-  if (data.input && ready && input.length < 4096) {
-    input.push(...encoder.encode(data.input.slice(0, 4096)));
+  if (typeof data.input === "string" && ready && !paused && input.length < 4096) {
+    input.push(...encoder.encode(data.input.slice(0, 4096 - input.length)));
     if (data.input === "\x1b") input.push(escapeGap);
   }
-  if ("paused" in data) {
+}
+
+onmessage = ({ data, ports }) => {
+  if (data === "connect" && !port) {
+    port = ports[0];
+    port.onmessage = consoleMessage;
+    boot().catch(error => postMessage({ error: error.message }));
+  } else if (typeof data.paused === "boolean") {
     paused = data.paused;
     clearTimeout(timer);
     if (cpu && !paused) tick();
   }
 };
-
-boot().catch(error => postMessage({ error: error.message }));

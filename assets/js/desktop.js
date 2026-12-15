@@ -15,7 +15,7 @@ const address = document.querySelector("#address");
 const back = document.querySelector("#back");
 const forward = document.querySelector("#forward");
 const loading = document.querySelector("#loading-site");
-let openShell;
+let linux;
 let pages = [];
 let index = 0;
 let clockTimer;
@@ -100,6 +100,7 @@ function launch(app) {
   if (app !== "audio") {
     browser.hidden = app !== "web";
     shell.hidden = app !== "terminal";
+    if (shell.hidden) linux.pause();
     serial.hidden = app !== "serial";
   }
   player.hidden = app !== "audio";
@@ -116,7 +117,7 @@ function launch(app) {
     if (!pages.length) loadSite();
     if (computer.open) browser.querySelector("[data-close]").focus({ preventScroll: true });
   } else if (!shell.hidden) {
-    openShell();
+    linux.open();
   } else if (!serial.hidden) {
     openSerial();
   }
@@ -186,6 +187,7 @@ for (const [win, task] of taskButtons) {
       frame.contentWindow.location.replace("about:blank");
     }
     if (win === player) stopPlayer();
+    if (win === shell) linux.close();
     if (win === serial) resetSerial();
   };
 }
@@ -199,8 +201,8 @@ window.addEventListener("pagehide", () => {
   disconnect();
 });
 
-export function startDesktop(callback) {
-  openShell = callback;
+export function startDesktop(vm) {
+  linux = vm;
   desktop.hidden = false;
   updateClock();
   launch("web");

@@ -1,15 +1,97 @@
 #!/bin/sh
 set -eu
+mini=$(realpath "$1")
+archives=$(realpath "$2")
 cd "$(dirname "$0")/../.."
-output=assets/lab
+tools=$PWD/_tools/lab
+output=$PWD/assets/lab
 mkdir -p "$output"
-clang --target=wasm32 -ffreestanding -nostdlib -O3 -I"$1/mini-rv32ima" \
+(cd "$archives" && sha256sum -c "$tools/sha256sums")
+root=$(mktemp -d)
+trap 'rm -rf "$root"' EXIT
+cd "$root"
+tar -xf "$archives/linux-6.1.195.tar.xz"
+tar -xf "$archives/busybox-1.38.0.tar.bz2"
+tar -xf "$archives/uClibc-ng-1.0.60.tar.xz"
+tar -xf "$archives/elf2flt-2024.05.tar.gz"
+tar -xf "$archives/xterm-6.0.0.tgz" package/lib/xterm.js package/css/xterm.css package/LICENSE
+
+clang --target=wasm32 -ffreestanding -nostdlib -O3 -I"$mini/mini-rv32ima" \
   -Wl,--no-entry,--strip-all,--export=boot,--export=step,--allow-undefined \
-  _tools/lab/machine.c -o "$output/rv32.wasm"
-fixes=$(mktemp)
-trap 'rm -f "$fixes"' EXIT
-clang --target=riscv32 -march=rv32ima -nostdlib -Wl,--oformat=binary,-Ttext=0 \
-  _tools/lab/rv32.S -o "$fixes"
-python3 _tools/lab/image.py "$2" "$output/linux.gz" "$fixes"
-chmod 644 "$output/rv32.wasm"
-python3 _tools/lab/source.py "$1"
+  "$tools/machine.c" -o rv32.wasm
+
+prefix=${TOOLROOT:-/usr}
+lib=$prefix/lib/x86_64-linux-gnu
+export PATH="$prefix/bin:$PATH"
+export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+jobs=${JOBS:-8}
+tar -xf "${BINUTILS_SOURCE:-/usr/src/binutils/binutils-2.42.tar.xz}" binutils-2.42/include
+cd elf2flt-2024.05
+CPPFLAGS="-I$prefix/include" LIBS="-lz -lzstd -ldl" ./configure \
+  --target=riscv32-linux-uclibc --with-bfd-include-dir="$prefix/include" \
+  --with-binutils-include-dir="$root/binutils-2.42/include" \
+  --with-libbfd="$lib/libbfd-2.42-multiarch.so" --with-libiberty="$lib/libiberty.a" --disable-werror
+make -j"$jobs"
+sed -e '/^W_RODAT:/d' -e '/^TOR:/d' -e 's/^R_RODAT://' -e 's/^RISCV_GP://' \
+  -e 's/^SINGLE_LINK://' -e '/\*(\.got)/a\        LONG(0)' elf2flt.ld > "$root/flat.ld"
+
+export ARCH=riscv CROSS_COMPILE=riscv64-unknown-elf-
+export KBUILD_BUILD_USER=lab KBUILD_BUILD_HOST=i2logik SOURCE_DATE_EPOCH=1797292800
+export KBUILD_BUILD_TIMESTAMP="$(date -u -d "@$SOURCE_DATE_EPOCH")"
+cd "$root/linux-6.1.195"
+patch -p1 < "$tools/rv32.patch"
+cp "$tools/kernel.config" .config
+make olddefconfig
+make -j"$jobs" headers_install INSTALL_HDR_PATH="$root/sysroot/usr"
+
+cd "$root/uClibc-ng-1.0.60"
+sed "s|@SYSROOT@|$root/sysroot|g" "$tools/uclibc.config" > .config
+yes "" | make ARCH=riscv32 CPU_CFLAGS="-march=rv32ima -mabi=ilp32" oldconfig
+make ARCH=riscv32 CPU_CFLAGS="-march=rv32ima -mabi=ilp32" -j"$jobs"
+make ARCH=riscv32 CPU_CFLAGS="-march=rv32ima -mabi=ilp32" PREFIX="$root/sysroot" install
+
+cd "$root/busybox-1.38.0"
+make allnoconfig
+sed -E 's/^(CONFIG_[A-Z0-9_]+)=.*/\1/' "$tools/busybox.config" | while read -r key; do
+  printf '/^\\(# \\)\\?%s[= ]/d\n' "$key"
+done > "$root/config.sed"
+sed -i -f "$root/config.sed" .config
+sed "s|@SYSROOT@|$root/sysroot|g" "$tools/busybox.config" >> .config
+yes "" | make oldconfig
+make -j"$jobs" busybox_unstripped \
+  'cmd_busybox__=$(CC) $(CFLAGS_busybox) -march=rv32ima -mabi=ilp32 -static -o $@ $(core-y) -Wl,--start-group $(libs-y) -lc -lgcc -Wl,--end-group' \
+  CFLAGS_busybox="-nostdlib -nostartfiles -L$root/sysroot/usr/lib $root/sysroot/usr/lib/crt1.o -Wl,--gc-sections,--emit-relocs,-T,$root/flat.ld"
+make busybox.links
+"$root/elf2flt-2024.05/elf2flt" -r -a -s 65536 -o "$root/busybox" -p busybox_unstripped busybox_unstripped
+
+cd "$root"
+printf 'root:x:0:0:root:/root:/bin/sh\nlab:x:1000:1000:Lab:/home/lab:/bin/sh\n' > passwd
+printf 'root:x:0:\nlab:x:1000:\n' > group
+cp "$tools/init" "$tools/profile" .
+touch -d "@$SOURCE_DATE_EPOCH" busybox init profile passwd group
+{
+  for dir in /bin /dev /etc /home /proc /sys /usr /usr/bin; do echo "dir $dir 755 0 0"; done
+  echo 'dir /home/lab 755 1000 1000'
+  echo 'dir /tmp 1777 0 0'
+  echo 'nod /dev/console 600 0 0 c 5 1'
+  echo 'nod /dev/null 666 0 0 c 1 3'
+  echo "file /bin/busybox $root/busybox 755 0 0"
+  echo "file /init $root/init 755 0 0"
+  for file in profile passwd group; do echo "file /etc/$file $root/$file 644 0 0"; done
+  while read -r link; do echo "slink $link /bin/busybox 777 0 0"; done < busybox-1.38.0/busybox.links
+} > rootfs.spec
+cd linux-6.1.195
+scripts/config --set-str INITRAMFS_SOURCE "../rootfs.spec" --disable INITRAMFS_PRESERVE_MTIME
+make olddefconfig
+grep -Fx '# CONFIG_NET is not set' .config
+grep -Fx '# CONFIG_BLOCK is not set' .config
+make -j"$jobs" Image
+gzip -n -9 < arch/riscv/boot/Image > "$root/linux.gz"
+
+cd "$root"
+install -m 644 linux.gz rv32.wasm "$output/"
+sed '/^\/\/# sourceMappingURL=/d' package/lib/xterm.js > "$output/xterm.js"
+cp package/css/xterm.css "$output/xterm.css"
+cp package/LICENSE "$output/xterm-LICENSE.txt"
+cd "$tools/../.."
+python3 _tools/lab/source.py "$mini"

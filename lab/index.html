@@ -95,7 +95,7 @@ header:
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18" stroke="currentColor" stroke-width="2"/></svg>
   </button>
 </dialog>
-<script src="{{ '/assets/lab/xterm.js' | relative_url }}"></script>
+<script src="{{ '/assets/lab/xterm.js' | relative_url }}?v=6.0.0"></script>
 {% assign modules = "lab,terminal,bench-tools,stock,instruments,amp,network" | split: "," %}
 {% for module in modules %}
 <script type="module" src="{{ '/assets/js/' | append: module | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

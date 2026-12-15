@@ -1,42 +1,52 @@
-# Lab
+# Lab VM
 
-Jekyll copies the prebuilt files in `assets/lab`. There is no extra Pages build step.
+GitHub Pages serves the files in `assets/lab` directly. The browser starts
+Linux only when a visitor opens Linux VM. Minimising the window pauses the
+guest. Closing it discards the guest and its files.
 
-## Rebuild the browser assets
+## Rebuild
 
-Install Clang with wasm-ld (tested with version 18), Git, Python 3, curl and unzip.
-From the repository root, or from the extracted source archive, run
+The build uses Ubuntu 24.04 on x86-64 with Binutils 2.42 and Clang 18.
+Install the following packages.
+
+```sh
+sudo apt install build-essential clang lld git curl python3 flex bison bc rsync \
+  libssl-dev libelf-dev zlib1g-dev libzstd-dev libiberty-dev binutils-dev \
+  binutils-multiarch binutils-source gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf
+```
+
+The source ZIP includes the two emulator headers. For a Git checkout of the
+website, fetch them first.
 
 ```sh
 git clone https://github.com/cnlohr/mini-rv32ima.git
 git -C mini-rv32ima checkout 84858f58cb41899705e2ff2d6ee3b2d5c0795bfe
-curl -fLO https://raw.githubusercontent.com/cnlohr/mini-rv32ima-images/master/images/linux-6.1.14-rv32nommu-cnl-1.zip
-unzip linux-6.1.14-rv32nommu-cnl-1.zip Image
-sh _tools/lab/build mini-rv32ima Image
 ```
 
-## Changes by i2logik on 15 December 2026
-
-The build replaces /init and /etc/profile and removes the sample programs in /root.
-It patches /bin/busybox with the instructions in rv32.S. The kernel code is unchanged.
-Two fixes apply to the C library linked into this specific BusyBox image.
-At 0x50dc, ftruncate64 keeps the length in a1 and a2. The original call shifted
-it left by 32 bits. At 0x2179c, openat returns EFAULT for a null path before
-the kernel tries to read it. BusyBox vi passes a null path on startup without a filename.
-
-To refresh the browser terminal, copy lib/xterm.js without its source map reference,
-css/xterm.css and LICENSE from @xterm/xterm 5.5.0.
-
-## Guest sources
-
-For the Linux, BusyBox and C library sources, see `assets/lab/sources.txt`.
-The original image used the following Buildroot revision. The configuration
-files come from the emulator revision that introduced this image.
+Run these commands from the repository root or the extracted ZIP.
+The build verifies the archives against `_tools/lab/sha256sums`.
 
 ```sh
-cd mini-rv32ima
-git clone https://github.com/cnlohr/buildroot.git
-git -C buildroot checkout f6c5488ad2e8e83e69b29dd573edaeea90a640c2
-git checkout 71a015eaa05f71ac57f8e29c76dbfa6514f52301
-make toolchain
+mkdir -p downloads
+(
+  cd downloads
+  curl -fLO https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.1.195.tar.xz
+  curl -fLO https://busybox.net/downloads/busybox-1.38.0.tar.bz2
+  curl -fLO https://downloads.uclibc-ng.org/releases/1.0.60/uClibc-ng-1.0.60.tar.xz
+  curl -fLo elf2flt-2024.05.tar.gz https://codeload.github.com/uclinux-dev/elf2flt/tar.gz/refs/tags/v2024.05
+  curl -fLO https://registry.npmjs.org/@xterm/xterm/-/xterm-6.0.0.tgz
+)
+sh _tools/lab/build mini-rv32ima downloads
 ```
+
+Run `node _tools/lab/vm.test.mjs` with Node 18 or later to test the built
+image and its WebAssembly interface.
+
+## Guest changes by i2logik, 15 December 2026
+
+The Linux patch enables 32-bit RISC-V without a memory management unit.
+It adapts the Kconfig changes from the patch listed in `assets/lab/sources.txt`.
+The kernel omits networking and block devices. The build links BusyBox
+with uClibc-ng, converts it to a flat executable and embeds it in the kernel
+with the account files, `/init` and `/etc/profile`. The shell runs as user
+`lab` with limits on processes, open files and file size.

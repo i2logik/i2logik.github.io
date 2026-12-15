@@ -1,4 +1,4 @@
-import { startDesktop, reset, suspend } from "./desktop.js";
+import { startDesktop, reset, suspend } from "./desktop.js?v=2";
 
 const display = document.querySelector("#display");
 const status = document.querySelector("#boot");
@@ -6,39 +6,21 @@ const computer = document.querySelector("#computer");
 const shell = document.querySelector("#shell");
 const monitor = document.querySelector(".graphical");
 const assets = new URL("../lab/", import.meta.url);
-let terminal;
 let worker;
 let timeout;
 let ready = false;
 
-function resize() {
-  if (!terminal || !display.clientWidth) return;
-  terminal.options.fontSize = display.clientWidth < 465 ? 13 : 16;
-  const grid = display.querySelector(".xterm-screen");
-  if (!grid.clientHeight || !grid.clientWidth) return;
-  const panel = display.parentElement;
-  const style = getComputedStyle(panel);
-  const height = panel.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  const rowHeight = grid.clientHeight / terminal.rows;
-  const colWidth = grid.clientWidth / terminal.cols;
-  const cols = Math.max(2, Math.floor(display.clientWidth / colWidth));
-  const rows = Math.max(1, Math.floor(height / rowHeight));
-  terminal.resize(cols, rows);
-}
-
-function launchTerminal() {
-  if (!worker) return startLinux();
-  if (!ready) return;
-  resize();
-  terminal.focus();
+function focus() {
+  if (computer.open && !shell.hidden && !document.hidden) {
+    display.firstElementChild?.contentWindow.postMessage("focus", "*");
+  }
 }
 
 function stopLinux() {
   clearTimeout(timeout);
   worker?.terminate();
   worker = null;
-  terminal?.dispose();
-  terminal = null;
+  display.replaceChildren();
   ready = false;
 }
 
@@ -56,81 +38,72 @@ function unavailable() {
   status.textContent = "Linux could not start. Open Linux VM to retry.";
 }
 
-function pause() {
-  const paused = !computer.open || document.hidden;
-  suspend(paused);
-  worker?.postMessage({ paused });
+function syncLinux() {
+  if (!worker) return;
+  const paused = !computer.open || document.hidden || shell.hidden;
+  worker.postMessage({ paused });
   clearTimeout(timeout);
-  if (!paused && !ready && worker) timeout = setTimeout(unavailable, 30000);
+  if (paused) return;
+  if (ready) focus();
+  else timeout = setTimeout(unavailable, 30000);
+}
+
+function updateVisibility() {
+  suspend(!computer.open || document.hidden);
+  syncLinux();
 }
 
 function openComputer() {
   if (!computer.hasAttribute("data-on")) {
     computer.dataset.on = "";
     monitor.setAttribute("aria-label", "Open workstation");
-    startDesktop(launchTerminal);
+    startDesktop({ open: launchTerminal, pause: syncLinux, close: stopLinux });
   }
-  pause();
-  resize();
-  if (!shell.hidden && computer.open) terminal?.focus();
+  updateVisibility();
 }
 
-function startLinux() {
+function launchTerminal() {
+  if (worker) return syncLinux();
   status.hidden = false;
   status.textContent = "Starting Linux…";
   try {
-    const current = new Worker(new URL("worker.js", assets));
+    const current = new Worker(new URL("worker.js?v=2", assets));
     worker = current;
-    pause();
-    terminal = new window.Terminal({
-      fontFamily: '"Liberation Mono", Consolas, monospace',
-      lineHeight: 1.14,
-      scrollback: 500,
-      linkHandler: { activate: () => false },
-      cursorBlink: !matchMedia("(prefers-reduced-motion: reduce)").matches,
-      allowTransparency: true,
-      theme: {
-        background: "#00000000", foreground: "#c4eadc", cursor: "#72ffc5",
-        cyan: "#39b49c", brightCyan: "#6bffe1", brightMagenta: "#fa96ce",
-        brightYellow: "#ffcf78", brightWhite: "#e7fff9"
-      }
-    });
-    terminal.open(display);
-    terminal.attachCustomKeyEventHandler(event => {
-      if (event.key === "Escape") event.preventDefault();
-      return true;
-    });
-    resize();
-    terminal.onData(input => {
-      if (ready) current.postMessage({ input });
-    });
-    current.onerror = unavailable;
+    current.onerror = () => {
+      if (worker === current) unavailable();
+    };
     current.onmessage = ({ data }) => {
       if (worker !== current) return;
       if (data.error) return unavailable();
       if (data.stopped) return logOut();
       status.hidden = true;
-      terminal.write(data.output, () => {
-        if (current !== worker) return;
-        if (data.ready && !ready) {
-          ready = true;
-          clearTimeout(timeout);
-          if (!shell.hidden) launchTerminal();
-        }
-        current.postMessage({ flushed: true });
-      });
+      if (data.ready) {
+        ready = true;
+        clearTimeout(timeout);
+        focus();
+      }
     };
+    const frame = document.createElement("iframe");
+    frame.sandbox = "allow-scripts";
+    frame.title = "Linux VM";
+    frame.src = new URL("console.html", assets);
+    frame.addEventListener("load", () => {
+      if (worker !== current) return;
+      const channel = new MessageChannel();
+      frame.contentWindow.postMessage("connect", "*", [channel.port1]);
+      current.postMessage("connect", [channel.port2]);
+    }, { once: true });
+    display.replaceChildren(frame);
+    syncLinux();
   } catch {
     unavailable();
   }
 }
 
 computer.addEventListener("open", openComputer);
-computer.addEventListener("close", pause);
-document.addEventListener("visibilitychange", pause);
-new ResizeObserver(resize).observe(display.parentElement);
-window.addEventListener("resize", resize);
-window.addEventListener("pagehide", event => {
-  if (!event.persisted) stopLinux();
+computer.addEventListener("close", updateVisibility);
+document.addEventListener("visibilitychange", updateVisibility);
+window.addEventListener("pagehide", () => {
+  if (worker) shell.querySelector("[data-close]").click();
 });
 if (typeof computer.showModal === "function") openComputer();

@@ -1,2 +1,2 @@
-export PS1='lab@i2logik:~# '
+export PS1='lab@i2logik:~$ '
 uname -srm
