@@ -31,6 +31,15 @@ body {
 a { color: inherit; text-decoration: none; transition: color .2s, background-color .2s; }
 a:hover { color: var(--accent); }
 button { cursor: pointer; font: inherit; color: inherit; }
+@media (any-pointer: fine) and (forced-colors: none) {
+  #desktop, .in-workstation {
+    --arrow: url("../images/cursor-arrow.svg") 1 1, default;
+    cursor: var(--arrow);
+  }
+  :is(#desktop, .in-workstation) :is(button:enabled, a[href], summary, select, input[type=checkbox], input[type=range]) {
+    cursor: url("../images/cursor-hand.svg") 9 1, pointer;
+  }
+}
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 svg { width: 1.3em; height: 1.3em; flex: none; }
 .symbols { position: absolute; width: 0; height: 0; }

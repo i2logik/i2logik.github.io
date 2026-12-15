@@ -76,7 +76,7 @@
   border-radius: 0;
   color: #111;
 }
-#desktop button:disabled { color: #807b6f; text-shadow: 1px 1px #fff; cursor: default; }
+#desktop button:disabled { color: #807b6f; text-shadow: 1px 1px #fff; cursor: var(--arrow, default); }
 #desktop button:not(:disabled):is(:active,[aria-pressed=true]) { box-shadow: var(--inset); background-color: #c7bea3; }
 #desktop :focus-visible { outline: 1px dotted currentColor; outline-offset: -4px; }
 .shortcuts { display: grid; gap: 11px; position: absolute; top: calc(var(--top) + 12px); left: 7px; }
@@ -100,13 +100,19 @@
   align-items: center;
 }
 .titlebar {
-  cursor: move;
   user-select: none;
   touch-action: none;
   min-height: 26px;
   padding: 1px;
   margin-bottom: 3px;
 }
+@media (any-pointer: fine) and (forced-colors: none) {
+  #desktop { --move: url("../images/cursor-move.svg") 12 12, move; }
+  #desktop :is(#address, input[type=number]) {
+    cursor: url("../images/cursor-text.svg") 6 11, text;
+  }
+}
+.window:not(.maximised) .titlebar { cursor: var(--move, move); }
 .titlebar > svg { margin-inline: 3px; }
 .titlebar strong {
   flex: 1;
@@ -242,6 +248,7 @@
 }
 @container (max-width: 880px) or (max-height: 485px) {
   #shell, .window { inset: var(--top) 0 var(--bottom); }
+  .window:not(#player) .titlebar { cursor: var(--arrow, default); }
   #player { inset: 14% auto auto 50%; }
   .taskbar button span { display: none; }
   .shortcuts { grid-template-columns: repeat(2,1fr); }
