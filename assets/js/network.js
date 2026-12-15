@@ -1,11 +1,13 @@
 import {
   assignLeases, checkNetwork, connect, device, dualExample, example, isBridge, join, ping, wirelessExample
-} from "./routing.js?v=3";
+} from "./routing.js?v=4";
 
 const panel = document.querySelector("#netlab");
 const map = panel.querySelector("#net-map");
 const links = panel.querySelector("#net-links");
 const settings = panel.querySelector("#net-settings");
+const deviceName = panel.querySelector("#net-name");
+const nameError = panel.querySelector("#net-name-error");
 const ports = panel.querySelector("#net-ports");
 const gateway = panel.querySelector("#net-gateway");
 const routes = panel.querySelector("#net-routes");
@@ -24,6 +26,7 @@ const examples = panel.querySelector("#net-example");
 const check = panel.querySelector("#net-check");
 let nodes = wirelessExample();
 let selected = nodes[0];
+let nameBeforeEdit;
 let sources = [];
 let targets = [];
 let result;
@@ -43,7 +46,7 @@ function drawLinks() {
   links.replaceChildren();
   for (const node of nodes) {
     for (const port of node.ports) {
-      if (!port.peer || (!port.peer.wireless && node.name > port.peer.node.name)) continue;
+      if (!port.peer || (!port.peer.wireless && node.defaultName > port.peer.node.defaultName)) continue;
       const style = port.peer.wireless ? "wireless" : "cable";
       line(node, port.peer.node, port.up && port.peer.up ? style : "down");
     }
@@ -154,7 +157,6 @@ function addIcon(node) {
   const button = document.createElement("button");
   button.className = "net-device";
   button.innerHTML = '<svg aria-hidden="true"><use href="#net-' + node.type + '"/></svg><b></b><small></small>';
-  button.querySelector("b").textContent = node.name;
   button.setAttribute("aria-pressed", node === selected);
   position(button, node);
   map.append(button);
@@ -210,6 +212,8 @@ function updateLabels() {
   showLeases();
   const buttons = map.querySelectorAll(".net-device");
   nodes.forEach((node, i) => {
+    buttons[i].querySelector("b").textContent = node.name;
+    buttons[i].title = node.name;
     const label = buttons[i].querySelector("small");
     const up = node.ports.filter(port => port.up);
     const active = up.filter(port => port.peer?.up);
@@ -270,10 +274,16 @@ function clientSettings(row, port) {
   row.append(controls);
 }
 
+function showName() {
+  deviceName.value = selected.name === selected.defaultName ? "" : selected.name;
+  nameError.hidden = true;
+}
+
 function inspect() {
   settings.hidden = !selected;
   if (!selected) return;
-  settings.querySelector("h3").textContent = selected.name;
+  settings.querySelector("h3").textContent = selected.defaultName;
+  showName();
   ports.replaceChildren();
   const client = selected.type === "Client";
   const ap = selected.type === "AP";
@@ -375,9 +385,13 @@ function render() {
   inspect();
 }
 
+function nameTaken(name, except) {
+  return nodes.some(node => node !== except && (node.name === name || node.defaultName === name));
+}
+
 function add(type) {
   let number = 1;
-  while (nodes.some(node => node.name === type + " " + number)) number++;
+  while (nameTaken(type + " " + number)) number++;
   const slots = [];
   for (const y of [50, 19, 81]) {
     for (const x of [50, 16, 84, 33, 67]) {
@@ -391,6 +405,20 @@ function add(type) {
   render();
 }
 
+deviceName.onfocus = () => {
+  nameBeforeEdit = selected.name;
+};
+deviceName.oninput = () => {
+  const name = deviceName.value.trim() || selected.defaultName;
+  const duplicate = nameTaken(name, selected);
+  nameError.hidden = !duplicate;
+  selected.name = duplicate ? nameBeforeEdit : name;
+  updateLabels();
+};
+deviceName.onblur = showName;
+deviceName.onkeydown = event => {
+  if (event.key === "Enter" && !event.isComposing) deviceName.blur();
+};
 ssid.oninput = () => {
   selected.ssid = ssid.value.trim();
   updateLabels();
