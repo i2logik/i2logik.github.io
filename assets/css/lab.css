@@ -192,6 +192,29 @@
 .supply-value button:hover, #supply-output:hover { border-color: var(--dial); }
 .supply-value output { font: bold 23px var(--mono); color: var(--dial); }
 #supply-range { margin: 0; width: 100%; display: block; height: 30px; accent-color: var(--dial); cursor: pointer; }
+.scorched .scorch::before, .scorched .scorch::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+.scorched .scorch::before {
+  left: 18.25%;
+  top: 43.05%;
+  width: 3.4%;
+  height: 1.95%;
+  background:
+    radial-gradient(ellipse at 46% 41%, #090604de 6%, #29140588 30%, transparent 54%),
+    radial-gradient(ellipse at 36% 59%, #100b08b8, #52220750 26%, transparent 48%),
+    radial-gradient(ellipse at 65% 36%, #211309a6, transparent 38%);
+}
+.scorched .scorch::after {
+  left: 19.16%;
+  top: 44.53%;
+  width: 4.91%;
+  height: 1.9%;
+  clip-path: polygon(30% 10%, 100% 0, 73% 91%, 0 100%);
+  background: radial-gradient(ellipse, #090807fa, #0e1011e8 56%, #161717d4);
+}
 .power-flash, .chip-smoke { position: absolute; pointer-events: none; opacity: 0; }
 .power-flash {
   width: 2.9cqw;
@@ -575,25 +598,27 @@ dialog:has(#full-scale:checked) { width: 96vw; }
   height: 5.67%;
   background: #cbcec1;
   color: #1c2024;
-  grid-template-rows: 27% 44% 29%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 27% 40% 33%;
   border-radius: 0;
   font: 700 .98cqw/1 var(--mono);
 }
 .calendar:hover { color: #000; }
 .calendar time { color: #eee; background: #212322; text-transform: uppercase; width: 100%; text-align: center; padding: .18cqw; }
 .calendar span { font-size: 2cqw; }
-.calendar small { font-size: .74cqw; }
+.calendar small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+  padding: 0 .18cqw;
+  font: 660 .75cqw/1.06 Geist, sans-serif;
+}
 dialog:has(#agenda) { width: min(92vw, 540px); }
 #agenda p { margin: 0; }
-#agenda a { font-size: 18px; color: var(--accent); padding: 10px 0 0; }
-#reminder-form {
-  display: grid;
-  gap: 15px;
-  margin-top: 24px;
-  border-top: 1px solid #343e46;
-  padding-top: 21px;
-}
-#reminder-form h3 { margin: 0; }
+#reminder-form { display: grid; gap: 15px; }
 .reminder-when { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; }
 #reminder-form label { min-width: 0; gap: 6px; }
 #reminder-form input:not([type="checkbox"]) {

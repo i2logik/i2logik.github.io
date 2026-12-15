@@ -24,13 +24,14 @@ header:
         <button class="target supply-knob" id="voltage-knob" type="button" aria-label="Supply voltage" aria-controls="supply-control" aria-expanded="false"></button>
         <button class="target supply-knob" id="current-knob" type="button" aria-label="Current limit" aria-controls="supply-control" aria-expanded="false"></button>
         <div id="supply-meter" hidden aria-hidden="true"><span></span><span></span></div>
+        <div class="scorch" aria-hidden="true"></div>
         <div class="power-flash" aria-hidden="true"></div>
         <svg class="chip-smoke" viewBox="0 0 80 140" fill="none" aria-hidden="true">
           <path pathLength="1" d="M40 139 C38 117 56 113 38 97 S22 71 42 62 S64 29 34 4"/>
           <path pathLength="1" d="M37 139 C33 120 48 114 37 91 S31 65 50 57 S47 18 27 7"/>
           <path pathLength="1" d="M41 139 C46 114 26 108 33 93 S56 78 44 59 S18 38 32 4"/>
         </svg>
-        <a class="target calendar" href="#agenda" aria-label="Schedule a call"><time></time><span></span><small>Schedule a call</small></a>
+        <a class="target calendar" href="#agenda" aria-label="Reminders" aria-describedby="next-reminder"><time></time><span></span><small id="next-reminder">No reminders</small></a>
         <a class="target books" href="#library" aria-label="Bookshelf"></a>
         <button class="target lamp" aria-label="Switch to daylight" type="button"></button>
       </div>
@@ -101,10 +102,8 @@ header:
   {% include amp.html %}
   {% include network.html %}
   <section class="panel" id="agenda">
-    <h2>Schedule a call</h2>
-    {% include contact.html %}
+    <h2>Reminders</h2>
     <form id="reminder-form">
-      <h3>Personal reminders</h3>
       <label>Remind me to
         <input id="reminder-message" type="text" maxlength="160" required autocomplete="off">
       </label>

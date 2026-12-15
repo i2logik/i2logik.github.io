@@ -10,7 +10,7 @@ const meter = document.querySelector("#supply-meter");
 const voltageKnob = document.querySelector("#voltage-knob");
 const currentKnob = document.querySelector("#current-knob");
 const loadOhms = 5 / .428;
-const tripVoltage = 5.25;
+const tripVoltage = 6;
 let voltage = 5;
 let currentLimit = 1;
 let enabled = true;
@@ -27,7 +27,7 @@ function trip() {
   enabled = false;
   voltage = 5;
   currentLimit = 1;
-  bench.classList.add("tripped");
+  bench.classList.add("tripped", "scorched");
   output.disabled = true;
   setTimeout(() => {
     bench.classList.remove("tripped");
@@ -97,6 +97,7 @@ document.querySelector("#supply-plus").onclick = () => {
 };
 output.onclick = () => {
   enabled = !enabled;
+  if (enabled) bench.classList.remove("scorched");
   update();
 };
 panel.onkeydown = event => {

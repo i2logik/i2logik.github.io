@@ -8,6 +8,7 @@ const sound = document.querySelector("#reminder-sound");
 const desktop = document.querySelector("#reminder-desktop");
 const status = document.querySelector("#reminder-status");
 const list = document.querySelector("#reminders");
+const nextReminder = document.querySelector("#next-reminder");
 const popup = document.querySelector("#reminder-alert");
 const reminders = [];
 let timer;
@@ -74,6 +75,8 @@ function checkReminders() {
 }
 
 function render() {
+  nextReminder.textContent = reminders[0]?.text ?? "No reminders";
+  nextReminder.title = reminders[0]?.text ?? "";
   list.replaceChildren();
   for (const reminder of reminders) {
     const item = document.createElement("li");
