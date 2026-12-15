@@ -1,4 +1,4 @@
-import { startDesktop, reset, suspend } from "./desktop.js?v=2";
+import { startDesktop, reset, suspend } from "./desktop.js?v=3";
 
 const display = document.querySelector("#display");
 const status = document.querySelector("#boot");

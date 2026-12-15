@@ -6,5 +6,7 @@ main:
     url: "#industries"
   - title: "About"
     url: "#about"
+  - title: "Lab"
+    url: "/lab/"
   - title: "Contact"
     url: "#contact"

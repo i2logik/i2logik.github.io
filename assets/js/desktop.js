@@ -69,6 +69,11 @@ frame.onload = () => {
   doc.addEventListener("click", event => {
     const link = event.target.closest("a");
     if (!link) return;
+    if (link.classList.contains("lab-link")) {
+      event.preventDefault();
+      computer.querySelector(".close").click();
+      return;
+    }
     if (link.hash && doc.getElementById(link.hash.slice(1))) {
       event.preventDefault();
       navigate(link.hash, true);
