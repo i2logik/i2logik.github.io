@@ -1,0 +1,26 @@
+i2logik lab
+
+Local source, configuration, checksums and build instructions
+lab-source.zip
+
+mini-rv32ima (MIT, mini-rv32ima-LICENSE.txt)
+https://github.com/cnlohr/mini-rv32ima/tree/84858f58cb41899705e2ff2d6ee3b2d5c0795bfe
+
+xterm.js 6.0.0 (MIT, xterm-LICENSE.txt)
+https://github.com/xtermjs/xterm.js/tree/6.0.0
+
+Linux 6.1.195 (GPL-2.0, GPL-2.txt)
+https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.1.195.tar.xz
+
+BusyBox 1.38.0 (GPL-2.0, GPL-2.txt)
+https://busybox.net/downloads/busybox-1.38.0.tar.bz2
+
+uClibc-ng 1.0.60 (LGPL-2.1, LGPL-2.1.txt)
+https://downloads.uclibc-ng.org/releases/1.0.60/uClibc-ng-1.0.60.tar.xz
+
+elf2flt 2024.05 (build tool)
+https://github.com/uclinux-dev/elf2flt/tree/v2024.05
+
+On 15 December 2026 i2logik built a custom initial filesystem and adapted
+the Linux configuration patch for 32-bit RISC-V from
+https://github.com/cnlohr/buildroot/blob/f6c5488ad2e8e83e69b29dd573edaeea90a640c2/board/qemu/riscv32-virt/nommu/patches/linux/6.1.14/0001-Experimental-RISC-V-32-bit-No-MMU-support.patch

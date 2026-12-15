@@ -1,0 +1,15 @@
+#!/bin/sh
+export PATH=/bin:/usr/bin
+export HOME=/home/lab TERM=vt100 USER=lab LOGNAME=lab
+mount -t devtmpfs devtmpfs /dev
+mount -t proc -o ro proc /proc
+mount -t sysfs -o ro sysfs /sys
+hostname i2logik
+cd /home/lab
+ulimit -u 16
+ulimit -n 256
+ulimit -f 1024
+while true
+do
+    setuidgid lab /bin/sh -il </dev/ttyS0 >/dev/ttyS0 2>&1
+done

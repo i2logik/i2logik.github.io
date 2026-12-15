@@ -1,0 +1,218 @@
+dialog:has(#netlab) {
+  width: min(1140px, 96vw);
+  max-width: 96vw;
+  max-height: 95dvh;
+  background: #11171c;
+}
+#netlab {
+  --line: #2b373f;
+  --space: clamp(14px, 2vw, 24px);
+  padding: 0;
+  font-size: 14px;
+}
+.net-heading, .net-tools, .net-title, .net-pair {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.net-heading { padding: 18px var(--space); }
+.net-heading h2 { margin: 0; font-size: 23px; letter-spacing: -.03em; }
+.net-heading span { color: #8da8b1; font: 13px var(--mono); }
+.net-tools {
+  padding: 10px var(--space);
+  border-block: 1px solid var(--line);
+  background: #141d23;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#netlab :is(input, select, button) {
+  border-radius: 5px;
+  border: 1px solid #374751;
+  background-color: #1b262e;
+  padding: 8px 12px;
+  color: #edf3f6;
+  font: inherit;
+  min-width: 0;
+}
+#netlab :is(input, select) {
+  background-color: #0c1318;
+  padding: 9px 8px;
+  width: 100%;
+  font: 13px var(--mono);
+}
+#netlab label { min-width: 0; color: #a7b6bd; font-size: 13px; }
+#netlab button:hover, #netlab select:hover { border-color: var(--accent); }
+#netlab #net-example { margin-left: auto; width: 137px; font: inherit; }
+#netlab :is(#net-delete, #net-clear, #net-add-route) {
+  background: none;
+  border-color: transparent;
+  padding-inline: 5px;
+  color: #a8b7be;
+}
+#netlab #net-add-route { color: var(--accent); }
+#netlab :is(#net-delete, #net-clear, .net-route button):hover { color: #ff9988; }
+.net-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.net-left { min-width: 0; display: flex; flex-direction: column; }
+#net-map {
+  position: relative;
+  flex: 1;
+  min-height: clamp(324px, 46dvh, 510px);
+  background:
+    radial-gradient(#a5c1ce23 .85px, transparent 1px) 50% 50% / 17px 17px,
+    radial-gradient(ellipse at center, #14232a, #080f15 83%);
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#net-empty { position: absolute; inset: 46% 0 auto; text-align: center; }
+#net-links { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#net-links line { stroke: #58798a; stroke-width: 2; }
+#net-links .wireless { stroke: #6cbfee; stroke-dasharray: 2 7; stroke-linecap: round; }
+#net-links .down { stroke: #d98770; stroke-dasharray: 6 5; }
+#net-links .path { stroke: #49dca8; }
+#net-links .packet { stroke: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  #net-links .packet {
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-dasharray: .032 1;
+    animation: travel 235ms linear;
+    filter: drop-shadow(0 0 5px #54ffb5);
+  }
+  @keyframes travel {
+    from { stroke-dashoffset: 0; stroke: white; }
+    to { stroke-dashoffset: -1; stroke: white; }
+  }
+}
+#netlab .net-device {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 110px;
+  padding: 6px 3px;
+  background: none;
+  border: 1px solid transparent;
+  cursor: grab;
+  touch-action: none;
+  line-height: 1.3;
+}
+#netlab .net-device:active { cursor: grabbing; }
+#netlab .net-device[aria-pressed=true] {
+  border-color: #4af5b285;
+  background: #10322fea;
+  box-shadow: 0 0 24px #42f5bb12;
+  z-index: 1;
+}
+#netlab .net-device.blocked {
+  background: #381e1c;
+  border-color: #f69078;
+  box-shadow: 0 0 22px #f55d3a24;
+}
+.net-device.blocked :is(b, small) { color: #ffc2ab; background: none; }
+.net-device svg { width: 70px; height: 51px; filter: drop-shadow(0 4px 5px #0008); }
+.net-device b, .net-device small { background: #0d171ee8; padding: 0 4px; border-radius: 2px; }
+.net-device b { font-weight: 580; }
+.net-device small { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; color: #abcdce; font: 12px/1.35 var(--mono); }
+.net-device[aria-pressed=true] :is(b, small) { background: transparent; color: #8effce; }
+.net-test { padding: 15px var(--space); border-top: 1px solid var(--line); }
+.net-pair { align-items: end; }
+.net-pair label { flex: 1; }
+#netlab :is(#net-ping, #wifi-download) {
+  background: var(--accent);
+  border: none;
+  padding: 0 25px;
+  min-height: 36px;
+  color: #052317;
+  font-weight: 640;
+}
+#netlab :is(#net-ping, #wifi-download):enabled:hover { background: #92ffd5; }
+#net-ping:disabled, #wifi-download:disabled { opacity: .5; cursor: default; }
+#net-result { min-height: 22px; margin-top: 10px; line-height: 1.65; font-size: 13px; color: #c2d2dc; }
+#net-result strong { color: var(--accent); margin-right: 10px; font-weight: 600; }
+#net-result[data-state=failed] strong { color: #ff9988; }
+#net-result div { color: #a1b7c2; }
+#net-settings {
+  padding: 14px 18px 20px;
+  border-left: 1px solid var(--line);
+  background: #151c22;
+  min-width: 0;
+}
+.net-title { justify-content: space-between; }
+.net-title h4 { font-size: 14px; margin: 0; font-weight: 560; }
+.net-port {
+  display: grid;
+  grid-template-columns: 103px minmax(0, 1fr);
+  gap: 7px;
+  padding-block: 11px;
+  border-bottom: 1px solid var(--line);
+}
+.net-port:not(.net-interface) input, .net-interface b, .net-interface label { grid-column: 1 / -1; }
+.net-interface b { font-weight: 560; color: #d3e2ea; }
+.net-interface label { grid-template-columns: 103px 1fr; gap: 7px; align-items: center; }
+#net-settings .net-interface output { align-self: center; margin: 0; overflow-wrap: anywhere; line-height: 1.35; }
+#net-settings .net-interface input:read-only { background-color: transparent; border-color: var(--line); }
+#netlab .net-port button { font: 13px var(--mono); color: #ff9988; padding: 6px 2px; }
+#netlab .net-port [aria-pressed=true] { color: #78e9bb; }
+#net-gateway, #net-static, #net-radio, #net-server { margin-top: 14px; }
+#net-settings label:has([type=checkbox]) { display: flex; align-items: center; gap: 8px; margin-block: 10px; color: var(--text); }
+#net-settings input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+#net-settings input:read-only { color: #a9c9c7; }
+#net-settings output { display: block; white-space: pre-line; margin-top: 10px; font: 13px/1.65 var(--mono); color: #a9c9c7; }
+#net-pool { display: grid; gap: 9px; }
+#net-pool label { grid-template-columns: 107px 1fr; align-items: center; }
+#net-pool output { margin: 0; }
+#netlab #net-check { height: 36px; padding: 0 10px; }
+#netlab #net-wifi { display: flex; align-items: center; gap: 7px; color: var(--accent); }
+#net-wifi svg { width: 14px; height: 14px; }
+#wifi-qr { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.wifi-fields, .wifi-preview {
+  display: grid;
+  align-content: center;
+  padding: clamp(18px, 4vw, 56px);
+  gap: 16px;
+  min-width: 0;
+}
+.wifi-fields { background: #151c22; }
+#netlab #wifi-back { justify-self: start; padding: 4px 0; background: none; border: 0; color: var(--accent); }
+.wifi-fields h3 { font-size: 22px; letter-spacing: -.03em; }
+.wifi-password-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 4px 0 12px; }
+#wifi-qr label:has([type=checkbox]) { display: flex; align-items: center; gap: 9px; }
+#wifi-qr input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.wifi-preview { justify-items: center; text-align: center; background: radial-gradient(#1c323a, #0b1116 80%); }
+.wifi-preview output { color: #b7cacf; font-size: 13px; }
+.wifi-preview output:empty { display: none; }
+.wifi-preview canvas { width: min(100%, 252px); height: auto; image-rendering: pixelated; }
+.net-pair select { text-overflow: ellipsis; }
+.net-route span { font-size: 13px; color: #a7b6bd; }
+.net-route { display: grid; grid-template-columns: 1.15fr 1fr 30px; gap: 5px; margin-top: 5px; }
+#netlab .net-route button { padding: 2px; font-size: 20px; }
+@media (min-width: 861px) {
+  #net-settings { max-height: max(490px, 95dvh - 130px); overflow: auto; }
+}
+@media (max-width: 860px) {
+  .net-workspace { grid-template-columns: 100%; }
+  #net-settings { border: none; border-top: 1px solid var(--line); padding-inline: var(--space); }
+  #net-map { min-height: 325px; }
+  #netlab :is(input, select) { font-size: 16px; }
+  #netlab :is(#net-ping,#net-check) { min-height: 40px; }
+  #wifi-qr { grid-template-columns: 100%; }
+  .wifi-fields, .wifi-preview { gap: 12px; padding: 16px var(--space); }
+  .wifi-fields h3 { margin: 0; }
+  .wifi-preview canvas { width: min(100%, 196px); }
+}
+@media (max-width: 580px) {
+  .net-heading h2 { font-size: 19px; }
+  .net-heading span { display: none; }
+  .net-tools { gap: 4px; padding: 8px; }
+  #netlab .net-tools button { font-size: 12px; padding: 8px 6px; }
+  #netlab #net-example { margin-left: 0; width: 111px; font-size: 12px; }
+  #netlab .net-device { width: 88px; padding: 4px 0; font-size: 12px; }
+  .net-device small { font-size: 10px; padding-inline: 2px; }
+  .net-device svg { width: 55px; height: 40px; }
+  #netlab #net-ping { padding: 0 12px; }
+  .net-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  #netlab .net-pair select { font: 13px/20px Geist, sans-serif; padding-inline: 3px; }
+  #net-result:empty { min-height: 0; margin: 0; }
+}

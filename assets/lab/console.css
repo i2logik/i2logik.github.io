@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+body, body * { cursor: url("../images/block.svg") 5 9, text !important; }
+.xterm { width: fit-content; }
+.xterm .xterm-viewport { background-color: transparent; scrollbar-width: none; }
+.xterm .xterm-scrollable-element > .scrollbar { display: none; }
+.xterm-rows { text-shadow: 0 0 7px #6bfff441; }

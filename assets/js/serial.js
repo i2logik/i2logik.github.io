@@ -1,0 +1,175 @@
+const serial = document.querySelector("#serial");
+const display = document.querySelector("#serial-display");
+const connect = document.querySelector("#serial-connect");
+const baud = document.querySelector("#baud");
+const customBaud = document.querySelector("#custom-baud");
+const lineEnd = document.querySelector("#line-end");
+const echo = document.querySelector("#local-echo");
+const state = document.querySelector("#serial-state");
+const received = document.querySelector("#received");
+const sent = document.querySelector("#sent");
+const encoder = new TextEncoder();
+let terminal;
+let session;
+
+baud.onchange = () => {
+  customBaud.hidden = baud.value !== "custom";
+  if (!customBaud.hidden) customBaud.focus();
+};
+
+function resize() {
+  if (!terminal || !display.clientWidth) return;
+  const size = display.clientWidth < 465 ? 13 : 16;
+  terminal.options.fontSize = size;
+  const cols = Math.floor((display.clientWidth - 16) / (size * .62));
+  const rows = Math.floor((display.parentElement.clientHeight - 16) / (size * 1.24));
+  terminal.resize(Math.max(8, cols), Math.max(2, rows));
+}
+new ResizeObserver(resize).observe(display.parentElement);
+
+function focus() {
+  if (serial.hidden) return;
+  if (session?.writer) terminal.focus();
+  else connect.focus({ preventScroll: true });
+}
+
+export function openSerial() {
+  if (!terminal) {
+    terminal = new window.Terminal({
+      fontFamily: '"Liberation Mono", Consolas, monospace',
+      lineHeight: 1.14,
+      allowTransparency: true,
+      theme: { background: "#00000000", foreground: "#c4eadc", cursor: "#72ffc5" },
+      linkHandler: { activate: () => false },
+      scrollback: 2000,
+      disableStdin: true,
+      convertEol: true
+    });
+    terminal.open(display);
+    terminal.onData(send);
+    terminal.attachCustomKeyEventHandler(event => {
+      if (event.key === "Escape" && session?.writer) event.preventDefault();
+      return true;
+    });
+    if (!navigator.serial?.requestPort) {
+      connect.disabled = true;
+      state.textContent = isSecureContext
+        ? "Web Serial unavailable. Use desktop Firefox 151+ or Chrome."
+        : "Web Serial requires HTTPS or localhost.";
+    }
+  }
+  resize();
+  focus();
+}
+
+async function send(text) {
+  const current = session;
+  if (!current?.writer || serial.hidden) return;
+  if (text === "\r") {
+    if (lineEnd.value === "LF") text = "\n";
+    if (lineEnd.value === "CR+LF") text = "\r\n";
+  }
+  const bytes = encoder.encode(text);
+  try {
+    await current.writer.write(bytes);
+    if (current !== session) return;
+    current.tx += bytes.length;
+    sent.textContent = "TX " + current.tx + " B";
+    if (echo.checked) terminal.write(text === "\r" ? "\r\n" : text);
+  } catch (error) {
+    if (current === session) disconnect("Write failed. " + error.message);
+  }
+}
+
+async function read(current) {
+  try {
+    while (session === current) {
+      const { value, done } = await current.reader.read();
+      if (done || session !== current) break;
+      current.rx += value.length;
+      received.textContent = "RX " + current.rx + " B";
+      await new Promise(resolve => terminal.write(value, resolve));
+    }
+    if (session === current) disconnect("Device disconnected");
+  } catch (error) {
+    if (session === current) disconnect("Read failed. " + error.message);
+  }
+}
+
+export async function disconnect(message = "Disconnected") {
+  const current = session;
+  if (!current) return;
+  session = null;
+  terminal.options.disableStdin = true;
+  serial.removeAttribute("data-connected");
+  connect.disabled = true;
+  state.textContent = "Disconnecting…";
+  if (current.reader) {
+    await current.reader.cancel().catch(error => { message = error.message; });
+    current.reader.releaseLock();
+  }
+  current.writer?.releaseLock();
+  if (current.port) {
+    try {
+      await current.port.close();
+    } catch (error) {
+      message = "Port closed with an error. " + error.message;
+    }
+  }
+  connect.textContent = "Connect";
+  state.textContent = message;
+  baud.disabled = customBaud.disabled = connect.disabled = false;
+}
+
+connect.onclick = async () => {
+  if (session) return disconnect();
+  if (baud.value === "custom" && !customBaud.reportValidity()) return;
+  const baudRate = baud.value === "custom" ? customBaud.valueAsNumber : Number(baud.value);
+  const current = { rx: 0, tx: 0 };
+  session = current;
+  connect.disabled = baud.disabled = customBaud.disabled = true;
+  state.textContent = "Choose a port";
+  try {
+    const port = await navigator.serial.requestPort();
+    if (session !== current) return;
+    state.textContent = "Connecting…";
+    await port.open({ baudRate });
+    if (session !== current) {
+      await port.close();
+      return;
+    }
+    current.port = port;
+    current.reader = port.readable.getReader();
+    current.writer = port.writable.getWriter();
+    terminal.reset();
+    terminal.options.disableStdin = false;
+    sent.textContent = "TX 0 B";
+    received.textContent = "RX 0 B";
+    state.textContent = "Connected";
+    serial.dataset.connected = "";
+    connect.textContent = "Disconnect";
+    connect.disabled = false;
+    focus();
+    read(current);
+  } catch (error) {
+    if (session !== current) return;
+    if (error.name === "NotFoundError") disconnect("No port selected");
+    else if (error.name === "SecurityError") disconnect("Serial access denied");
+    else disconnect("Cannot connect. " + error.message);
+  }
+};
+document.querySelector("#serial-clear").onclick = () => {
+  terminal.clear();
+  terminal.write("\x1b[2J\x1b[H");
+  focus();
+};
+lineEnd.onchange = echo.onchange = focus;
+
+export function resetSerial() {
+  disconnect();
+  terminal?.dispose();
+  terminal = null;
+  display.replaceChildren();
+  received.textContent = "RX 0 B";
+  sent.textContent = "TX 0 B";
+}

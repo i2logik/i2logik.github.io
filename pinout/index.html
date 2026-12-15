@@ -1,0 +1,37 @@
+---
+layout: company
+title: Board pinouts | i2logik
+description: Look up header pins, label connections and export a wiring list for Raspberry Pi, Arduino and ESP32 boards.
+pinout: true
+---
+<div class="wrap reference">
+  <h1>Board pinouts<span>.</span></h1>
+  <div class="toolbar">
+    <select id="model" aria-label="Development board"></select>
+    <input id="find" type="search" aria-label="Find a pin, function or label" placeholder="Find a pin, function or label">
+    <button type="button" id="export">Export CSV ↓</button>
+  </div>
+  <noscript>Enable JavaScript to view and label pins.</noscript>
+  <div class="layout">
+    <div>
+      <div class="orientation"><span id="orientation"></span><output id="matches"></output></div>
+      <div class="pinmap" aria-label="Pin diagram" role="group"></div>
+      <a id="datasheet" class="text-link" target="_blank" rel="noopener">Manufacturer pinout <svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <aside>
+      <div class="inspect">
+        <div id="address"></div>
+        <h2 id="pin-name"></h2>
+        <p id="functions"></p>
+        <label for="label">Your label</label>
+        <div class="edit">
+          <input type="text" id="label" maxlength="48" autocomplete="off" placeholder="e.g. Display clock">
+          <button type="button" id="clear" aria-label="Remove this label">×</button>
+        </div>
+        <output id="storage" role="status">Labels stay in this browser.</output>
+      </div>
+      <div id="connections"></div>
+    </aside>
+  </div>
+</div>
+<script type="module" src="{{ '/assets/js/pinout.js' | relative_url }}"></script>
