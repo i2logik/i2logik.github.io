@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 640" fill="none" stroke="#55cdb7">
+  <defs>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#5bd6a8" stroke="none"/></pattern>
+    <g id="pins">
+      <path d="M0 0h102l86 86h55l70 70h51M0 15h94l86 86h55l70 70v100M0 30h86l86 86h55l60 60v110l52 52v87M0 45h78l86 86h55l52 52v105l53 53v64M0 60h70l86 86h55l44 44v102l-66 66v38M0 75h62l86 86h55l36 36v89l-66 66v44M0 123h77l95 95v43M0 138h69l87 87v36M0 153h61l79 79v29M0 168h53l71 71v22M0 183h45l63 63v15"/>
+      <g fill="#083039" stroke-width="2">
+        <circle cx="364" cy="156" r="5"/><circle cx="305" cy="271" r="5"/><circle cx="339" cy="425" r="5"/><circle cx="324" cy="405" r="5"/><circle cx="189" cy="396" r="5"/><circle cx="173" cy="396" r="5"/>
+        <circle cx="108" cy="261" r="4"/><circle cx="124" cy="261" r="4"/><circle cx="140" cy="261" r="4"/><circle cx="156" cy="261" r="4"/><circle cx="172" cy="261" r="4"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#dots)" opacity=".16" d="M0 0h1080v640H0z"/>
+  <g opacity=".36" stroke-width="1.5">
+    <use href="#pins" transform="translate(0 76)"/>
+    <use href="#pins" transform="translate(1080 564) rotate(180)"/>
+    <use href="#pins" transform="translate(820 0) rotate(90)"/>
+    <use href="#pins" transform="translate(260 640) rotate(-90)"/>
+  </g>
+</svg>

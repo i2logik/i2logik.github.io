@@ -1,0 +1,80 @@
+<section class="panel" id="netlab">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="case-top" x2=".3" y2="1">
+        <stop stop-color="#a7bfcd"/><stop offset="1" stop-color="#496379"/>
+      </linearGradient>
+      <linearGradient id="case-face" x2="0" y2="1">
+        <stop stop-color="#405565"/><stop offset="1" stop-color="#1a2737"/>
+      </linearGradient>
+      <linearGradient id="glass" x2=".65" y2=".85">
+        <stop stop-color="#1e585d"/><stop offset="1" stop-color="#0e232e"/>
+      </linearGradient>
+      <g id="jack">
+        <rect width="7" height="7" rx=".8" fill="#0a1116" stroke="#82949e" stroke-width=".6"/>
+        <path d="M1 1.5h4" stroke="#ffc660"/>
+      </g>
+    </defs>
+    <symbol id="net-Router" viewBox="0 0 88 64">
+      <rect x="9" y="23" width="70" height="34" rx="9" fill="url(#case-face)" stroke="#607688"/>
+      <path d="M9 32v-8l14-15h42l14 15v8z" fill="url(#case-top)"/>
+      <rect x="9" y="23" width="70" height="31" rx="7" fill="#243947"/>
+      <rect x="12" y="26" width="64" height="24" rx="5" fill="url(#case-face)"/>
+      <path d="M21 38h15l-5-5m5 5-5 5m36-5H52l5-5m-5 5 5 5M44 29v18m-4-14 4-4 4 4m-8 10 4 4 4-4" stroke="#9affd3" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+      <path d="M22 14 16 3m50 11 6-11" stroke="#8097a5" stroke-width="4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="net-Switch" viewBox="0 0 88 64">
+      <path d="M3 30 17 13h54l14 17z" fill="url(#case-top)" stroke="#9eb1bd"/>
+      <rect x="3" y="30" width="82" height="20" rx="2" fill="url(#case-face)" stroke="#7c94a6"/>
+      <path d="M23 19h39l-3-3m6 8H26l3 3" stroke="#c8ebff" stroke-width="2" fill="none"/>
+      <use href="#jack" x="9" y="36"/><use href="#jack" x="19" y="36"/><use href="#jack" x="29" y="36"/>
+      <use href="#jack" x="39" y="36"/><use href="#jack" x="49" y="36"/><use href="#jack" x="59" y="36"/>
+      <circle cx="76" cy="37" r="2" fill="#6ffdb5"/><circle cx="76" cy="43" r="2" fill="#90aac0"/>
+    </symbol>
+    <symbol id="net-Client" viewBox="0 0 88 64">
+      <path d="M38 39h12l3 11h11v4H24v-4h11z" fill="url(#case-top)"/>
+      <rect x="11" y="3" width="66" height="41" rx="4" fill="url(#case-face)" stroke="#98afbc" stroke-width="1.5"/>
+      <rect x="15" y="7" width="58" height="31" rx="2" fill="url(#glass)"/>
+      <path d="m25 16 7 6-7 6m11 1h10" fill="none" stroke="#89ffd1" stroke-width="3"/>
+      <circle cx="69" cy="41" r="1.3" fill="#7dffb8"/>
+      <path d="M18 54h52l5 7H13Z" fill="url(#case-top)" stroke="#8aa4b2"/>
+      <path d="M21 57h46" stroke="#34485b" stroke-dasharray="3 1"/>
+    </symbol>
+  </svg>
+  <div class="net-heading">
+    <h2>Network simulator</h2>
+    <span>IPv4</span>
+  </div>
+  <div class="net-tools">
+    <button data-add="Router">+ Router</button>
+    <button data-add="Switch">+ Switch</button>
+    <button data-add="Client">+ Client</button>
+    <button id="net-reset">Load example</button>
+    <button id="net-clear">Clear</button>
+  </div>
+  <div class="net-workspace">
+    <div class="net-left">
+      <div id="net-map">
+        <svg id="net-links" aria-hidden="true"></svg>
+        <p id="net-empty" hidden>Add a device to start.</p>
+      </div>
+      <div class="net-test">
+        <div class="net-pair">
+          <label>From<select id="net-from"></select></label>
+          <label>To<select id="net-to"></select></label>
+          <button id="net-ping">Ping</button>
+        </div>
+        <div id="net-result" role="status"></div>
+      </div>
+    </div>
+    <aside id="net-settings">
+      <div class="net-title"><h3></h3><button id="net-delete">Remove</button></div>
+      <div id="net-ports"></div>
+      <label id="net-gateway">Default gateway<input placeholder="None" inputmode="decimal" autocomplete="off"></label>
+      <div id="net-static">
+        <div class="net-title"><h4>Static routes</h4><button id="net-add-route">+ Route</button></div>
+        <div id="net-routes"></div>
+      </div>
+    </aside>
+  </div>
+</section>

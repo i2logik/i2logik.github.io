@@ -1,0 +1,25 @@
+<section id="amp" class="panel">
+  <h2>Guitar amp</h2>
+  <div class="amp-face">
+    <div class="channels">
+      <button type="button" aria-pressed="true" id="clean">Clean</button>
+      <button type="button" aria-pressed="false" id="crunch">Crunch</button>
+    </div>
+    <div class="knobs">
+      <label>Gain<input id="gain" type="range" value="40"><span class="dial"></span><output></output></label>
+      <label>Tone<input id="tone" type="range" value="55"><span class="dial"></span><output></output></label>
+      <label>Reverb<input id="reverb" type="range" value="18"><span class="dial"></span><output></output></label>
+      <label>Volume<input id="volume" type="range" value="20"><span class="dial"></span><output></output></label>
+    </div>
+    <div class="knobs echoes">
+      <label>Delay<input id="delay" type="range" value="0"><span class="dial"></span><output></output></label>
+      <label>Time<input id="delay-time" type="range" min="50" max="950" step="5" value="375"><span class="dial"></span><output></output></label>
+      <label>Repeats<input id="repeats" type="range" value="35"><span class="dial"></span><output></output></label>
+    </div>
+  </div>
+  <div class="row">
+    <button id="live" type="button">Choose input</button>
+    <select id="audio-device" aria-label="Audio input" hidden></select>
+  </div>
+  <output id="amp-status" role="status"></output>
+</section>

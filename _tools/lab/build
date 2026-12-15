@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+output=assets/lab
+mkdir -p "$output"
+clang --target=wasm32 -ffreestanding -nostdlib -O3 -I"$1/mini-rv32ima" \
+  -Wl,--no-entry,--strip-all,--export=boot,--export=step,--allow-undefined \
+  _tools/lab/machine.c -o "$output/rv32.wasm"
+fixes=$(mktemp)
+trap 'rm -f "$fixes"' EXIT
+clang --target=riscv32 -march=rv32ima -nostdlib -Wl,--oformat=binary,-Ttext=0 \
+  _tools/lab/rv32.S -o "$fixes"
+python3 _tools/lab/image.py "$2" "$output/linux.gz" "$fixes"
+chmod 644 "$output/rv32.wasm"
+python3 _tools/lab/source.py "$1"

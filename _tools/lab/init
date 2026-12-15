@@ -1,0 +1,12 @@
+#!/bin/sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export HOME=/root TERM=vt100
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+hostname i2logik
+cd /root
+while true
+do
+    /bin/sh -il </dev/ttyS0 >/dev/ttyS0 2>&1
+done

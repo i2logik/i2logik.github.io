@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{ site.locale }}" id="top">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if page.lab %}
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    {% endif %}
+    {% include seo.html %}
+    {% if page.sitemap == false %}<meta name="robots" content="noindex">{% endif %}
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ site.logo | relative_url }}">
+    <link rel="preload" href="{{ '/assets/fonts/geist.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}">
+    {% if page.lab %}
+      <link rel="stylesheet" href="{{ '/assets/lab/xterm.css' | relative_url }}">
+      {% assign styles = "lab,network,amp,desktop" | split: "," %}
+      {% for style in styles %}
+      <link rel="stylesheet" href="{{ '/assets/css/' | append: style | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+      {% endfor %}
+    {% endif %}
+    {% if page.pinout %}<link rel="stylesheet" href="{{ '/assets/css/pinout.css' | relative_url }}">{% endif %}
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M3 12h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    {% if page.permalink == '/404.html' or page.lab or page.pinout %}{% assign home = '/' | relative_url %}{% endif %}
+    <header>
+      <div class="wrap bar">
+        <a href="{{ home }}#top" class="brand" aria-label="i2logik home">
+          <img src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="i2logik" width="112" height="37">
+        </a>
+        {% if page.pinout %}
+          <a class="text-link" href="{{ '/lab/' | relative_url }}">Electronics lab <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        {% else %}
+        <nav aria-label="Main">
+          {% for item in site.data.navigation.main %}
+            <a href="{% unless page.lab %}{{ home }}{% endunless %}{{ item.url }}">{{ item.title }}{% if item.url == '#contact' %}<svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg>{% endif %}</a>
+          {% endfor %}
+        </nav>
+        {% endif %}
+      </div>
+    </header>
+    <main id="main">
+      {{ content }}
+    </main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <p>{{ site.name }} is registered in England and Wales under company number {{ site.company_number }}.</p>
+          <p>Registered office: {{ site.registered_office }}</p>
+        </div>
+        {% unless page.lab %}
+          <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        {% endunless %}
+      </div>
+    </footer>
+  </body>
+</html>

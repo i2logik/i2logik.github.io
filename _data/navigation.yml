@@ -1,10 +1,10 @@
 # main links
 main:
-  - title: "Core Expertise"
-    url: "#core-expertise"
   - title: "Services"
     url: "#services"
   - title: "Industries"
     url: "#industries"
+  - title: "About"
+    url: "#about"
   - title: "Contact"
     url: "#contact"

@@ -1,0 +1,108 @@
+<section class="panel" id="caliper">
+  <h2>Digital caliper</h2>
+  <div class="caliper-body">
+    <div class="beam"><canvas height="48" aria-hidden="true"></canvas></div>
+    <button type="button" class="jaw fixed" role="slider" aria-label="Left jaw" aria-valuemin="0"></button>
+    <button type="button" class="jaw moving" role="slider" aria-label="Right jaw"></button>
+    <div class="gauge"><output id="reading"></output></div>
+  </div>
+  <div class="row">
+    <button type="button" id="units">mm / in</button>
+    <button type="button" id="zero">Zero</button>
+    <button type="button" id="absolute">Absolute</button>
+    <output id="calibration"></output>
+    <label class="wide-scale"><input type="checkbox" id="full-scale">Full width</label>
+  </div>
+  <div class="row">
+    <button type="button" id="match-card" aria-expanded="false" aria-controls="card-scale">Set scale with a bank card</button>
+    <button type="button" id="default-scale" hidden>Reset scale</button>
+  </div>
+  <div id="card-scale" hidden>
+    <p>Fit the short edge of a bank card between the jaws.</p>
+    <div class="row">
+      <button type="button" id="calibrate">Use this width</button>
+      <button type="button" id="cancel-scale">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="filament">
+  <h2>Filament calculator</h2>
+  <div class="filament-grid">
+    <label>Length (m)<input type="number" id="length" value="10" min="0" step="any"></label>
+    <label>Diameter (mm)<input type="number" id="diameter" value="1.75" min="0.01" step="any"></label>
+    <label>Density (g/cm³)<input type="number" id="density" value="1.24" min="0.01" step="any"></label>
+    <label>Net spool weight (g)<input type="number" id="weight" value="1000" min="1" step="any"></label>
+    <label>Spool price (£)<input type="number" id="price" value="22" min="0" step="any"></label>
+  </div>
+  <output id="cost"></output>
+  <div class="details">Material estimate only. Use the density on the filament data sheet.</div>
+</section>
+
+<section class="panel" id="stock">
+  <h2>Bill of materials</h2>
+  <label class="supplier">Check stock and prices on
+    <select id="supplier">
+      <option value="https://www.findchips.com/search/">Findchips</option>
+      <option value="https://octopart.com/search?q=">Octopart</option>
+      <option value="https://www.digikey.co.uk/en/products/result?keywords=">DigiKey UK</option>
+      <option value="https://www.mouser.co.uk/c/?q=">Mouser UK</option>
+    </select>
+  </label>
+  <form class="row" id="add-line">
+    <label>Manufacturer part number<input type="text" maxlength="72" required pattern=".*\S.*" id="mpn" autocomplete="off"></label>
+    <a id="find-part" target="_blank" rel="noopener noreferrer">Search ↗︎</a>
+    <label>Quantity<input type="number" min="1" max="99999999" required value="1" id="needed"></label>
+    <label>Unit price (£)<input type="number" min="0" max="9999999" step="any" id="bom-price"></label>
+    <button>Add</button>
+  </form>
+  <ul id="bom-lines"></ul>
+  <div class="details">
+    <output id="total"></output>
+    <button id="save-bom">Download BOM CSV</button>
+  </div>
+  <div class="details">
+    <output id="bom-status">Enter prices manually. The list is saved in this browser.</output>
+  </div>
+</section>
+
+<section id="portfolio" hidden>
+  <h2>Portfolio</h2>
+  <div class="folio">
+    <div class="spread">
+      <div class="sheet drawing">
+        <span>i2logik</span>
+        <svg viewBox="0 0 180 140" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <g>
+            <rect x="20" y="21" width="140" height="98" rx="7"/>
+            <rect x="65" y="47" width="46" height="46" rx="3"/>
+            <path d="M54 59H42V38H29M54 71H34V94H29M54 83H46V109H81M122 59H143V38H151M122 71H136V101H151M122 83H128V109H98"/>
+            {% for i in (0..5) %}<path transform="translate({{ i | times: 6 }})" d="M73 47V39M73 93V101"/>{% endfor %}
+            {% for i in (0..5) %}<path transform="translate(0 {{ i | times: 6 }})" d="M65 55H54M111 55H122"/>{% endfor %}
+          </g>
+          <g hidden>
+            <rect x="16" y="22" width="148" height="96" rx="8"/>
+            <path d="M16 44H164M16 70H164M16 96H164M42 22V118M74 22V118M106 22V118M138 22V118" opacity=".3"/>
+            <path d="M16 84H32V55H52V84H72V55H100V84H129V55H152V84H164" stroke-width="3"/>
+          </g>
+          <g hidden>
+            <path d="M18 52L83 21L161 50V94L96 124L18 95ZM18 52L96 82L161 50M96 82V124M30 51L83 27L149 51L96 76Z"/>
+            {% for i in (0..5) %}<path transform="translate({{ i | times: 7 }} {{ i | times: 2.7 }})" d="M40 72V89"/>{% endfor %}
+            <path d="M112 93L133 83V96L112 106Z"/>
+          </g>
+        </svg>
+      </div>
+      <div class="sheet notes">
+        <span>Placeholder</span>
+        <h3>Project 01</h3>
+      </div>
+      <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="leaf" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="row">
+    <button type="button" id="prev">← Previous</button>
+    <output id="page"></output>
+    <button type="button" id="next">Next →</button>
+  </div>
+</section>

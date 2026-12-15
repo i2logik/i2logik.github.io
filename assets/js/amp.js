@@ -1,0 +1,210 @@
+const amp = document.querySelector("#amp");
+const clean = amp.querySelector("#clean");
+const crunch = amp.querySelector("#crunch");
+const knobs = amp.querySelectorAll(".knobs input");
+const settings = { clean: {}, crunch: {} };
+const gain = amp.querySelector("#gain");
+const tone = amp.querySelector("#tone");
+const reverb = amp.querySelector("#reverb");
+const volume = amp.querySelector("#volume");
+const delay = amp.querySelector("#delay");
+const delayTime = amp.querySelector("#delay-time");
+const repeats = amp.querySelector("#repeats");
+const live = amp.querySelector("#live");
+const device = amp.querySelector("#audio-device");
+const status = amp.querySelector("#amp-status");
+let activeChannel = clean;
+let audio;
+let drive;
+let filter;
+let wet;
+let echo;
+let echoLevel;
+let feedback;
+let master;
+let input;
+let stream;
+let request = 0;
+
+function updateControls() {
+  if (!audio) return;
+  const time = audio.currentTime;
+  const overdrive = activeChannel === crunch;
+  const amount = gain.valueAsNumber / 100;
+  const preamp = overdrive ? 3 + 45 * amount ** 2 : .25 + 2.5 * amount;
+  const boost = Math.max(0, (gain.valueAsNumber - 40) / 60) ** 2;
+  drive.gain.setTargetAtTime(preamp * (1 + boost * (overdrive ? 3 : 1)), time, .01);
+  filter.frequency.setTargetAtTime(900 * 9 ** (tone.valueAsNumber / 100), time, .01);
+  wet.gain.setTargetAtTime(reverb.valueAsNumber / 100, time, .02);
+  echo.delayTime.setTargetAtTime(delayTime.valueAsNumber / 1000, time, .03);
+  echoLevel.gain.setTargetAtTime(delay.valueAsNumber / 100, time, .015);
+  feedback.gain.setTargetAtTime(.75 * repeats.valueAsNumber / 100, time, .015);
+  master.gain.setTargetAtTime((volume.valueAsNumber / 100) ** 1.4 * .72, time, .01);
+}
+
+function drawKnob(knob) {
+  const range = Number(knob.max || 100) - Number(knob.min);
+  const position = (knob.valueAsNumber - Number(knob.min)) / range;
+  const label = knob.parentElement;
+  label.style.setProperty("--angle", position * 270 + "deg");
+  const value = knob === delayTime ? knob.value + " ms" : knob.value;
+  label.querySelector("output").value = value;
+  knob.setAttribute("aria-valuetext", value);
+}
+
+for (const channel of [clean, crunch]) {
+  channel.onclick = () => {
+    if (channel === activeChannel) return;
+    for (const knob of knobs) {
+      settings[activeChannel.id][knob.id] = knob.value;
+      knob.value = settings[channel.id][knob.id] ?? knob.defaultValue;
+      drawKnob(knob);
+    }
+    activeChannel.setAttribute("aria-pressed", "false");
+    activeChannel = channel;
+    activeChannel.setAttribute("aria-pressed", "true");
+    updateControls();
+  };
+}
+
+for (const knob of knobs) {
+  const range = Number(knob.max || 100) - Number(knob.min);
+  let start;
+  drawKnob(knob);
+  knob.oninput = () => {
+    drawKnob(knob);
+    updateControls();
+  };
+  knob.onpointerdown = event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    event.preventDefault();
+    knob.focus({ preventScroll: true });
+    knob.setPointerCapture(event.pointerId);
+    start = knob.valueAsNumber + (event.clientY - event.clientX) * range / 150;
+  };
+  knob.onpointermove = event => {
+    if (!knob.hasPointerCapture(event.pointerId)) return;
+    knob.value = start + (event.clientX - event.clientY) * range / 150;
+    knob.oninput();
+  };
+}
+
+function startAmp() {
+  audio = new AudioContext({ latencyHint: "interactive" });
+  input = audio.createBiquadFilter();
+  input.type = "highpass";
+  input.frequency.value = 65;
+  drive = audio.createGain();
+  const saturation = audio.createWaveShaper();
+  saturation.curve = Float32Array.from({ length: 4097 }, (_, i) => Math.tanh((i - 2048) / 1500));
+  saturation.oversample = "2x";
+  filter = audio.createBiquadFilter();
+  filter.type = "lowpass";
+  const room = audio.createConvolver();
+  const impulse = audio.createBuffer(2, Math.floor(audio.sampleRate * 1.65), audio.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+    for (let i = 0; i < data.length; i++) data[i] = (2 * Math.random() - 1) * (1 - i / data.length) ** 3;
+  }
+  room.buffer = impulse;
+  wet = audio.createGain();
+  echo = audio.createDelay(1);
+  echo.delayTime.value = delayTime.valueAsNumber / 1000;
+  const damping = audio.createBiquadFilter();
+  damping.type = "lowpass";
+  damping.frequency.value = 4200;
+  damping.Q.value = -3;
+  feedback = audio.createGain();
+  feedback.gain.value = 0;
+  echoLevel = audio.createGain();
+  echoLevel.gain.value = 0;
+  master = audio.createGain();
+  master.gain.value = 0;
+  input.connect(drive).connect(saturation).connect(filter).connect(master);
+  filter.connect(room).connect(wet).connect(master);
+  filter.connect(echo).connect(damping).connect(echoLevel).connect(master);
+  damping.connect(feedback).connect(echo);
+  master.connect(audio.destination);
+  updateControls();
+  return audio.resume();
+}
+
+function release(stream) {
+  for (const track of stream.getTracks()) track.stop();
+}
+
+function stopAmp() {
+  request++;
+  if (stream) release(stream);
+  stream = null;
+  if (audio) audio.close();
+  audio = null;
+  device.disabled = false;
+  live.textContent = device.hidden ? "Choose input" : "Start input";
+  live.setAttribute("aria-pressed", "false");
+  live.disabled = !navigator.mediaDevices?.getUserMedia;
+  status.textContent = !isSecureContext ? "Live input needs HTTPS or localhost." :
+    live.disabled ? "Live input is unavailable in this browser." : "Use headphones and select your guitar interface.";
+}
+
+stopAmp();
+amp.addEventListener("close", stopAmp);
+window.addEventListener("pagehide", stopAmp);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopAmp();
+});
+
+live.onclick = async () => {
+  const running = Boolean(stream);
+  stopAmp();
+  if (running) return;
+  const id = request;
+  live.disabled = true;
+  status.textContent = "Waiting for audio input…";
+  try {
+    if (device.hidden) {
+      const permission = await navigator.mediaDevices.getUserMedia({ audio: true });
+      try {
+        if (request !== id) return;
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        if (request !== id) return;
+        const inputs = devices.filter(item => item.kind === "audioinput" && item.deviceId);
+        if (!inputs.length) throw new Error("No audio inputs");
+        device.replaceChildren(...inputs.map((item, i) => new Option(item.label || "Input " + (i + 1), item.deviceId)));
+        device.hidden = false;
+      } finally {
+        release(permission);
+      }
+      stopAmp();
+      device.focus();
+      return;
+    }
+    device.disabled = true;
+    await startAmp();
+    if (request !== id) return;
+    const capture = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        deviceId: { exact: device.value },
+        channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false
+      }
+    });
+    if (request !== id) return release(capture);
+    stream = capture;
+    const track = stream.getAudioTracks()[0];
+    track.onended = () => {
+      device.hidden = true;
+      stopAmp();
+      status.textContent = "Audio input disconnected.";
+    };
+    audio.createMediaStreamSource(stream).connect(input);
+    live.disabled = false;
+    live.textContent = "Stop input";
+    live.setAttribute("aria-pressed", "true");
+    status.textContent = "Live input · " + track.label;
+  } catch (error) {
+    if (request !== id) return;
+    device.hidden = true;
+    stopAmp();
+    status.textContent = error.name === "NotAllowedError" ? "Audio input permission denied." : "Could not open the audio input.";
+  }
+};

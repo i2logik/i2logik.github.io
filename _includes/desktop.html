@@ -1,0 +1,145 @@
+<div id="screen">
+  <div id="desktop" hidden>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="browser-icon" viewBox="0 0 40 40">
+        <defs>
+          <radialGradient id="globe" cx=".32" cy=".25" r=".78">
+            <stop stop-color="#78f9ed"/><stop offset=".48" stop-color="#128cae"/><stop offset="1" stop-color="#102065"/>
+          </radialGradient>
+        </defs>
+        <circle cx="18" cy="18" r="16.5" fill="url(#globe)" stroke="#061434" stroke-width="2"/>
+        <g transform="rotate(18 18 18)" stroke="#d4fff2" fill="none" stroke-width="1.5">
+          <ellipse cx="18" cy="18" rx="8" ry="16"/>
+          <path d="M18 2V34M2 18H34M5 9Q18 13 31 9M5 27Q18 23 31 27"/>
+        </g>
+        <path d="M21 18L39 26L31 28L36 36L31 39L26 31L21 37Z" fill="#fff9c5" stroke="#101324" stroke-width="2" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="term-icon" viewBox="0 0 40 40">
+        <path d="M11 36H30M16 33H26" stroke="#b8b7a1" stroke-width="4"/>
+        <rect x="2" y="4" width="36" height="28" rx="2" fill="#c9c8bb" stroke="#121421"/>
+        <rect x="6" y="7" width="28" height="21" rx="2" fill="#0c1d25" stroke="#575559" stroke-width="2"/>
+        <path d="M10 12L16 17L10 22M19 22H27" fill="none" stroke="#4affb8" stroke-width="2.5"/>
+      </symbol>
+      <symbol id="serial-icon" viewBox="0 0 40 40">
+        <path d="M20 22V32Q20 36 25 36H39" fill="none" stroke="#111824" stroke-width="6"/>
+        <path d="M21 24V31Q21 35 26 35H39" fill="none" stroke="#8797aa" stroke-width="2"/>
+        <path d="M6 9H34L32 23L25 27V31H15V27L8 23Z" fill="#a7adbb" stroke="#111824"/>
+        <rect x="1" y="5" width="38" height="17" rx="3" fill="#dce1de" stroke="#111824"/>
+        <path d="M7 8H33L30 19H10Z" fill="#185491" stroke="#121f45"/>
+        <path d="M12 11H29M14 16H27" stroke="#ffdf77" stroke-width="2.2" stroke-dasharray="2 2"/>
+        <path d="M3 14H6M34 14H37" stroke="#1a2330" stroke-width="3"/>
+      </symbol>
+      <symbol id="audio-icon" viewBox="0 0 40 40">
+        <circle cx="18" cy="20" r="16" fill="#b2c2e7" stroke="#101321" stroke-width="2"/>
+        <path d="M18 20L5 14L10 8ZM18 20L30 26L26 32Z" fill="#fafbff"/>
+        <circle cx="18" cy="20" r="4" fill="#324489"/>
+        <path d="M24 6L13 24H21L16 38L35 16H26L34 6Z" fill="#f6c13d" stroke="#713f24" stroke-width="1.5"/>
+      </symbol>
+    </svg>
+    <div class="tasks"></div>
+    <div class="shortcuts">
+      <button data-app="web"><svg><use href="#browser-icon"/></svg><span>Browser</span></button>
+      <button data-app="terminal"><svg><use href="#term-icon"/></svg><span>Linux VM</span></button>
+      <button data-app="serial"><svg><use href="#serial-icon"/></svg><span>Serial</span></button>
+      <button data-app="audio"><svg><use href="#audio-icon"/></svg><span>Player</span></button>
+    </div>
+    <div id="browser" class="window" hidden>
+      <div class="titlebar">
+        <svg><use href="#browser-icon"/></svg><strong>i2logik · Browser</strong>
+        <button data-min aria-label="Minimise browser"></button>
+        <button data-max aria-label="Maximise browser"></button>
+        <button data-close aria-label="Close browser"></button>
+      </div>
+      <div class="toolbar">
+        <button id="back" aria-label="Back" title="Back">←</button>
+        <button id="forward" aria-label="Forward" title="Forward">→</button>
+        <button id="home">Home</button>
+        <button id="reload">Reload</button>
+        <span>Location</span>
+        <output id="address"></output>
+        <svg aria-label="Browser"><use href="#browser-icon"/></svg>
+      </div>
+      <iframe title="i2logik website" data-src="{{ '/' | relative_url }}"></iframe>
+      <div id="loading-site"><svg><use href="#browser-icon"/></svg>Loading i2logik…</div>
+    </div>
+    <div id="shell" class="window" hidden>
+      <div class="titlebar">
+        <svg><use href="#term-icon"/></svg><strong>Linux VM</strong>
+        <button data-min aria-label="Minimise terminal"></button>
+        <button data-max aria-label="Maximise terminal"></button>
+        <button data-close aria-label="Close terminal window"></button>
+      </div>
+      <div class="console">
+        <output id="boot" hidden></output>
+        <div id="display"></div>
+      </div>
+      <div class="vm-links">
+        <a href="{{ '/assets/lab/lab-source.zip' | relative_url }}" download>VM source</a>
+        <a href="{{ '/assets/lab/sources.txt' | relative_url }}" target="_blank" rel="noopener">Credits</a>
+      </div>
+    </div>
+    <div id="serial" class="window" hidden>
+      <div class="titlebar">
+        <svg><use href="#serial-icon"/></svg><strong>Serial terminal</strong>
+        <button data-min aria-label="Minimise serial terminal"></button>
+        <button data-max aria-label="Maximise serial terminal"></button>
+        <button data-close aria-label="Close serial terminal"></button>
+      </div>
+      <div class="serial-tools">
+        <button id="serial-connect">Connect</button>
+        <label>Baud
+          <select id="baud">
+            {% assign baud_rates = "50 75 110 134 150 200 300 600 1200 1800 2400 4800 9600 14400 19200 28800 31250 38400 56000 57600 74880 76800 115200 128000 153600 230400 250000 256000 460800 500000 576000 921600 1000000 1152000 1500000 1843200 2000000 2500000 3000000 3500000 4000000" | split: " " %}
+            {% for rate in baud_rates %}
+              <option{% if rate == "115200" %} selected{% endif %}>{{ rate }}</option>
+            {% endfor %}
+            <option value="custom">Custom…</option>
+          </select>
+        </label>
+        <input id="custom-baud" aria-label="Custom baud rate" type="number" min="1" max="4294967295" required hidden>
+        <label>Enter
+          <select id="line-end"><option>CR</option><option>LF</option><option>CR+LF</option></select>
+        </label>
+        <label><input type="checkbox" id="local-echo">Local echo</label>
+        <button id="serial-clear">Clear</button>
+      </div>
+      <div class="console"><div id="serial-display"></div></div>
+      <div class="serial-status">
+        <output id="serial-state">Disconnected</output>
+        <span>8N1</span><span id="received">RX 0 B</span><span id="sent">TX 0 B</span>
+      </div>
+    </div>
+    <div id="player" class="window" hidden>
+      <div class="titlebar">
+        <svg><use href="#audio-icon"/></svg><strong>Lab Player</strong>
+        <button data-min aria-label="Minimise player"></button>
+        <button data-close aria-label="Close player"></button>
+      </div>
+      <div class="stereo">
+        <div class="readout">
+          <time>00:00</time><canvas width="184" height="34" aria-hidden="true"></canvas>
+        </div>
+        <output id="track" aria-live="polite"></output>
+        <div class="transport">
+          <button id="prev-track" aria-label="Previous track">◀◀</button>
+          <button id="play" aria-label="Play">▶</button>
+          <button id="stop" aria-label="Stop">■</button>
+          <button id="next-track" aria-label="Next track">▶▶</button>
+          <input type="range" aria-label="Volume" min="0" max="100" value="28">
+        </div>
+      </div>
+    </div>
+    <div class="taskbar">
+      <button data-app="desk" aria-label="Show desktop" title="Show desktop">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path d="M3 11L19 3L36 11V30L20 38L3 30Z" fill="#f3e8bf" stroke="#1d1e1d"/>
+          <path d="M20 19L36 11V30L20 38Z" fill="#72665a" stroke="#1d1e1d"/>
+          <path d="M3 11L20 19V38L3 30Z" fill="#b7b5a6" stroke="#1d1e1d"/>
+          <path d="M7 16L16 20V29L7 25Z" fill="#185856" stroke="#191a19"/>
+          <path d="M23 22L33 17M23 25L33 20M23 28L33 23" stroke="#242220"/>
+        </svg>
+      </button>
+      <time></time>
+    </div>
+  </div>
+</div>

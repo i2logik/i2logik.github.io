@@ -1,0 +1,10 @@
+- title: Linux in the browser
+  date: "2026-12-15"
+  text: >-
+    The lab PC boots Linux on an emulated RISC-V processor with 16 MiB of RAM.
+- title: A wiring list from a pinout
+  date: "2026-12-15"
+  text: >-
+    A GPIO number and a header position can refer to different pins.
+    On the Raspberry Pi header, GPIO10 is pin 19. Open a board on the desk,
+    label your connections and export both numbers in a CSV file.

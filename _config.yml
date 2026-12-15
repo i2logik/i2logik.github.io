@@ -19,7 +19,10 @@ rtl                      : # true, false (default) # turns direction of the page
 title                    : "i2logik"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
-name                     : "Your Name"
+name                     : "I2LOGIK LTD"
+company_number           : "17632041"
+registered_office        : "133 Station Road, Sidcup, England, DA15 7AA"
+email                    : "hello@i2logik.com"
 description              : "Expert consultancy in embedded systems, firmware, IoT, and software architecture"
 url                      : https://i2logik.com
 baseurl                  : "/"
@@ -30,7 +33,7 @@ masthead_title           : # overrides the website title displayed in the masthe
 breadcrumbs              : # true, false (default)
 words_per_minute         : 200
 enable_copy_code_button  : # true, false (default)
-copyright                : "i2logik - i2logik is the trading name of Ivan Iacono, operating independently in the United Kingdom."
+copyright                : "I2LOGIK LTD"
 copyright_url            : # "copyright" URL, defaults to site.url
 comments:
   provider               : # false (default), "disqus", "discourse", "facebook", "staticman", "staticman_v2", "utterances", "giscus", "custom"
@@ -113,6 +116,7 @@ analytics:
 # Site Author
 author:
   name             : "Ivan Iacono"
+  linkedin         : "https://linkedin.com/in/ivan-iacono"
   avatar           : # path of avatar image, e.g. "/assets/images/bio-photo.jpg"
   bio              : ""
   location         : ""
@@ -136,16 +140,6 @@ author:
     - label: "Instagram"
       icon: "fab fa-fw fa-instagram"
       # url: "https://instagram.com/"
-
-# Site Footer
-footer:
-  links:
-    - label: "Email"
-      icon: "fas fa-fw fa-envelope"
-      url: "mailto:hello@i2logik.com"
-    - label: "LinkedIn"
-      icon: "fab fa-fw fa-linkedin"
-      url: "https://linkedin.com/in/ivan-iacono"
 
 # Reading Files
 include:
