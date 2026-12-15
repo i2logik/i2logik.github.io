@@ -3,7 +3,7 @@ const computer = document.querySelector("#computer");
 const serial = document.querySelector("#serial");
 const assets = new URL("../lab/", import.meta.url);
 
-export function startLinux(onReady, onStop) {
+export function startLinux(onStop) {
   const worker = new Worker(new URL("worker.js?v=2", assets));
   const frame = document.createElement("iframe");
   let timeout;
@@ -41,7 +41,6 @@ export function startLinux(onReady, onStop) {
     if (data.stopped) return onStop("Linux stopped");
     if (data.ready) {
       ready = true;
-      onReady();
       sync();
     }
   };

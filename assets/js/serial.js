@@ -1,4 +1,4 @@
-import { startLinux } from "./terminal.js?v=2";
+import { startLinux } from "./terminal.js?v=3";
 
 const bench = document.querySelector("#bench");
 const computer = document.querySelector("#computer");
@@ -18,20 +18,18 @@ let terminal;
 let session;
 let device;
 
-function boardFault() {
-  if (bench.classList.contains("scorched")) return "Supply tripped";
-  if (bench.classList.contains("output-off")) return "Supply off";
-  if (bench.classList.contains("brownout")) return "Board voltage too low";
-  return "";
-}
-
 function updateBoard() {
-  if (ports.value !== "board") return;
-  const fault = boardFault();
-  if (fault && session?.linux) disconnect(fault);
-  if (ports.disabled) return;
-  state.textContent = fault || "Virtual board ready";
-  connect.disabled = !!fault;
+  if (!session?.board) return;
+  if (bench.matches(".output-off, .brownout, .scorched")) {
+    session.linux?.stop();
+    session.linux = null;
+  } else if (!session.linux) {
+    try {
+      session.linux = startLinux(disconnect);
+    } catch {
+      disconnect("Linux could not start. Connect to retry.");
+    }
+  }
 }
 bench.addEventListener("powerchange", updateBoard);
 
@@ -59,7 +57,7 @@ function focus() {
 }
 
 export function syncSerial() {
-  if (session?.linux) session.linux.sync();
+  if (session?.board) session.linux?.sync();
   else if (!computer.open) disconnect();
 }
 
@@ -86,8 +84,7 @@ function hardwareTerminal() {
 }
 
 export function openSerial() {
-  if (ports.value === "board") updateBoard();
-  else hardwareTerminal();
+  if (ports.value !== "board") hardwareTerminal();
   focus();
 }
 
@@ -149,7 +146,6 @@ export async function disconnect(message = "Disconnected") {
   connect.textContent = "Connect";
   state.textContent = message;
   baud.disabled = customBaud.disabled = connect.disabled = ports.disabled = false;
-  if (current.port && ports.value === "board") updateBoard();
 }
 
 function connected() {
@@ -195,28 +191,27 @@ async function chooseDevice() {
   }
 }
 
-ports.onchange = () => {
+function selectPort() {
   const board = ports.value === "board";
   serial.toggleAttribute("data-board", board);
   forgetDevice();
-  if (board) return updateBoard();
+  if (board) {
+    state.textContent = "Disconnected";
+    connect.disabled = ports.disabled;
+    return;
+  }
   hardwareTerminal();
   chooseDevice();
-};
+}
+ports.onchange = selectPort;
 
 connect.onclick = async () => {
   if (session) return disconnect();
   if (ports.value === "board") {
-    if (boardFault()) return updateBoard();
+    session = { board: true };
     ports.disabled = true;
-    connect.textContent = "Disconnect";
-    state.textContent = "Booting Linux…";
-    session = {};
-    try {
-      session.linux = startLinux(connected, disconnect);
-    } catch {
-      disconnect("Linux could not start. Connect to retry.");
-    }
+    connected();
+    updateBoard();
     return;
   }
   if (!device) return chooseDevice();
@@ -258,10 +253,8 @@ lineEnd.onchange = echo.onchange = focus;
 
 export function resetSerial() {
   disconnect();
-  forgetDevice();
   ports.value = "board";
-  serial.setAttribute("data-board", "");
-  updateBoard();
+  selectPort();
   terminal?.dispose();
   terminal = null;
   display.replaceChildren();

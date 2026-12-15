@@ -1,12 +1,14 @@
 # Lab VM
 
 GitHub Pages serves the files in `assets/lab` directly. In Serial, select
-`/dev/ttyUSB0` and press Connect to boot Linux on the virtual RISC-V board.
-This port needs no hardware or browser permission.
+`/dev/ttyUSB0` and press Connect. This virtual USB adapter needs no hardware
+or browser permission. It stays connected if the board loses power.
 
 Minimising Serial or returning to the room pauses Linux. Disconnecting,
 closing Serial or losing board power discards the guest and its files.
 The simulated board needs at least 4.5 V. The supply trips above 6 V.
+The console stays silent without board power. Restoring power boots Linux
+if the adapter is still connected.
 
 ## Rebuild
 

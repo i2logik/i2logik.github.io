@@ -1,4 +1,4 @@
-import { disconnect, openSerial, resetSerial, syncSerial } from "./serial.js?v=2";
+import { disconnect, openSerial, resetSerial, syncSerial } from "./serial.js?v=3";
 import { stopPlayer } from "./player.js";
 
 const computer = document.querySelector("#computer");
@@ -19,7 +19,7 @@ let index = 0;
 let clockTimer;
 
 function fit() {
-  if (!screen.clientWidth) return;
+  if (computer.open || !screen.clientWidth) return;
   computer.style.setProperty("--sx", monitor.offsetWidth / screen.clientWidth);
   computer.style.setProperty("--sy", monitor.offsetHeight / screen.clientHeight);
 }
