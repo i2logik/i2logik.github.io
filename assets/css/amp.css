@@ -131,6 +131,17 @@
 #amp [hidden] { display: none; }
 #amp .row [aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
 #amp-status { display: block; margin-top: 15px; font-size: 14px; color: var(--muted); }
+@media (min-width: 660px) and (max-height: 500px) {
+  .amp-face {
+    display: grid;
+    grid-template-columns: 4fr 3fr;
+    padding: 10px;
+  }
+  .channels { grid-column: 1 / -1; }
+  .knobs, .knobs.echoes { --size: clamp(52px, 17dvh, 84px); padding: 10px 0 0; }
+  .knobs.echoes { border: 0; border-left: 1px solid #101213; box-shadow: none; }
+  #amp .row { margin-top: 10px; }
+}
 @media (max-width: 480px) {
   #amp { padding-inline: 14px; }
   .amp-face { padding: 14px 3px; }

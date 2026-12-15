@@ -12,7 +12,7 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.stage.interactive { cursor: grab; }
+.stage.interactive { cursor: grab; touch-action: pinch-zoom; }
 .stage.dragging, .stage.dragging * { cursor: grabbing; }
 .panorama {
   position: absolute;
@@ -691,6 +691,23 @@ dialog:has(#pins) { width: min(96vw,1240px); }
 #pins { padding: 18px 8px 8px; }
 #pins h2 { font-size: 22px; margin: 4px 42px 18px 2%; }
 #pins iframe { display: block; border: 0; width: 100%; height: 76dvh; }
+@media (orientation: landscape) and (max-height: 500px) {
+  main > dialog > .close {
+    position: sticky;
+    top: 6px;
+    margin: 6px 6px -42px auto;
+    width: 36px;
+    height: 36px;
+    z-index: 3;
+  }
+  main > dialog > .panel { padding: 16px 22px; }
+  main > dialog h2 { margin-bottom: 12px; font-size: 22px; }
+  #pins iframe { height: calc(91dvh - 78px); }
+  .caliper-body { height: 115px; margin-top: 76px; }
+  .jaw { height: 136px; }
+  #caliper .row { margin-top: 10px; }
+  #reminder-form { gap: 10px; }
+}
 .supplier { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 #find-part:not([href]) { opacity: .55; cursor: default; }
 #add-line, #bom-lines li { display: grid; grid-template-columns: minmax(0,1fr) 92px 116px 106px; gap: 10px; }

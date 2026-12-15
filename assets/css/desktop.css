@@ -7,6 +7,8 @@
   touch-action: auto;
 }
 #computer:not([open])[data-on] {
+  --screen-width: 1220px;
+  --screen-height: 730px;
   display: block;
   position: absolute;
   inset: 21.4% auto auto 39.05%;
@@ -17,6 +19,8 @@
   margin: 0;
   width: var(--screen-width);
   height: var(--screen-height);
+  max-width: none;
+  max-height: none;
   overflow: hidden;
   border: 0;
   border-radius: 0;
@@ -39,12 +43,6 @@
 #boot { position: absolute; color: #c4eadc; font: 15px var(--mono); }
 .vm-links { display: flex; gap: 16px; font-size: 12px; padding: 4px 6px 0; }
 .vm-links a:hover { color: #124c54; text-decoration: underline; }
-#computer:not([open])[data-on]:has(#browser:not([hidden])) {
-  --screen-width: 1220px;
-  --screen-height: 730px;
-  max-width: none;
-  max-height: none;
-}
 #screen { container-type: size; }
 #desktop {
   position: absolute;
