@@ -1671,67 +1671,101 @@ def stock_shelves():
         cube(1.78 + i * 4.254, 3.639, 0.089, 0.188, 2.13, 13.565, wood)
 
 
-def silicon_display(x, z, package):
-    copper = mat('fda253', 0.62, 0.25, 0.15)
-    oxide = mat('34adba', 0.55, 0.24, 0.12)
-    violet = mat('795ac1', 0.45, 0.32, 0.2)
+def display_frame(x, z, label):
     cube(x, 4.56, z, 3.5, 0.29, 3.9, iron, 0.04)
     cube(x, 4.406, z, 3.36, 0.041, 3.76, black, 0.01)
-    text(x, 4.368, z - 1.53, 'QFP64  /  15x' if package else 'RISC-V MCU  /  200 mm', 0.236, cream)
-    z += 0.16
-    lamp((x, 2.31, z + 1.8), (x, 4.21, z), 2.1, 39 if night else 84, 'ffebbe')
+    text(x, 4.368, z - 1.53, label, 0.236, cream)
+    lamp((x, 2.31, z + 1.96), (x, 4.21, z + 0.16), 2.1, 39 if night else 84, 'ffebbe')
+
+
+def wafer_display(x, z):
+    display_frame(x, z, 'RISC-V MCU  /  200 mm')
     start = len(scene.objects)
-    mm = 0.011
-    if not package:
-        cyl(0, 0, 0, 101.5, 2, steel, 0.6, front)
-        cyl(0, -1.4, 0, 100, 0.8, navy, 0.2, front)
-        colours = [mat(c, 0.56, 0.3, 0.16) for c in [
-            '865bac', '6058a7', '4355b1', '3067c5', '237ec4', '269dbe',
-            '43b9b3', '76cab4', 'b6d4a4', 'e6cb86', 'f5ae6a', 'e68b69',
-            'bc6c85', '8c629f', '645bb7', '4856a2', '375ba5',
-        ]]
-        for row in range(-22, 23):
-            for col in range(-22, 23):
-                dx = col * 4.4
-                dz = row * 4.4
-                if (abs(dx) + 2.1) ** 2 + (abs(dz) + 2.1) ** 2 > 100 ** 2:
-                    continue
-                distance = ((dx + 235) ** 2 + (dz + 170) ** 2) ** 0.5
-                colour = colours[int((distance - 190) / 12)]
-                cube(dx, -1.84, dz, 3.45, 0.1, 3.65, colour, 0)
-        group(start, x, 4.37, z, s=mm)
-        return
-    cube(0, 0, 0, 10, 0.35, 10, slate, 0.15)
-    cube(0, -0.18, 0, 9.6, 0.06, 9.6, black)
-    cube(0, -0.26, 0, 4.65, 0.1, 4.65, brass)
-    for i in range(4):
-        side_start = len(scene.objects)
-        for j in range(16):
-            pin = j - 7.5
-            cube(pin * 0.5, -0.18, 5.5, 0.22, 0.1, 1, tin, 0.02)
-            cube(pin * 0.5, -0.25, 4.55, 0.22, 0.08, 0.9, brass, 0.02)
-            cube(pin * 0.235, -0.48, 1.89, 0.085, 0.03, 0.085, copper, 0)
-            wire([(pin * 0.235, -0.495, 1.89), (pin * 0.29, -0.72, 2.28),
-                  (pin * 0.5, -0.29, 4.22)], 0.0115, copper)
-        group(side_start, 0, 0, 0, (0, i * pi / 2, 0))
-    die = len(scene.objects)
-    cube(0, 0, 0, 3.18, 0.086, 3.18, copper, 0.015)
-    cube(0, -0.06, 0, 3.09, 0.055, 3.09, navy, 0.012)
-    for i in range(2):
-        for j in range(3):
-            cx = -1.01 + i * 0.647
-            cz = -0.885 + j * 0.89
-            cube(cx, -0.102, cz, 0.586, 0.023, 0.798, violet, 0)
-            for k in range(6):
-                cube(cx, -0.118, cz - 0.327 + 0.13 * k, 0.535, 0.012, 0.085, oxide, 0)
-    for i in range(5):
-        for j in range(9):
-            m = [oxide, violet, copper, teal, gold][(i * j + j + i) % 5]
-            cube(0.215 + i * 0.25, -0.106, -1.17 + j * 0.29, 0.226, 0.03, 0.254, m, 0)
-    for i in range(3):
-        cube(-0.04 + i * 0.045, -0.129, 0, 0.029, 0.016, 2.66, copper, 0)
-    group(die, 0, -0.36, 0, s=1.32)
-    group(start, x, 4.35, z, s=15 * mm)
+    cyl(0, 0, 0, 101.5, 2, steel, 0.6, front)
+    cyl(0, -1.4, 0, 100, 0.8, navy, 0.2, front)
+    colours = [mat(c, 0.56, 0.3, 0.16) for c in [
+        '865bac', '6058a7', '4355b1', '3067c5', '237ec4', '269dbe',
+        '43b9b3', '76cab4', 'b6d4a4', 'e6cb86', 'f5ae6a', 'e68b69',
+        'bc6c85', '8c629f', '645bb7', '4856a2', '375ba5',
+    ]]
+    for row in range(-22, 23):
+        for col in range(-22, 23):
+            dx = col * 4.4
+            dz = row * 4.4
+            if (abs(dx) + 2.1) ** 2 + (abs(dz) + 2.1) ** 2 > 100 ** 2:
+                continue
+            distance = ((dx + 235) ** 2 + (dz + 170) ** 2) ** 0.5
+            colour = colours[int((distance - 190) / 12)]
+            cube(dx, -1.84, dz, 3.45, 0.1, 3.65, colour, 0)
+    group(start, x, 4.37, z + 0.16, s=0.011)
+
+
+def die_photo(x, z):
+    display_frame(x, z, 'x86  /  100 MHz')
+    paper = mat('ffffff', rough=0.6, emit=0.26)
+    nodes = paper.node_tree.nodes
+    texture = nodes.new('ShaderNodeTexImage')
+    texture.image = bpy.data.images.load(str(Path(__file__).with_name('x86-100.jpg')))
+    coords = nodes.new('ShaderNodeTexCoord')
+    paper.node_tree.links.new(coords.outputs['Generated'], texture.inputs['Vector'])
+    shader = nodes.get('Principled BSDF')
+    for name in ['Base Color', 'Emission Color']:
+        paper.node_tree.links.new(texture.outputs['Color'], shader.inputs[name])
+    height = 2.84 * texture.image.size[1] / texture.image.size[0]
+    cube(x, 4.37, z + 0.16, 2.89, 0.02, height + 0.05, ash, 0.006)
+    cube(x, 4.35, z + 0.16, 2.84, height, 0.008, paper, 0, front)
+
+
+def handheld_display(x, z):
+    display_frame(x, z, '68K  /  PDA')
+    start = len(scene.objects)
+    shell = mat('c0b8a6', 0.54, 0.38)
+    lcd = mat('9db891', 0.09, 0.41, 0.23)
+    pixel = mat('253127')
+    cube(0, 0, 0, 1.21, 0.21, 1.92, iron, 0.15)
+    cube(0, -0.078, 0, 1.19, 0.15, 1.89, shell, 0.12)
+    for side in [-1, 1]:
+        cyl(side * 0.589, -0.065, 0, 0.049, 1.75, steel, 0.03)
+    cyl(0.412, -0.16, 0.837, 0.062, 0.021, black, 0.008, front)
+    cyl(0.412, -0.177, 0.837, 0.026, 0.012, grid, 0.006, front)
+    cube(0, -0.159, 0.096, 1.037, 0.037, 1.282, iron, 0.028)
+    cube(0, -0.181, 0.096, 0.952, 0.016, 1.19, lcd, 0.01)
+    cube(0, -0.191, 0.641, 0.951, 0.006, 0.099, pixel, 0)
+    text(-0.298, -0.197, 0.641, 'All', 0.098, lcd)
+    text(0.295, -0.197, 0.641, '10:24', 0.098, lcd)
+    for row, apps in enumerate([['Clock', 'Date', 'Mail'], ['Memo', 'Addr', 'Calc']]):
+        for col, app in enumerate(apps):
+            text((col - 1) * 0.285, -0.198, 0.272 - row * 0.388, app, 0.074, pixel)
+    torus(-0.285, -0.197, 0.405, 0.078, 0.013, pixel, front)
+    wire([(-0.285, -0.2, 0.46), (-0.285, -0.2, 0.405), (-0.24, -0.2, 0.38)], 0.011, pixel, False)
+    cube(0, -0.194, 0.405, 0.165, 0.008, 0.155, pixel, 0)
+    text(0, -0.201, 0.405, '24', 0.131, lcd)
+    cube(0.285, -0.194, 0.405, 0.189, 0.008, 0.13, pixel, 0)
+    wire([(0.2, -0.201, 0.462), (0.285, -0.201, 0.395), (0.37, -0.201, 0.462)], 0.011, lcd, False)
+    cube(-0.285, -0.194, 0.017, 0.136, 0.008, 0.174, pixel, 0)
+    for line in range(3):
+        cube(-0.285, -0.2, 0.062 - 0.043 * line, 0.094, 0.006, 0.017, lcd, 0)
+    cyl(0, -0.194, 0.059, 0.048, 0.008, pixel, 0, front)
+    ball(0, -0.194, -0.034, 0.084, 0.006, 0.039, pixel)
+    cube(0.285, -0.194, 0.017, 0.145, 0.008, 0.182, pixel, 0)
+    cube(0.285, -0.2, 0.066, 0.105, 0.006, 0.04, lcd, 0)
+    text(0.285, -0.2, -0.015, '+', 0.135, lcd)
+    cube(0, -0.192, -0.254, 0.951, 0.008, 0.012, pixel, 0)
+    for divider in [-0.315, 0.084, 0.315]:
+        cube(divider, -0.192, -0.378, 0.013, 0.008, 0.241, pixel, 0)
+    for button in [-0.4, 0.4]:
+        for level in [-0.321, -0.435]:
+            torus(button, -0.199, level, 0.036, 0.009, pixel, front)
+    for button in [-0.424, -0.227, 0.227, 0.424]:
+        ball(button, -0.156, -0.731, 0.082, 0.035, 0.091, black)
+        ball(button, -0.175, -0.731, 0.066, 0.03, 0.075, mod)
+    ball(0, -0.153, -0.731, 0.112, 0.036, 0.152, black)
+    for level in [-0.785, -0.677]:
+        ball(0, -0.175, level, 0.085, 0.03, 0.049, steel)
+    cyl(0.913, -0.053, 0, 0.044, 1.457, steel, 0.008)
+    cyl(0.913, -0.053, 0.739, 0.054, 0.266, mod, 0.018)
+    cyl(0.913, -0.053, -0.804, 0.008, 0.151, bone, 0.003, r2=0.044)
+    group(start, x - 0.16, 4.257, z + 0.16)
 
 
 def network_shelf():
@@ -1792,8 +1826,9 @@ def make_wall(n):
         test_equipment()
     if n == 1:
         network_shelf()
-        silicon_display(9.75, 5.8, False)
-        silicon_display(13.95, 5.8, True)
+        handheld_display(-11.35, 4.7)
+        wafer_display(9.75, 5.8)
+        die_photo(13.95, 5.8)
         rack = len(scene.objects)
         cube(-8.015, 2.06, -3.232, 5.395, 4.238, 7.1, iron)
         for j in range(6):
