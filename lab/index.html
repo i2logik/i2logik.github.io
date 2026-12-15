@@ -11,7 +11,7 @@ header:
   <div class="stage">
     <div class="panorama">
       <div class="room" id="bench">
-        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser" fetchpriority="high" draggable="false">
+        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser" fetchpriority="high" draggable="false">
         <img class="sign" src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="" draggable="false">
         <div class="crt">
           <h1>i2logik <span>Embedded Systems</span></h1>
@@ -21,13 +21,12 @@ header:
         <a class="target trackball" href="#terminal" aria-label="Trackball"></a>
         <a class="target power" href="#terminal" aria-label="Open workstation"></a>
         {% include computer.html %}
-        <a class="target printer-edge" href="#filament" aria-label="Printer bed"></a>
         <a class="target calendar" href="#agenda" aria-label="Schedule a call"><time></time><span></span><small>Schedule a call</small></a>
         <a class="target books" href="#library" aria-label="Bookshelf"></a>
         <button class="target lamp" aria-label="Switch to daylight" type="button"></button>
       </div>
       <div class="room" id="printing" hidden>
-        <img data-src="{{ '/assets/images/printing-night.webp' | relative_url }}" alt="Development boards, soldering station, oscilloscope, component drawers and caliper" draggable="false">
+        <img data-src="{{ '/assets/images/printing-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="Electronics bench with a clamp magnifier, development boards, hand tools, soldering station and oscilloscope" draggable="false">
         <svg class="scope" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 40H100M50 0V80" stroke="#75e7b488" stroke-width=".5"/>
           <path class="trace" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -46,7 +45,7 @@ header:
         <a class="target guitar-neck" href="#amp" aria-label="Guitar"></a>
       </div>
       <div class="room" id="boards" hidden>
-        <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
+        <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
         <a class="target printer" href="#filament" aria-label="3D printer"></a>
         <a class="target filament" href="#filament" aria-label="Filament calculator"></a>
         <a class="target" href="#stock" data-bin="wire" aria-label="Hook-up wire"></a>
@@ -63,7 +62,7 @@ header:
         <a class="target" href="#stock" data-bin="power" aria-label="Power supplies"></a>
       </div>
       <div class="room" id="network" hidden>
-        <img data-src="{{ '/assets/images/network-night.webp' | relative_url }}" alt="A RISC-V microcontroller wafer and QFP64 wire bonds beside a NAS, switch and routers, with a guitar and amp in the corner" draggable="false">
+        <img data-src="{{ '/assets/images/network-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A RISC-V microcontroller wafer and QFP64 wire bonds beside a NAS, switch and routers, with a guitar and amp in the corner" draggable="false">
         <a class="target routers" href="#netlab" aria-label="Network simulator"></a>
         <a class="target ethernet" href="#netlab" aria-label="Network switch"></a>
         <a class="target guitar-body" href="#amp" aria-label="Electric guitar"></a>

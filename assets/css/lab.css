@@ -125,11 +125,10 @@
   63% { transform: translateY(-.3%); }
   80% { transform: translateY(1.1%); }
 }
-.printer { inset: 22% 70% 55% 0; }
-.printer-edge { inset: 40% 0 58% 99%; }
+.printer { inset: 26% 75% 56% 3%; }
 .routers { inset: 30% 36% 61% 38%; }
 .ethernet { inset: 21% 36% 74% 55%; }
-.filament { inset: 53% 76% 36% 3%; }
+.filament { inset: 53% 76% 36% 2%; }
 .calipers { inset: 45% 65% 47% 16%; }
 .sample { inset: 37% 71% 55% 20%; }
 [data-bin="wire"] { inset: 13% 39.5% 82% 43.5%; }

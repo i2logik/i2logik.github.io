@@ -22,10 +22,15 @@ args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
-scene.cycles.use_denoising = False
+scene.cycles.use_denoising = True
+scene.cycles.denoiser = 'OPENIMAGEDENOISE'
+scene.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
+scene.cycles.denoising_prefilter = 'ACCURATE'
+scene.cycles.pixel_filter_type = 'BLACKMAN_HARRIS'
+scene.cycles.filter_width = 1.12
 scene.cycles.sample_clamp_indirect = 5
 scene.render.image_settings.file_format = 'WEBP'
-scene.render.image_settings.quality = 84
+scene.render.image_settings.quality = 91
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
 world = scene.world = bpy.data.worlds.new('daylight')
@@ -66,23 +71,39 @@ scene.collection.objects.link(camera)
 scene.camera = camera
 
 
-def mat(colour, metal=0, rough=0.48, emit=0):
+def mat(colour, metal=0, rough=0.58, emit=0):
     m = bpy.data.materials.new(colour)
     m.use_nodes = True
     bs = m.node_tree.nodes.get('Principled BSDF')
     bs.inputs[0].default_value = (*rgb(colour), 1)
     bs.inputs['Metallic'].default_value = metal
     bs.inputs['Roughness'].default_value = rough
+    bs.inputs['Specular IOR Level'].default_value = 0.34 if metal < 0.2 else 0.5
     if emit:
         bs.inputs['Emission Color'].default_value = (*rgb(colour), 1)
         bs.inputs['Emission Strength'].default_value = emit
     return m
 
 
+def grain(material, scale, depth):
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    coords = nodes.new('ShaderNodeTexCoord')
+    noise = nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = scale
+    noise.inputs['Detail'].default_value = 2
+    bump = nodes.new('ShaderNodeBump')
+    bump.inputs['Distance'].default_value = depth
+    bump.inputs['Strength'].default_value = 0.32
+    links.new(coords.outputs['Object'], noise.inputs['Vector'])
+    links.new(noise.outputs['Fac'], bump.inputs['Height'])
+    links.new(bump.outputs['Normal'], nodes.get('Principled BSDF').inputs['Normal'])
+
+
 paper = mat('fff5e6')
 beige = mat('c6b091')
-steel = mat('93a6ac', 0.65, 0.29)
-tin = mat('dae6e4', 0.84, 0.25)
+steel = mat('b0bdc5', 0.87, 0.24)
+tin = mat('e6eded', 0.91, 0.19)
 brass = mat('ffb94e', 0.68, 0.34)
 teal = mat('39b8a4')
 green = mat('73bc56')
@@ -104,7 +125,7 @@ def add(o, m, bevel=0, rotation=None, smooth=False):
     if bevel:
         o.data.use_auto_smooth = True
         mod = o.modifiers.new('Round', 'BEVEL')
-        mod.width = bevel
+        mod.width = bevel * 0.62
         mod.segments = 3
         mod.limit_method = 'ANGLE'
         mod.harden_normals = True
@@ -135,12 +156,12 @@ def cube(x, y, z, w, d, h, m, bevel=0.04, rotation=None):
 
 
 def cyl(x, y, z, r, h, m, bevel=0.03, rotation=None, r2=None):
-    o = mesh_object(x, y, z, bmesh.ops.create_cone, segments=24, radius1=r, radius2=r if r2 == None else r2, depth=h, cap_ends=True)
+    o = mesh_object(x, y, z, bmesh.ops.create_cone, segments=48, radius1=r, radius2=r if r2 == None else r2, depth=h, cap_ends=True)
     return add(o, m, bevel, rotation, True)
 
 
 def ball(x, y, z, w, d, h, m, rotation=None):
-    o = mesh_object(x, y, z, bmesh.ops.create_uvsphere, u_segments=20, v_segments=16, radius=1.0)
+    o = mesh_object(x, y, z, bmesh.ops.create_uvsphere, u_segments=40, v_segments=24, radius=1.0)
     o.scale = (w, d, h)
     return add(o, m, 0, rotation, True)
 
@@ -216,13 +237,13 @@ def text(x, y, z, s, sz, m=paper, rotation=front, face=font):
 
 
 random.seed(23)
-mod = mat('464b50', 0.25)
-iron = mat('2e3438', 0.43, 0.32)
-black = mat('101418', 0.17)
-rubber = mat('151718')
+mod = mat('464e57', 0.52, 0.38)
+iron = mat('363e45', 0.76, 0.31)
+black = mat('10161c', 0.18, 0.42)
+rubber = mat('111315', 0, 0.74)
 slate = mat('344048')
-bone = mat('aeaaa0', 0.09)
-putty = mat('d2cfc2', 0.04)
+bone = mat('a6a59e', 0.13, 0.49)
+putty = mat('c8c8c0', 0.09, 0.48)
 cream = mat('eee9d9')
 ash = mat('777771')
 white = mat('faf4df')
@@ -230,19 +251,25 @@ screen = mat('071817', 0, 0.26)
 pcb = mat('095548', 0.12)
 wood = mat('875137')
 edge = mat('b28054')
-wall = mat('384655')
-red = mat('b13118')
+wall = mat('303f4b', 0, 0.81)
+red = mat('a0271e', 0.1, 0.47)
 gold = mat('c08534', 0.6)
-orange = mat('eb651d')
-ink = mat('1c2024')
-glass = mat('506775', 0.16, 0.22)
+orange = mat('d76427', 0.14, 0.44)
+ink = mat('1a2026', 0.18, 0.46)
+glass = mat('465866', 0.12, 0.26)
 hot = mat('ff4a10', emit=4)
 lime = mat('abff7c', emit=3)
-blue = mat('236296')
-grid = mat('517064')
-matte = mat('1c3936')
+blue = mat('235578', 0.13, 0.43)
+grid = mat('69877d', 0, 0.6)
+matte = mat('17332e', 0, 0.72)
 dark = iron
 night = args.lighting == 'night'
+
+
+grain(wall, 17, 0.008)
+grain(matte, 37, 0.003)
+grain(mod, 28, 0.002)
+grain(iron, 32, 0.0015)
 
 
 def worktop(width):
@@ -251,16 +278,24 @@ def worktop(width):
     links = w.node_tree.links
     coord = nodes.new('ShaderNodeTexCoord')
     mp = nodes.new('ShaderNodeMapping')
-    mp.inputs[3].default_value = (2, 90, 5)
+    mp.inputs[3].default_value = (2.8, 128, 7)
     tex = nodes.new('ShaderNodeTexNoise')
-    tex.inputs['Detail'].default_value = 5
+    tex.inputs['Scale'].default_value = 1.7
+    tex.inputs['Detail'].default_value = 3
+    tex.inputs['Distortion'].default_value = 0.33
     tex.inputs['Roughness'].default_value = 0.57
     ramp = nodes.new('ShaderNodeValToRGB')
-    ramp.color_ramp.elements[0].color = (*rgb('47241b'), 1)
-    ramp.color_ramp.elements[1].color = (*rgb('c68752'), 1)
+    ramp.color_ramp.elements[0].color = (*rgb('40251c'), 1)
+    ramp.color_ramp.elements[1].color = (*rgb('ad7145'), 1)
     for f, t in [(coord.outputs['Generated'], mp.inputs[0]), (mp.outputs[0], tex.inputs[0]), (tex.outputs[0], ramp.inputs[0]), (ramp.outputs[0], nodes.get('Principled BSDF').inputs[0])]:
         links.new(f, t)
-    cube(0, -0.8, -0.19, width, 10.9, 0.38, w, 0.058)
+    w.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value = 0.39
+    bump = nodes.new('ShaderNodeBump')
+    bump.inputs['Distance'].default_value = 0.006
+    bump.inputs['Strength'].default_value = 0.18
+    links.new(tex.outputs['Fac'], bump.inputs['Height'])
+    links.new(bump.outputs['Normal'], nodes.get('Principled BSDF').inputs['Normal'])
+    cube(0, -0.8, -0.19, width, 10.9, 0.38, w, 0.032)
     cube(0, 4.13, 0.15, width, 0.21, 0.45, w)
     cube(0, -2.69, 0.018, 10.3, 6.1, 0.035, matte, 0.1)
     for i in range(-20, 21):
@@ -347,7 +382,7 @@ def bench_lamp():
     cyl(0, 0, -0.89, 0.89, 0.02, warm, 0.01)
     ball(0, 0, -0.875, 0.3, 0.33, 0.193, lights)
     group(start, -5.98, 0.37, 5.68, (-0.576, -0.615, 0.03))
-    lamp((-5.15, -0.66, 4.54), (-4.5, -1.62, 0), 1.38, 298, 'ff9072' if night else 'ffb86c')
+    lamp((-5.15, -0.66, 4.54), (-4.5, -1.62, 0), 1.38, 298, 'ffbc8c' if night else 'ffcf9a')
     lamp((-5.1, 0.03, 4.51), (-5, 1.54, 2), 0.54, 48, 'ffc271', 'POINT')
 
 
@@ -385,9 +420,15 @@ def keyboard():
     def key(x, y, w, label, sz=0.226, h=1):
         xx = -2.651 + sz * (x + w * 0.5)
         yy = 0.877 - y * sz - (h - 1) * sz * 0.5
-        cube(xx, yy, 0.315, w * sz - 0.002, h * sz - 0.002, 0.073, ash, 0.016)
-        cube(xx, yy, 0.404, w * sz - 0.014, h * sz - 0.018, 0.159, bone if len(label) > 1 or (y == 0 and x % 9 < 5) or label == '' else cream, 0.035)
-        text(xx, yy, 0.485, label, 0.056 if len(label) > 2 else 0.089, ink, (0, 0, 0))
+        cube(xx, yy, 0.315, w * sz, h * sz, 0.073, iron, 0.009)
+        material = bone if len(label) > 1 or (y == 0 and x % 9 < 5) or label == '' else cream
+        cap = cube(xx, yy, 0.418, w * sz - 0.012, h * sz - 0.015, 0.154, material, 0.019)
+        for vertex in cap.data.vertices:
+            if vertex.co.z > 0:
+                vertex.co.x *= 1 - 0.19 / w
+                vertex.co.y *= 1 - 0.18 / h
+                vertex.co.z += 0.07 * vertex.co.y
+        text(xx, yy, 0.498, label, 0.063 if len(label) > 2 else 0.105, ink, (0.07, 0, 0))
     for y, row in enumerate([['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', 'Back'], ['Tab', *'QWERTYUIOP[]', '\\'], ['Caps', *"ASDFGHJKL;'", 'Enter'], ['Shift', *'ZXCVBNM,./', 'Shift'], ['Ctrl', 'Alt', '', 'Alt', 'Ctrl']]):
         x = 0
         for j, label in enumerate(row):
@@ -414,13 +455,13 @@ def keyboard():
             key(19 + j % 4, 2.75 + j // 4, 2 if label == '0' else 1, label, h=2 if label in ['Ent', '+'] else 1)
     for i in range(3):
         cube(1.795 + i * 0.26, 0.66, 0.318, 0.103, 0.044, 0.018, lime if i == 0 else mod, 0.006)
-    group(start, 0, -3.602, 0.031, (0, 0, -0.034))
+    group(start, 0, -3.602, 0.039, (0, 0, -0.034))
     wire([(-1.95, -2.55, 0.169), (-2.28, -2.043, 0.172), (-2.64, -1.97, 0.15)], 0.05, bone)
     wire([(-2.64 + 0.091 * cos(i * 0.65), -1.97 + i * 0.006, 0.15 + 0.09 * sin(i * 0.65)) for i in range(300)], 0.031, bone, False)
     start = len(scene.objects)
     shell = mat('212228', 0.18, 0.36)
     graphite = mat('444651', 0.22, 0.32)
-    lacquer = mat('e21425', 0.36, 0.145, 0.11)
+    lacquer = mat('b5061c', 0.48, 0.114, 0.04)
     cube(0, 0, 0.174, 1.43, 1.69, 0.323, black, 0.144)
     cube(0, 0, 0.315, 1.411, 1.664, 0.205, shell, 0.132)
     for x in [-1, 1]:
@@ -592,6 +633,15 @@ def rail(x, y, z, l, rotation=None):
 
 def printer():
     start = len(scene.objects)
+    anodised = mat('222d35', 0.66, 0.25)
+    plate = mat('af8a50', 0.63, 0.38)
+    grain(plate, 47, 0.003)
+    cube(0, -0.21, 0.354, 4.789, 4.434, 0.443, anodised, 0.082)
+    for x in [-2.053, 2.053]:
+        for y in [-2.08, 1.69]:
+            cyl(x, y, 0.08, 0.21, 0.153, rubber, 0.022)
+        for i in range(6):
+            cube(x + (i - 2.5) * 0.077, -2.43, 0.357, 0.035, 0.027, 0.252, black, 0.004)
     for x in [-2.42, 2.42]:
         rail(x, 0, 3.036, 5.88)
         rail(x, 0, 0.318, 4.08, front)
@@ -599,6 +649,9 @@ def printer():
         cube(x, -0.295, 0.742, 0.44, 0.465, 0.581, mod)
         cube(x, -0.287, 5.723, 0.421, 0.393, 0.37, orange)
         cube(x, -0.31, 2.775, 0.536, 0.614, 0.744, orange)
+        cube(x, -0.391, 0.729, 0.522, 0.462, 0.611, anodised, 0.027)
+        for z in [0.469, 0.991]:
+            cube(x, -0.395, z, 0.544, 0.477, 0.074, steel, 0.014)
         for z in [2.54, 3.01, 5.72]:
             cyl(x, -0.628, z, 0.08, 0.09, steel, 0.012, front)
     for z in [0.313, 5.98]:
@@ -608,63 +661,80 @@ def printer():
     for x in [-1.5, 1.5]:
         cyl(x, -0.212, 0.62, 0.078, 4.722, tin, 0.01, front)
     cube(0, -0.495, 0.824, 4.215, 4.211, 0.255, iron)
-    cube(0, -0.495, 0.975, 4.334, 4.334, 0.085, gold)
+    cube(0, -0.495, 0.975, 4.334, 4.334, 0.085, plate)
     for i in [-1, 1]:
         for j in [-1, 1]:
             cyl(i * 1.87, -0.495 + j * 1.87, 1.03, 0.085, 0.04, tin)
-    cube(0, -2.505, 0.392, 2.992, 0.557, 0.731, orange, 0.068)
+    cube(0, -2.505, 0.392, 3.118, 0.557, 0.731, anodised, 0.068)
     cube(-0.328, -2.79, 0.4, 1.888, 0.027, 0.513, black)
-    text(-0.327, -2.826, 0.411, 'PLA   210 / 60', 0.198, light)
+    text(-0.327, -2.826, 0.498, 'PLA    210 / 60', 0.174, light)
+    cube(-0.327, -2.83, 0.297, 1.613, 0.022, 0.044, slate, 0.004)
+    cube(-0.64, -2.85, 0.297, 0.982, 0.022, 0.044, light, 0.004)
+    cyl(1.025, -2.831, 0.362, 0.274, 0.092, orange, 0.014, front)
     cyl(1.025, -2.88, 0.362, 0.237, 0.316, black, 0.018, front)
     for z in [2.512, 2.997]:
         cyl(0, -0.715, z, 0.063, 5.18, tin, 0.01, side)
     rail(0, -0.435, 2.777, 5.162, side)
     x = 0.629
-    cube(x, -0.937, 2.818, 1.104, 0.817, 1.138, orange, 0.06)
-    cube(x, -0.937, 3.422, 0.773, 0.668, 0.282, mod)
+    cube(x, -0.937, 2.818, 1.104, 0.817, 1.138, anodised, 0.036)
+    cube(x, -0.937, 3.422, 0.773, 0.668, 0.282, orange)
     cyl(x, -1.424, 2.833, 0.464, 0.164, iron, 0.027, front)
     for i in range(7):
-        cube(x, -1.525, 2.833, 0.82, 0.073, 0.03, black, 0.003, (0, pi * i / 7, 0))
-    cyl(x, -1.545, 2.833, 0.183, 0.055, ash, 0.02, front)
+        a = i * 2 * pi / 7
+        cube(x + 0.28 * sin(a), -1.506, 2.833 + 0.28 * cos(a), 0.164, 0.064, 0.329, mod, 0.04, (0, a + 0.491, 0))
+    for sign in [-1, 1]:
+        for direction in [-1, 1]:
+            cyl(x + sign * 0.447, -1.404, 2.833 + direction * 0.444, 0.044, 0.137, tin, 0.005, front)
+    torus(x, -1.536, 2.833, 0.44, 0.017, ash, front)
+    cyl(x, -1.547, 2.833, 0.148, 0.062, ink, 0.012, front)
     cube(x, -1.063, 2.119, 0.521, 0.466, 0.262, steel)
     cyl(x, -1.063, 1.858, 0.082, 0.261, brass, 0.007, None, 0.182)
     wire([(x, -0.912, 3.488), (0.429, -0.69, 5), (1.216, 0.28, 6.918), (2.711, 0.852, 6.929), (4.067, 1.336, 2.748)], 0.038, bone)
     wire([(x, -0.725, 3.498), (-0.319, -0.702, 4.027), (-1.782, -0.614, 3.489), (-2.618, -0.497, 2.907), (-2.726, 0.067, 0.787)], 0.109, black)
-    for i in range(15):
-        cube(0.1, -1.178, 1.05 + i * 0.043, 2.15, 1.564, 0.051, teal, 0.027)
-    for i in range(2):
-        for j in range(2):
-            cyl(-0.758 + 1.696 * i, -1.772 + 1.118 * j, 1.673, 0.122, 0.108, teal)
+    cube(0.1, -1.178, 1.064, 2.146, 1.554, 0.071, teal, 0.026)
+    for sign in [-1, 1]:
+        cube(0.1 + sign * 1.026, -1.178, 1.387, 0.098, 1.565, 0.653, teal, 0.015)
+        cube(0.1, -1.178 + sign * 0.746, 1.209, 2.147, 0.08, 0.324, teal, 0.01)
+        for y in [-1.777, -0.571]:
+            torus(0.1 + sign * 0.885, y, 1.652, 0.071, 0.046, teal)
+    for i in range(12):
+        cube(-0.832 + i * 0.169, -1.925, 1.529, 0.085, 0.081, 0.359, teal, 0.012)
     group(start, -2.094, 0.944, 0, (0, 0, -0.047))
 
 
 def print_cabinet():
     unit = len(scene.objects)
-    cube(0, 0, -0.155, 7.56, 5.46, 0.31, edge, 0.062)
-    cube(0, 2.51, -2.901, 7.34, 0.15, 5.245, iron)
-    for x in [-3.564, 3.564]:
-        cube(x, 0, -2.888, 0.218, 5.121, 5.241, slate, 0.033)
-        for y in [-2.19, 2.19]:
-            cube(0.917 * x, y, -5.585, 0.419, 0.516, 0.415, steel)
-            cyl(0.917 * x, y, -5.911, 0.316, 0.367, rubber, 0.031, side)
-    for z in [-2.58, -5.39]:
-        cube(0, 0, z, 7.11, 5.12, 0.183, iron)
-    for i in range(2):
-        z = -0.858 - 1.064 * i
-        cube(0, -0.026, z, 6.798, 5.05, 0.997, mod, 0.048)
-        cube(0, -2.587, z + 0.187, 5.943, 0.209, 0.191, rubber, 0.033)
-        cube(0, -2.678, z + 0.241, 5.97, 0.106, 0.089, steel, 0.018)
+    cube(0, 0, -0.133, 6.04, 4.562, 0.266, wood, 0.041)
+    cube(0, 0, -0.272, 5.914, 4.391, 0.098, ink, 0.023)
+    cube(0, 2.068, -2.845, 5.825, 0.137, 5.098, iron)
+    for x in [-2.819, 2.819]:
+        cube(x, 0, -2.816, 0.137, 4.247, 5.063, slate, 0.026)
+        for y in [-1.86, 1.86]:
+            cube(0.918 * x, y, -5.484, 0.401, 0.428, 0.361, steel)
+            cyl(0.918 * x, y, -5.851, 0.31, 0.331, rubber, 0.027, side)
+            cyl(0.918 * x, y, -5.851, 0.151, 0.343, iron, 0.017, side)
+    for z in [-2.786, -5.304]:
+        cube(0, 0, z, 5.643, 4.247, 0.152, iron)
+    for i in range(3):
+        z = -0.738 - 0.784 * i
+        cube(0, 0, z, 5.414, 4.158, 0.726, mod, 0.037)
+        cube(0, -2.086, z + 0.116, 4.735, 0.097, 0.239, ink, 0.021)
+        cube(0, -2.149, z + 0.201, 4.776, 0.137, 0.07, steel, 0.012)
+        cube(2.515, -2.086, z + 0.116, 0.104, 0.024, 0.24, orange, 0.008)
+    spares = len(scene.objects)
     for i, colour in enumerate([orange, cream, teal, blue]):
-        reel(-2.361 + i * 1.568, -1.088, -4.077, colour)
+        reel(-2.292 + i * 1.528, -1.084, 1.226, colour)
+    group(spares, 0, 0, -5.228, s=0.873)
     printer_group = len(scene.objects)
     printer()
     reel(1.934, 1.962, 1.657, teal, (0, pi / 2, -0.439))
-    cube(1.93, 2.029, 0.127, 1.976, 2.75, 0.236, mod)
+    cube(1.93, 2.029, 0.105, 1.976, 2.75, 0.183, iron)
     for x in [1.192, 2.71]:
-        cube(x, 2.023, 0.938, 0.163, 0.617, 1.584, iron)
-    cyl(1.933, 1.999, 1.661, 0.141, 2.083, tin, 0.02, side)
-    group(printer_group, 0.85, -0.466, 0, s=0.91)
-    group(unit, -10.881, 1.12, -0.586, (0, 0, 0.265))
+        rod((x, 0.998, 0.196), (x, 1.999, 1.661), 0.079, mod)
+        rod((x, 2.998, 0.196), (x, 1.999, 1.661), 0.079, mod)
+    cyl(1.933, 1.999, 1.661, 0.117, 2.083, tin, 0.02, side)
+    group(printer_group, 0.659, -0.382, 0.002, s=0.693)
+    group(unit, -11.334, 1.441, -0.649, (0, 0, 0.391))
 
 
 def tools(x, y, z):
@@ -691,29 +761,96 @@ def tools(x, y, z):
         cyl(xx, yy, z + 1.436, r, 0.137, colour, 0.043)
     cube(x - 2.977, y - 0.373, z + 0.11, 3.397, 0.581, 0.162, iron)
     cube(x - 2.977, y - 0.672, z + 0.151, 3.382, 0.026, 0.039, ash)
-    for i, colour in enumerate([ash, steel, iron, tin]):
-        xx = x - 0.854 + 0.485 * i
-        yy = y - 0.356
-        cube(xx, yy, z + 0.906, 0.157, 0.108, 0.68, colour)
+    for i, colour in enumerate([steel, iron, tin, steel]):
+        xx = x - 0.784 + 0.414 * i
+        yy = y - 0.328
+        cube(xx, yy, z + 0.677, 0.106, 0.079, 0.477, colour, 0.028)
         for sign in [-1, 1]:
-            cube(xx + sign * 0.067, yy, z + 0.063, 0.079, 0.12, 1.231, colour, 0.02, (0, -sign * 0.052, 0))
-            offset = 0.161 if i in [1, 2] else 0
-            start = (xx + sign * 0.105, yy, z - 0.53)
-            elbow = (xx + sign * 0.126, yy, z - 0.946)
-            rod(start, elbow, 0.038, colour)
-            rod(elbow, (xx + sign * 0.136 + offset, yy, z - 1.288), 0.021, tin)
-    cube(x - 0.126, y - 0.183, z + 0.67, 1.963, 0.206, 0.225, black)
-    for i, colour in enumerate([red, blue, teal]):
-        xx = x + 1.684 + i * 1.172
-        yy = y - 0.405
+            cube(xx + sign * 0.048, yy, z + 0.143, 0.049, 0.078, 0.694, colour, 0.011, (0, -sign * 0.061, 0))
+            offset = 0.125 if i in [1, 2] else 0
+            start = (xx + sign * 0.067, yy, z - 0.193)
+            elbow = (xx + sign * 0.073, yy, z - 0.512)
+            rod(start, elbow, 0.024, colour)
+            rod(elbow, (xx + sign * 0.081 + offset, yy, z - 0.742 + 0.03 * i), 0.013, tin)
+    cube(x - 0.159, y - 0.198, z + 0.583, 1.848, 0.206, 0.195, black)
+    cube(x - 0.159, y - 0.291, z + 0.666, 1.848, 0.018, 0.026, steel, 0.006)
+    cutter = x + 3.986
+    cube(cutter, y - 0.152, z, 0.71, 0.163, 0.411, rubber, 0.032)
+    cube(cutter, y - 0.375, z, 0.453, 0.27, 2.286, mat('edac1a'), 0.087)
+    cube(cutter, y - 0.373, z + 1.107, 0.408, 0.247, 0.293, steel, 0.031)
+    cube(cutter, y - 0.373, z - 1.146, 0.457, 0.284, 0.288, ink)
+    cube(cutter + 0.047, y - 0.514, z + 0.249, 0.169, 0.043, 1.657, iron)
+    for j in range(4):
+        cube(cutter + 0.047, y - 0.563, z - 0.517 + 0.077 * j, 0.259, 0.097, 0.062, rubber, 0.013)
+    for i, colour in enumerate([red, blue]):
+        xx = x + 1.527 + i * 1.243
+        yy = y - 0.408
+        length = 1.326 if i == 0 else 1.749
+        width = 0.409 if i == 0 else 0.307
+        pivot = z + (0.313 if i == 0 else 0.529)
         for sign in [-1, 1]:
-            cyl(xx + sign * 0.217, yy + 0.115, z + 0.35, 0.059, 0.525, steel, 0.011, front)
-            rod((xx, yy, z + 0.465), (xx + sign * 0.292, yy, z - 0.26), 0.084, iron)
-            wire([(xx + sign * 0.223, yy, z - 0.024), (xx + sign * 0.395, yy, z - 0.692),
-                  (xx + sign * 0.318, yy, z - 1.437)], 0.122, colour)
-            cyl(xx + sign * 0.102, yy, z + 0.732 + i * 0.107, 0.12, 0.536 + i * 0.214, steel, 0.02, None, 0.036)
-        cyl(xx, yy, z + 0.428, 0.252, 0.227, iron, 0.033, front)
-        cyl(xx, yy - 0.126, z + 0.428, 0.123, 0.039, tin, 0.016, front)
+            cyl(xx + sign * 0.226, yy + 0.107, pivot - 0.103, 0.053, 0.489, steel, 0.009, front)
+            rod((xx, yy, pivot), (xx + sign * 0.252, yy, pivot - 0.392), 0.077, iron)
+            grip = [(xx + sign * 0.224, yy, pivot - 0.334), (xx + sign * width, yy, pivot - length * 0.6),
+                    (xx + sign * (width - 0.044), yy, pivot - length)]
+            wire(grip, 0.114, colour)
+            ball(*grip[-1], 0.114, 0.114, 0.098, colour)
+            cyl(*grip[0], 0.139, 0.104, ink, 0.024, (0, -0.391 * sign, 0))
+            if i == 1:
+                cyl(xx + sign * 0.088, yy, pivot + 0.528, 0.121, 0.881, tin, 0.015, (0, -sign * 0.119, 0), 0.022)
+            else:
+                cyl(xx + sign * 0.13, yy, pivot + 0.263, 0.153, 0.396, iron, 0.024, (0, sign * 0.153, 0), 0.122)
+                tip = (xx + sign * 0.086, yy, pivot + 0.503)
+                rod((xx + sign * 0.236, yy, pivot + 0.354), tip, 0.074, mod)
+                rod((xx + sign * 0.028, yy - 0.12, pivot + 0.19), (tip[0], yy - 0.105, tip[2]), 0.037, tin)
+                wire([(xx, yy, pivot - 0.289), (xx + sign * 0.121, yy, pivot - 0.583),
+                      (xx + sign * 0.245, yy, pivot - 0.559)], 0.021, steel)
+        cyl(xx, yy, pivot, 0.247, 0.234, iron, 0.026, front)
+        cyl(xx, yy - 0.126, pivot, 0.115, 0.038, tin, 0.013, front)
+        cyl(xx, yy - 0.151, pivot, 0.052, 0.021, ink, 0.006, front)
+
+
+def magnifier():
+    body = mat('c8d0ce', 0.37, 0.32)
+    rim = mat('303a40', 0.59, 0.28)
+    lens = mat('dcf9fb', 0, 0.056)
+    surface = lens.node_tree.nodes.get('Principled BSDF')
+    surface.inputs['Transmission Weight'].default_value = 1
+    surface.inputs['IOR'].default_value = 1.48
+    cube(0.761, 3.788, 0.111, 0.854, 0.945, 0.178, ink)
+    cube(0.761, 4.702, -0.25, 0.854, 0.142, 0.881, iron)
+    cube(0.761, 4.212, -0.633, 0.854, 1.087, 0.139, iron)
+    cyl(0.761, 3.812, 0.392, 0.237, 0.511, rim, 0.036)
+    base = Vector((0.761, 3.812, 0.747))
+    elbow = Vector((2.137, 2.184, 5.579))
+    hinge = Vector((1.242, 0.027, 4.334))
+    for lower, upper in [(base, elbow), (elbow, hinge)]:
+        axis = (upper - lower).normalized()
+        offset = axis.cross(Vector((0, 1, 0))).normalized()
+        for sign in [-1, 1]:
+            shift = offset * 0.163 * sign
+            rod(lower + shift, upper + shift, 0.068, body)
+        wire([lower.lerp(upper, 0.23 + j * 0.0038) + offset * (0.051 * cos(j * 0.967)) +
+              Vector((0, -0.085 + 0.047 * sin(j * 0.967), 0)) for j in range(138)], 0.018, steel, False)
+    for pivot in [base, elbow, hinge]:
+        cyl(*pivot, 0.234, 0.358, rim, 0.024, front)
+        cyl(*(pivot + Vector((0, -0.19, 0))), 0.124, 0.051, steel, 0.013, front)
+        cyl(*(pivot + Vector((0, -0.229, 0))), 0.056, 0.038, black, 0.01, front)
+    wire([(0.755, 3.81, 0.56), (0.73, 3.611, 1.229), (1.823, 2.35, 5.169),
+          (2.126, 2.006, 5.843), (1.899, 1.792, 5.79), (1.209, 0.034, 4.343)], 0.033, rubber)
+    head = len(scene.objects)
+    ball(0, 0, 0, 1.117, 1.117, 0.111, lens)
+    torus(0, 0, 0, 1.107, 0.048, rim)
+    torus(0, 0, 0, 1.256, 0.133, body)
+    torus(0, 0, 0.083, 1.359, 0.022, steel)
+    torus(0, 0, -0.112, 1.241, 0.053, lights)
+    cube(0, 1.41, 0, 0.481, 0.359, 0.246, rim, 0.06)
+    cube(0, -1.434, 0, 0.65, 0.296, 0.192, body, 0.071)
+    cube(0, -1.421, 0.117, 0.306, 0.136, 0.061, ink, 0.022)
+    group(head, 1.191, -0.748, 3.287, (0.931, 0.042, -0.034), 0.864)
+    ring = lamp((1.138, 0.088, 2.385), (1.126, -1.789, 0.037), 1.767, 38 if night else 63, 'e4fcff')
+    ring.visible_transmission = False
+    ring.visible_glossy = False
 
 
 def calipers():
@@ -967,7 +1104,12 @@ def test_equipment():
             cyl(0, -0.903, z, r, 0.192, black, 0.018, front)
             torus(0, -1.014, z, r * 0.945, 0.06, mod, front)
             cyl(0, -1.003, z, r * 0.803, 0.069, ash if z < 2 else iron, 0.016, front)
-            ball(0, -1.076, z, r * 0.319, 0.133, r * 0.319, mod)
+            torus(0, -1.054, z, r * 0.783, 0.046, rubber, front)
+            cyl(0, -1.059, z, r * 0.726, 0.096, slate, 0.009, front, r * 0.262)
+            ball(0, -1.101, z, r * 0.272, 0.091, r * 0.272, ink)
+            for a in range(4):
+                phase = pi / 4 + a * pi / 2
+                cyl(r * 1.075 * cos(phase), -0.877, z + r * 1.075 * sin(phase), 0.043, 0.037, steel, 0.006, front)
         cube(0, -0.898, 0.316, 1.409, 0.143, 0.148, black, 0.023)
         cyl(0.806, -0.907, 0.344, 0.036, 0.03, lime, 0.004, front)
         cube(0, 0, -0.076, 2.196, 1.621, 0.151, iron)
@@ -1253,7 +1395,7 @@ camera_data.shift_y = -0.295
 camera.location = (0, 0, 5.96)
 scene.cycles.max_bounces = 3
 scene.cycles.use_adaptive_sampling = True
-scene.cycles.adaptive_threshold = 0.114
+scene.cycles.adaptive_threshold = 0.058
 world.node_tree.nodes.get('Background').inputs[1].default_value = 0.065 if night else 0.265
 cube(0, 0, -7.077, 41, 41, 0.286, black)
 for i in range(-5, 6):
@@ -1635,6 +1777,7 @@ def make_wall(n):
         group(station, 1.023, -0.94, 0.027, s=0.812)
         oscillator()
         tools(-3.556, 4.31, 5.695)
+        magnifier()
         calipers()
         printed_case()
         boards = len(scene.objects)
@@ -1676,10 +1819,10 @@ bpy.context.view_layer.update()
 for wall_name in args.walls:
     if wall_name == 'lab':
         width = 2140 if night else 2030
-        samples = 43 if night else 31
+        samples = 27 if night else 22
     else:
         width = 1740 if night else 1710
-        samples = 34 if night else 28
+        samples = 21 if night else 17
     scene.render.resolution_x = args.width or width
     scene.render.resolution_y = round(scene.render.resolution_x * 0.95)
     scene.cycles.samples = args.samples or samples
