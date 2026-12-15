@@ -127,6 +127,8 @@
     </div>
     <aside id="net-settings">
       <div class="net-title"><h3></h3><button id="net-delete">Remove</button></div>
+      <input id="net-name" aria-label="Device name" placeholder="Device name (optional)" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="net-name-error">
+      <small id="net-name-error" hidden>Name already in use.</small>
       <div id="net-ports"></div>
       <template id="net-client">
         <select>

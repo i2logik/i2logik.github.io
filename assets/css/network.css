@@ -112,9 +112,17 @@ dialog:has(#netlab) {
 }
 .net-device.blocked :is(b, small) { color: #ffc2ab; background: none; }
 .net-device svg { width: 70px; height: 51px; filter: drop-shadow(0 4px 5px #0008); }
-.net-device b, .net-device small { background: #0d171ee8; padding: 0 4px; border-radius: 2px; }
+.net-device b, .net-device small {
+  background: #0d171ee8;
+  padding: 0 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .net-device b { font-weight: 580; }
-.net-device small { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; color: #abcdce; font: 12px/1.35 var(--mono); }
+.net-device small { color: #abcdce; font: 12px/1.35 var(--mono); }
 .net-device[aria-pressed=true] :is(b, small) { background: transparent; color: #8effce; }
 .net-test { padding: 15px var(--space); border-top: 1px solid var(--line); }
 .net-pair { align-items: end; }
@@ -132,7 +140,7 @@ dialog:has(#netlab) {
 #net-result { min-height: 22px; margin-top: 10px; line-height: 1.65; font-size: 13px; color: #c2d2dc; }
 #net-result strong { color: var(--accent); margin-right: 10px; font-weight: 600; }
 #net-result[data-state=failed] strong { color: #ff9988; }
-#net-result div { color: #a1b7c2; }
+#net-result div { color: #a1b7c2; overflow-wrap: anywhere; }
 #net-settings {
   padding: 14px 18px 20px;
   border-left: 1px solid var(--line);
@@ -141,6 +149,8 @@ dialog:has(#netlab) {
 }
 .net-title { justify-content: space-between; }
 .net-title h4 { font-size: 14px; margin: 0; font-weight: 560; }
+#net-name { margin-top: 6px; }
+#net-name-error { color: #ff9988; }
 .net-port {
   display: grid;
   grid-template-columns: 103px minmax(0, 1fr);
@@ -159,7 +169,7 @@ dialog:has(#netlab) {
 #net-settings label:has([type=checkbox]) { display: flex; align-items: center; gap: 8px; margin-block: 10px; color: var(--text); }
 #net-settings input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
 #net-settings input:read-only { color: #a9c9c7; }
-#net-settings output { display: block; white-space: pre-line; margin-top: 10px; font: 13px/1.65 var(--mono); color: #a9c9c7; }
+#net-settings output { display: block; white-space: pre-line; overflow-wrap: anywhere; margin-top: 10px; font: 13px/1.65 var(--mono); color: #a9c9c7; }
 #net-pool { display: grid; gap: 9px; }
 #net-pool label { grid-template-columns: 107px 1fr; align-items: center; }
 #net-pool output { margin: 0; }
@@ -202,7 +212,7 @@ dialog:has(#netlab) {
   .wifi-fields h3 { margin: 0; }
   .wifi-preview canvas { width: min(100%, 196px); }
 }
-@media (max-width: 580px) {
+@media (max-width: 580px), (orientation: landscape) and (max-height: 500px) {
   .net-heading h2 { font-size: 19px; }
   .net-heading span { display: none; }
   .net-tools { gap: 4px; padding: 8px; }
@@ -215,4 +225,19 @@ dialog:has(#netlab) {
   .net-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   #netlab .net-pair select { font: 13px/20px Geist, sans-serif; padding-inline: 3px; }
   #net-result:empty { min-height: 0; margin: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .net-heading { padding-block: 12px; }
+  #net-map { min-height: 240px; }
+  .net-test { padding: 10px; }
+}
+@media (min-width: 690px) and (max-height: 500px) {
+  .net-workspace { grid-template-columns: minmax(0, 1fr) 300px; }
+  #net-settings {
+    max-height: 350px;
+    overflow: auto;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding: 8px 12px;
+  }
 }

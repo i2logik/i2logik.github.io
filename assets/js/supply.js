@@ -10,6 +10,7 @@ const meter = document.querySelector("#supply-meter");
 const voltageKnob = document.querySelector("#voltage-knob");
 const currentKnob = document.querySelector("#current-knob");
 const loadOhms = 5 / .428;
+const brownoutVoltage = 4.5;
 const tripVoltage = 6;
 let voltage = 5;
 let currentLimit = 1;
@@ -46,6 +47,8 @@ function update() {
   meter.firstElementChild.textContent = volts.toFixed(3) + " V";
   meter.lastElementChild.textContent = (volts / loadOhms).toFixed(3) + " A";
   bench.classList.toggle("output-off", !enabled);
+  bench.classList.toggle("brownout", enabled && volts < brownoutVoltage);
+  bench.dispatchEvent(new Event("powerchange"));
   output.textContent = enabled ? "Output on" : "Output off";
   output.setAttribute("aria-pressed", enabled);
   if (!knob) return;

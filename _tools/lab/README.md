@@ -1,8 +1,14 @@
 # Lab VM
 
-GitHub Pages serves the files in `assets/lab` directly. The browser starts
-Linux only when a visitor opens Linux VM. Minimising the window pauses the
-guest. Closing it discards the guest and its files.
+GitHub Pages serves the files in `assets/lab` directly. In Serial, select
+`/dev/ttyUSB0` and press Connect. This virtual USB adapter needs no hardware
+or browser permission. It stays connected if the board loses power.
+
+Minimising Serial or returning to the room pauses Linux. Disconnecting,
+closing Serial or losing board power discards the guest and its files.
+The simulated board needs at least 4.5 V. The supply trips above 6 V.
+The console stays silent without board power. Restoring power boots Linux
+if the adapter is still connected.
 
 ## Rebuild
 

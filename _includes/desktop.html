@@ -14,12 +14,6 @@
         </g>
         <path d="M21 18L39 26L31 28L36 36L31 39L26 31L21 37Z" fill="#fff9c5" stroke="#101324" stroke-width="2" stroke-linejoin="round"/>
       </symbol>
-      <symbol id="term-icon" viewBox="0 0 40 40">
-        <path d="M11 36H30M16 33H26" stroke="#b8b7a1" stroke-width="4"/>
-        <rect x="2" y="4" width="36" height="28" rx="2" fill="#c9c8bb" stroke="#121421"/>
-        <rect x="6" y="7" width="28" height="21" rx="2" fill="#0c1d25" stroke="#575559" stroke-width="2"/>
-        <path d="M10 12L16 17L10 22M19 22H27" fill="none" stroke="#4affb8" stroke-width="2.5"/>
-      </symbol>
       <symbol id="serial-icon" viewBox="0 0 40 40">
         <path d="M20 22V32Q20 36 25 36H39" fill="none" stroke="#111824" stroke-width="6"/>
         <path d="M21 24V31Q21 35 26 35H39" fill="none" stroke="#8797aa" stroke-width="2"/>
@@ -39,7 +33,6 @@
     <div class="tasks"></div>
     <div class="shortcuts">
       <button data-app="web"><svg><use href="#browser-icon"/></svg><span>Browser</span></button>
-      <button data-app="terminal"><svg><use href="#term-icon"/></svg><span>Linux VM</span></button>
       <button data-app="serial"><svg><use href="#serial-icon"/></svg><span>Serial</span></button>
       <button data-app="audio"><svg><use href="#audio-icon"/></svg><span>Player</span></button>
     </div>
@@ -62,23 +55,7 @@
       <iframe title="i2logik website" data-src="{{ '/' | relative_url }}"></iframe>
       <div id="loading-site"><svg><use href="#browser-icon"/></svg>Loading i2logik…</div>
     </div>
-    <div id="shell" class="window" hidden>
-      <div class="titlebar">
-        <svg><use href="#term-icon"/></svg><strong>Linux VM</strong>
-        <button data-min aria-label="Minimise terminal"></button>
-        <button data-max aria-label="Maximise terminal"></button>
-        <button data-close aria-label="Close terminal window"></button>
-      </div>
-      <div class="console">
-        <output id="boot" hidden></output>
-        <div id="display"></div>
-      </div>
-      <div class="vm-links">
-        <a href="{{ '/assets/lab/lab-source.zip' | relative_url }}" download>VM source</a>
-        <a href="{{ '/assets/lab/sources.txt' | relative_url }}" target="_blank" rel="noopener">Credits</a>
-      </div>
-    </div>
-    <div id="serial" class="window" hidden>
+    <div id="serial" class="window" data-board hidden>
       <div class="titlebar">
         <svg><use href="#serial-icon"/></svg><strong>Serial terminal</strong>
         <button data-min aria-label="Minimise serial terminal"></button>
@@ -86,6 +63,10 @@
         <button data-close aria-label="Close serial terminal"></button>
       </div>
       <div class="serial-tools">
+        <select id="serial-port" aria-label="Serial port">
+          <option value="board">/dev/ttyUSB0 · RISC-V</option>
+          <option value="other">Choose another port…</option>
+        </select>
         <button id="serial-connect">Connect</button>
         <label>Baud
           <select id="baud">
@@ -103,9 +84,16 @@
         <label><input type="checkbox" id="local-echo">Local echo</label>
         <button id="serial-clear">Clear</button>
       </div>
-      <div class="console"><div id="serial-display"></div></div>
+      <div class="console">
+        <div id="display"></div>
+        <div id="serial-display"></div>
+      </div>
       <div class="serial-status">
         <output id="serial-state">Disconnected</output>
+        <div class="vm-links">
+          <a href="{{ '/assets/lab/lab-source.zip' | relative_url }}" download>VM source</a>
+          <a href="{{ '/assets/lab/sources.txt' | relative_url }}" target="_blank" rel="noopener">Credits</a>
+        </div>
         <span>8N1</span><span id="received">RX 0 B</span><span id="sent">TX 0 B</span>
       </div>
     </div>

@@ -95,6 +95,9 @@ stage.addEventListener("focusin", event => {
 
 stage.onpointerup = endDrag;
 stage.onpointercancel = endDrag;
+stage.addEventListener("touchmove", event => {
+  if (drag && moved && event.touches.length === 1 && event.cancelable) event.preventDefault();
+}, { passive: false });
 stage.onlostpointercapture = event => {
   if (event.target === stage) endDrag(event);
 };

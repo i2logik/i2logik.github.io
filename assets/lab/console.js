@@ -19,7 +19,7 @@ terminal.attachCustomKeyEventHandler(event => {
 
 function resize() {
   if (!innerWidth || !innerHeight) return;
-  terminal.options.fontSize = innerWidth < 465 ? 13 : 16;
+  terminal.options.fontSize = innerWidth < 465 || innerHeight < 200 ? 13 : 16;
   const grid = document.querySelector(".xterm-screen");
   if (!grid.clientHeight || !grid.clientWidth) return;
   const rowHeight = grid.clientHeight / terminal.rows;
@@ -37,7 +37,11 @@ window.addEventListener("message", event => {
     port.onmessage = ({ data }) => terminal.write(data, () => port.postMessage({ flushed: true }));
     terminal.onData(input => port.postMessage({ input }));
   }
-  if (event.data === "focus") {
+  if (event.data === "clear") {
+    terminal.clear();
+    terminal.write("\x1b[2J\x1b[H");
+    terminal.focus();
+  } else if (event.data === "focus") {
     resize();
     terminal.focus();
   }

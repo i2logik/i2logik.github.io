@@ -12,6 +12,7 @@ header:
     <div class="panorama">
       <div class="room" id="bench">
         <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser" fetchpriority="high" draggable="false">
+        <img class="uart" src="{{ '/assets/images/usb-uart.svg' | relative_url }}" alt="USB serial adapter connecting the workstation to the RISC-V board" draggable="false">
         <img class="sign" src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="" draggable="false">
         <div class="crt">
           <h1>i2logik <span>Embedded Systems</span></h1>
@@ -37,11 +38,7 @@ header:
       </div>
       <div class="room" id="printing" hidden>
         <img data-src="{{ '/assets/images/printing-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="Electronics bench with a clamp magnifier, development boards, hand tools, soldering station and oscilloscope" draggable="false">
-        <svg class="scope" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 40H100M50 0V80" stroke="#75e7b488" stroke-width=".5"/>
-          <path class="trace" fill="none" stroke="currentColor" stroke-width="1.5"
-            d="M0 40 H12 L14 39.6 17 40.2 19 40 H35 L36 40.4 38 39.8 40 40 H63 L65 39.7 66 40.3 68 40 H86 L87 39.6 89 40.1 92 40 H100"/>
-        </svg>
+        {% include oscilloscope.html %}
         <a class="target pi" href="{{ '/pinout/' | relative_url }}#pi" aria-label="Raspberry Pi 40-pin header"></a>
         <a class="target uno" href="{{ '/pinout/' | relative_url }}#uno" aria-label="Arduino Uno R3 pinout"></a>
         <a class="target nano" href="{{ '/pinout/' | relative_url }}#nano" aria-label="Arduino Nano pinout"></a>
@@ -144,7 +141,7 @@ header:
   </form>
 </dialog>
 <script src="{{ '/assets/lab/xterm.js' | relative_url }}?v=6.0.0"></script>
-{% assign modules = "lab,terminal,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
+{% assign modules = "lab,desktop,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
 {% for module in modules %}
 <script type="module" src="{{ '/assets/js/' | append: module | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endfor %}

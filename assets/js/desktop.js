@@ -1,4 +1,4 @@
-import { disconnect, openSerial, resetSerial } from "./serial.js";
+import { disconnect, openSerial, resetSerial, syncSerial } from "./serial.js?v=3";
 import { stopPlayer } from "./player.js";
 
 const computer = document.querySelector("#computer");
@@ -7,7 +7,6 @@ const monitor = document.querySelector(".crt");
 const desktop = document.querySelector("#desktop");
 const clock = desktop.querySelector(".taskbar time");
 const browser = document.querySelector("#browser");
-const shell = document.querySelector("#shell");
 const serial = document.querySelector("#serial");
 const player = document.querySelector("#player");
 const frame = browser.querySelector("iframe");
@@ -15,13 +14,12 @@ const address = document.querySelector("#address");
 const back = document.querySelector("#back");
 const forward = document.querySelector("#forward");
 const loading = document.querySelector("#loading-site");
-let linux;
 let pages = [];
 let index = 0;
 let clockTimer;
 
 function fit() {
-  if (!screen.clientWidth) return;
+  if (computer.open || !screen.clientWidth) return;
   computer.style.setProperty("--sx", monitor.offsetWidth / screen.clientWidth);
   computer.style.setProperty("--sy", monitor.offsetHeight / screen.clientHeight);
 }
@@ -89,7 +87,7 @@ document.querySelector("#reload").onclick = loadSite;
 const tasks = desktop.querySelector(".tasks");
 const launchers = desktop.querySelector(".taskbar");
 const taskButtons = new Map();
-for (const win of [browser, shell, serial, player]) {
+for (const win of [browser, serial, player]) {
   const button = document.createElement("button");
   button.append(win.querySelector(".titlebar svg").cloneNode(true), document.createElement("span"));
   button.hidden = true;
@@ -104,9 +102,8 @@ for (const win of [browser, shell, serial, player]) {
 function launch(app) {
   if (app !== "audio") {
     browser.hidden = app !== "web";
-    shell.hidden = app !== "terminal";
-    if (shell.hidden) linux.pause();
     serial.hidden = app !== "serial";
+    if (serial.hidden) syncSerial();
   }
   player.hidden = app !== "audio";
   for (const [win, task] of taskButtons) {
@@ -121,8 +118,6 @@ function launch(app) {
   } else if (!browser.hidden) {
     if (!pages.length) loadSite();
     if (computer.open) browser.querySelector("[data-close]").focus({ preventScroll: true });
-  } else if (!shell.hidden) {
-    linux.open();
   } else if (!serial.hidden) {
     openSerial();
   }
@@ -175,7 +170,7 @@ for (const [win, task] of taskButtons) {
     maximise.onclick = () => {
       win.removeAttribute("style");
       const large = win.classList.toggle("maximised");
-      const name = win === browser ? "browser" : win === serial ? "serial terminal" : "terminal";
+      const name = win === browser ? "browser" : "serial terminal";
       maximise.setAttribute("aria-label", (large ? "Restore " : "Maximise ") + name);
     };
     win.querySelector(".titlebar").ondblclick = event => {
@@ -192,7 +187,6 @@ for (const [win, task] of taskButtons) {
       frame.contentWindow.location.replace("about:blank");
     }
     if (win === player) stopPlayer();
-    if (win === shell) linux.close();
     if (win === serial) resetSerial();
   };
 }
@@ -206,33 +200,25 @@ window.addEventListener("pagehide", () => {
   disconnect();
 });
 
-export function startDesktop(vm) {
-  linux = vm;
-  desktop.hidden = false;
-  updateClock();
-  launch("web");
-}
-
-export function suspend(paused) {
+function updateVisibility() {
+  syncSerial();
   clearInterval(clockTimer);
-  if (paused) {
+  if (!computer.open || document.hidden) {
     stopPlayer();
-    if (!computer.open) disconnect();
-  } else if (!desktop.hidden) {
+  } else {
     updateClock();
     clockTimer = setInterval(updateClock, 10000);
   }
 }
 
-export function reset() {
-  suspend(true);
-  resetSerial();
-  for (const [win, task] of taskButtons) {
-    task.hidden = true;
-    win.removeAttribute("style");
-    if (win.classList.contains("maximised")) win.querySelector("[data-max]").click();
-  }
-  desktop.hidden = true;
-  pages = [];
-  if (frame.contentWindow) frame.contentWindow.location.replace("about:blank");
+computer.addEventListener("open", updateVisibility);
+computer.addEventListener("close", updateVisibility);
+document.addEventListener("visibilitychange", updateVisibility);
+if (typeof computer.showModal === "function") {
+  computer.dataset.on = "";
+  monitor.querySelector(".graphical").setAttribute("aria-label", "Open workstation");
+  desktop.hidden = false;
+  updateClock();
+  launch("web");
+  updateVisibility();
 }

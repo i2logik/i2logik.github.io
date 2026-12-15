@@ -12,7 +12,7 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
 }
-.stage.interactive { cursor: grab; }
+.stage.interactive { cursor: grab; touch-action: pinch-zoom; }
 .stage.dragging, .stage.dragging * { cursor: grabbing; }
 .panorama {
   position: absolute;
@@ -66,7 +66,7 @@
 .crt .graphical::after { content: ""; position: absolute; inset: 0; }
 #bench:has(#computer[data-on]) .crt .graphical { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open] { animation: focus-in .24s ease-out; }
+  dialog[open]:not(#computer) { animation: focus-in .24s ease-out; }
   .panorama.turning .room { transition: transform .33s ease-out; }
 }
 @keyframes focus-in { from { opacity: 0; scale: .975; } }
@@ -121,7 +121,7 @@
 #supply-meter span + span { color: #ffe4be; }
 .output-off #supply-meter { text-shadow: none; color: #56716c; }
 .output-off #supply-meter span + span { color: #866d55; }
-.output-off::after {
+.output-off::after, .brownout::after {
   content: "";
   position: absolute;
   left: 29.36%;
@@ -268,6 +268,15 @@
   to { stroke-dashoffset: -1; opacity: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .brownout::after { animation: led-flicker .75s ease-in-out; }
+  @keyframes led-flicker {
+    0% { opacity: 0; }
+    18% { opacity: .9; }
+    32% { opacity: .18; }
+    62% { opacity: 1; }
+    74% { opacity: .57; }
+    100% { opacity: 1; }
+  }
   .tripped .power-flash::before { animation: sparks .24s ease-out; }
   @keyframes sparks { from { scale: .15; } to { scale: 1.55; translate: 0 -.35cqw; } }
 }
@@ -287,25 +296,21 @@
 .teensy { inset: 44.5% 33.5% 49% 62.4%; }
 .scope {
   position: absolute;
-  inset: 33.62% auto auto 23.57%;
-  width: 4.54%;
-  height: 4.15%;
-  color: #69ffb1;
-  overflow: hidden;
+  inset: 30.07% auto auto 22.64%;
+  width: 12.87%;
+  height: auto;
   pointer-events: none;
-  background: linear-gradient(90deg, #79ffc935 1px, transparent 1px) center / 10% 100%,
-    linear-gradient(#79ffc935 1px, transparent 1px) center / 100% 25%, #082822;
-  box-shadow: 0 0 1.4cqw #29ffa845;
+  font: 600 5px var(--mono);
 }
-.trace { filter: drop-shadow(0 0 2px currentColor); }
+#printing img[src*="printing-night"] + .scope .case { filter: brightness(.68); }
 @media (prefers-reduced-motion: no-preference) {
   .trace { animation: drift 5s ease-in-out infinite; }
 }
 @keyframes drift {
-  24% { transform: translateY(-1.3%); }
-  47% { transform: translateY(.35%); }
-  63% { transform: translateY(-.3%); }
-  80% { transform: translateY(1.1%); }
+  24% { transform: translateY(-.55%); }
+  47% { transform: translateY(.15%); }
+  63% { transform: translateY(-.12%); }
+  80% { transform: translateY(.45%); }
 }
 .routers { inset: 30% 36% 61% 38%; }
 .ethernet { inset: 21% 36% 74% 55%; }
@@ -335,6 +340,7 @@ dialog {
   box-shadow: 0 18px 85px #000b;
 }
 dialog::backdrop { background: #01050bc2; backdrop-filter: blur(8px); }
+#computer::backdrop { backdrop-filter: none; }
 .close {
   position: absolute;
   top: 13px;
@@ -422,7 +428,7 @@ label { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
 #computer .close:hover { color: var(--accent); }
 .console {
   min-height: 0;
-  background: radial-gradient(ellipse at center, #0b232a, #040e15);
+  background: #000;
   padding: 4px;
   display: grid;
   place-items: center;
@@ -585,6 +591,13 @@ dialog:has(#full-scale:checked) { width: 96vw; }
   #portfolio .sheet { padding-inline: 4%; }
 }
 
+.uart {
+  position: absolute;
+  left: 24.77%;
+  top: 38.56%;
+  width: 31.31%;
+  pointer-events: none;
+}
 .sign {
   position: absolute;
   left: 43.94%;
@@ -682,6 +695,23 @@ dialog:has(#pins) { width: min(96vw,1240px); }
 #pins { padding: 18px 8px 8px; }
 #pins h2 { font-size: 22px; margin: 4px 42px 18px 2%; }
 #pins iframe { display: block; border: 0; width: 100%; height: 76dvh; }
+@media (orientation: landscape) and (max-height: 500px) {
+  main > dialog > .close {
+    position: sticky;
+    top: 6px;
+    margin: 6px 6px -42px auto;
+    width: 36px;
+    height: 36px;
+    z-index: 3;
+  }
+  main > dialog > .panel { padding: 16px 22px; }
+  main > dialog h2 { margin-bottom: 12px; font-size: 22px; }
+  #pins iframe { height: calc(91dvh - 78px); }
+  .caliper-body { height: 115px; margin-top: 76px; }
+  .jaw { height: 136px; }
+  #caliper .row { margin-top: 10px; }
+  #reminder-form { gap: 10px; }
+}
 .supplier { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 #find-part:not([href]) { opacity: .55; cursor: default; }
 #add-line, #bom-lines li { display: grid; grid-template-columns: minmax(0,1fr) 92px 116px 106px; gap: 10px; }

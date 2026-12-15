@@ -1,5 +1,6 @@
 export function device(type, number, x, y) {
-  const node = { type, name: type + " " + number, x, y, gateway: "", ports: [], routes: [] };
+  const name = type + " " + number;
+  const node = { type, name, defaultName: name, x, y, gateway: "", ports: [], routes: [] };
   if (type === "AP") {
     node.ssid = "Lab-" + number;
     node.radio = true;
