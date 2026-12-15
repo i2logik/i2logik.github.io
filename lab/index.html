@@ -21,6 +21,15 @@ header:
         <a class="target trackball" href="#terminal" aria-label="Trackball"></a>
         <a class="target power" href="#terminal" aria-label="Open workstation"></a>
         {% include computer.html %}
+        <button class="target supply-knob" id="voltage-knob" type="button" aria-label="Supply voltage" aria-controls="supply-control" aria-expanded="false"></button>
+        <button class="target supply-knob" id="current-knob" type="button" aria-label="Current limit" aria-controls="supply-control" aria-expanded="false"></button>
+        <div id="supply-meter" hidden aria-hidden="true"><span></span><span></span></div>
+        <div class="power-flash" aria-hidden="true"></div>
+        <svg class="chip-smoke" viewBox="0 0 80 140" fill="none" aria-hidden="true">
+          <path pathLength="1" d="M40 139 C38 117 56 113 38 97 S22 71 42 62 S64 29 34 4"/>
+          <path pathLength="1" d="M37 139 C33 120 48 114 37 91 S31 65 50 57 S47 18 27 7"/>
+          <path pathLength="1" d="M41 139 C46 114 26 108 33 93 S56 78 44 59 S18 38 32 4"/>
+        </svg>
         <a class="target calendar" href="#agenda" aria-label="Schedule a call"><time></time><span></span><small>Schedule a call</small></a>
         <a class="target books" href="#library" aria-label="Bookshelf"></a>
         <button class="target lamp" aria-label="Switch to daylight" type="button"></button>
@@ -41,13 +50,10 @@ header:
         <a class="target teensy" href="{{ '/pinout/' | relative_url }}#teensy41" aria-label="Teensy 4.1 pinout"></a>
         <a class="target parts" href="#drawers" aria-label="Component drawers"></a>
         <a class="target calipers" href="#caliper" aria-label="Digital caliper"></a>
-        <a class="target sample" href="#filament" aria-label="Printed enclosure"></a>
         <a class="target guitar-neck" href="#amp" aria-label="Guitar"></a>
       </div>
       <div class="room" id="boards" hidden>
         <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
-        <a class="target printer" href="#filament" aria-label="3D printer"></a>
-        <a class="target filament" href="#filament" aria-label="Filament calculator"></a>
         <a class="target" href="#stock" data-bin="wire" aria-label="Hook-up wire"></a>
         <a class="target" href="#stock" data-bin="resistors" aria-label="Resistors"></a>
         <a class="target" href="#stock" data-bin="caps" aria-label="Capacitors"></a>
@@ -73,6 +79,19 @@ header:
   </div>
 </section>
 
+<div id="supply-control" role="group" aria-labelledby="supply-label" hidden>
+  <div class="supply-head">
+    <label for="supply-range" id="supply-label"></label>
+    <button type="button" id="supply-output" aria-pressed="true">Output on</button>
+  </div>
+  <div class="supply-value">
+    <button type="button" aria-label="Decrease" id="supply-minus">−</button>
+    <output for="supply-range"></output>
+    <button type="button" aria-label="Increase" id="supply-plus">+</button>
+  </div>
+  <input id="supply-range" type="range" min="0">
+</div>
+
 <div class="info">
   {% include company.html %}
 </div>
@@ -84,6 +103,26 @@ header:
   <section class="panel" id="agenda">
     <h2>Schedule a call</h2>
     {% include contact.html %}
+    <form id="reminder-form">
+      <h3>Personal reminders</h3>
+      <label>Remind me to
+        <input id="reminder-message" type="text" maxlength="160" required autocomplete="off">
+      </label>
+      <div class="reminder-when">
+        <label>Date<input type="date" id="reminder-date" required></label>
+        <label>Time<input type="time" id="reminder-time" required></label>
+      </div>
+      <div class="reminder-options">
+        <label><input type="checkbox" id="reminder-sound" checked>Chime</label>
+        <label hidden><input type="checkbox" id="reminder-desktop">Desktop notification</label>
+      </div>
+      <div class="reminder-actions">
+        <button type="submit">Set reminder</button>
+        <small>Keep this lab tab open.</small>
+      </div>
+      <p role="status" id="reminder-status"></p>
+    </form>
+    <ul id="reminders" aria-live="polite"></ul>
   </section>
   <section class="panel" id="pins">
     <h2>Board pinouts</h2>
@@ -95,8 +134,18 @@ header:
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18" stroke="currentColor" stroke-width="2"/></svg>
   </button>
 </dialog>
+<dialog id="reminder-alert" aria-labelledby="alert-title" aria-describedby="alert-message">
+  <form method="dialog">
+    <h2 id="alert-title">Reminder</h2>
+    <p id="alert-message"></p>
+    <div class="reminder-actions">
+      <button value="dismiss" autofocus>Dismiss</button>
+      <button value="snooze">Snooze 5 min</button>
+    </div>
+  </form>
+</dialog>
 <script src="{{ '/assets/lab/xterm.js' | relative_url }}?v=6.0.0"></script>
-{% assign modules = "lab,terminal,bench-tools,stock,instruments,amp,network" | split: "," %}
+{% assign modules = "lab,terminal,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
 {% for module in modules %}
 <script type="module" src="{{ '/assets/js/' | append: module | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endfor %}

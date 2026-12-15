@@ -108,7 +108,7 @@ stage.addEventListener("click", event => {
 }, { capture: true });
 stage.ondragstart = event => event.preventDefault();
 window.addEventListener("keydown", event => {
-  if (dialog.open || computer.open || event.altKey || event.metaKey || event.ctrlKey) return;
+  if (document.querySelector("dialog[open]") || event.altKey || event.metaKey || event.ctrlKey) return;
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home"].includes(event.key)) event.preventDefault();
   if (event.key === "Home") rotate(Math.round(yaw / 360) * 360, true, 14);
   if (event.key === "ArrowUp") rotate(yaw, true, tilt - 5);

@@ -163,21 +163,6 @@ new ResizeObserver(resizeCaliper).observe(caliper);
 window.visualViewport?.addEventListener("resize", resizeCaliper);
 window.addEventListener("resize", resizeCaliper);
 
-const spool = document.querySelector("#filament");
-const price = document.querySelector("#cost");
-function estimate() {
-  const inputs = [...spool.querySelectorAll("input")];
-  if (inputs.some(input => !input.value || !input.validity.valid)) {
-    price.textContent = "Check the values above.";
-    return;
-  }
-  const [length, diameter, density, weight, cost] = inputs.map(input => input.valueAsNumber);
-  const grams = Math.PI * (diameter / 2) ** 2 * length * density;
-  price.textContent = grams.toFixed(1) + " g  ·  £" + (grams * cost / weight).toFixed(2);
-}
-spool.oninput = estimate;
-estimate();
-
 const portfolio = document.querySelector("#portfolio");
 const previous = document.querySelector("#prev");
 const next = document.querySelector("#next");
