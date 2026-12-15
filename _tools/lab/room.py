@@ -1675,46 +1675,48 @@ def silicon_display(x, z, package):
     copper = mat('fda253', 0.62, 0.25, 0.15)
     oxide = mat('34adba', 0.55, 0.24, 0.12)
     violet = mat('795ac1', 0.45, 0.32, 0.2)
-    cube(x, 4.56, z, 4.24, 0.29, 4.68, iron, 0.04)
-    cube(x, 4.406, z, 4.08, 0.041, 4.52, black, 0.01)
-    text(x, 4.368, z - 1.966, 'QFP64  /  WIRE BONDS' if package else 'RISC-V MCU  /  200 mm', 0.226, cream)
+    cube(x, 4.56, z, 3.5, 0.29, 3.9, iron, 0.04)
+    cube(x, 4.406, z, 3.36, 0.041, 3.76, black, 0.01)
+    text(x, 4.368, z - 1.53, 'QFP64  /  15x' if package else 'RISC-V MCU  /  200 mm', 0.236, cream)
     z += 0.16
-    lamp((x, 2.31, z + 2.1), (x, 4.21, z), 2.33, 45 if night else 97, 'ffebbe')
+    lamp((x, 2.31, z + 1.8), (x, 4.21, z), 2.1, 39 if night else 84, 'ffebbe')
+    start = len(scene.objects)
+    mm = 0.011
     if not package:
-        cyl(x, 4.31, z, 1.827, 0.062, steel, 0.012, front)
-        cyl(x, 4.264, z, 1.782, 0.038, navy, 0.007, front)
-        colours = [violet, mat('4858bd', 0.5, 0.31, 0.22), oxide, mat('77d6b1', 0.51, 0.28, 0.18), brass, copper, mat('b35a96', 0.42, 0.31, 0.22)]
-        for row in range(-10, 11):
-            for col in range(-8, 9):
-                dx = col * 0.197
-                dz = row * 0.159
-                if (abs(dx) + 0.094) ** 2 + (abs(dz) + 0.075) ** 2 > 1.78 ** 2:
+        cyl(0, 0, 0, 101.5, 2, steel, 0.6, front)
+        cyl(0, -1.4, 0, 100, 0.8, navy, 0.2, front)
+        colours = [mat(c, 0.56, 0.3, 0.16) for c in [
+            '865bac', '6058a7', '4355b1', '3067c5', '237ec4', '269dbe',
+            '43b9b3', '76cab4', 'b6d4a4', 'e6cb86', 'f5ae6a', 'e68b69',
+            'bc6c85', '8c629f', '645bb7', '4856a2', '375ba5',
+        ]]
+        for row in range(-22, 23):
+            for col in range(-22, 23):
+                dx = col * 4.4
+                dz = row * 4.4
+                if (abs(dx) + 2.1) ** 2 + (abs(dz) + 2.1) ** 2 > 100 ** 2:
                     continue
-                colour = colours[(col + row + 17) // 5]
-                cube(x + dx, 4.231, z + dz, 0.181, 0.03, 0.144, colour, 0)
-                for offset in [-0.032, 0.032]:
-                    cube(x + dx - 0.049, 4.21, z + dz + offset, 0.067, 0.013, 0.051, glass, 0)
-                cube(x + dx + 0.028, 4.21, z + dz, 0.05, 0.013, 0.08, navy, 0)
+                distance = ((dx + 235) ** 2 + (dz + 170) ** 2) ** 0.5
+                colour = colours[int((distance - 190) / 12)]
+                cube(dx, -1.84, dz, 3.45, 0.1, 3.65, colour, 0)
+        group(start, x, 4.37, z, s=mm)
         return
-    cube(x, 4.276, z, 3.54, 0.134, 3.54, slate, 0.059)
-    cube(x, 4.184, z, 2.91, 0.095, 2.91, black)
-    cube(x, 4.107, z, 1.616, 0.093, 1.616, brass, 0.012)
+    cube(0, 0, 0, 10, 0.35, 10, slate, 0.15)
+    cube(0, -0.18, 0, 9.6, 0.06, 9.6, black)
+    cube(0, -0.26, 0, 4.65, 0.1, 4.65, brass)
     for i in range(4):
         side_start = len(scene.objects)
         for j in range(16):
             pin = j - 7.5
-            cube(pin * 0.174, 0, 1.469, 0.091, 0.088, 0.454, brass, 0.012)
-            wire([(pin * 0.07832, -0.196, 0.631), (pin * 0.094, -0.29, 0.807),
-                  (pin * 0.174, -0.048, 1.302)], 0.005, copper)
-        group(side_start, x, 4.099, z, (0, i * pi / 2, 0))
+            cube(pin * 0.5, -0.18, 5.5, 0.22, 0.1, 1, tin, 0.02)
+            cube(pin * 0.5, -0.25, 4.55, 0.22, 0.08, 0.9, brass, 0.02)
+            cube(pin * 0.235, -0.48, 1.89, 0.085, 0.03, 0.085, copper, 0)
+            wire([(pin * 0.235, -0.495, 1.89), (pin * 0.29, -0.72, 2.28),
+                  (pin * 0.5, -0.29, 4.22)], 0.0115, copper)
+        group(side_start, 0, 0, 0, (0, i * pi / 2, 0))
     die = len(scene.objects)
     cube(0, 0, 0, 3.18, 0.086, 3.18, copper, 0.015)
     cube(0, -0.06, 0, 3.09, 0.055, 3.09, navy, 0.012)
-    for i in range(4):
-        side_start = len(scene.objects)
-        for j in range(16):
-            cube((j - 7.5) * 0.178, -0.09, 1.434, 0.119, 0.022, 0.121, copper, 0)
-        group(side_start, 0, 0, 0, (0, i * pi / 2, 0))
     for i in range(2):
         for j in range(3):
             cx = -1.01 + i * 0.647
@@ -1728,7 +1730,8 @@ def silicon_display(x, z, package):
             cube(0.215 + i * 0.25, -0.106, -1.17 + j * 0.29, 0.226, 0.03, 0.254, m, 0)
     for i in range(3):
         cube(-0.04 + i * 0.045, -0.129, 0, 0.029, 0.016, 2.66, copper, 0)
-    group(die, x, 3.94, z, s=0.44)
+    group(die, 0, -0.36, 0, s=1.32)
+    group(start, x, 4.35, z, s=15 * mm)
 
 
 def network_shelf():
@@ -1789,8 +1792,8 @@ def make_wall(n):
         test_equipment()
     if n == 1:
         network_shelf()
-        silicon_display(9.524, 5.346, False)
-        silicon_display(14.425, 5.346, True)
+        silicon_display(9.75, 5.8, False)
+        silicon_display(13.95, 5.8, True)
         rack = len(scene.objects)
         cube(-8.015, 2.06, -3.232, 5.395, 4.238, 7.1, iron)
         for j in range(6):
