@@ -296,25 +296,21 @@
 .teensy { inset: 44.5% 33.5% 49% 62.4%; }
 .scope {
   position: absolute;
-  inset: 33.62% auto auto 23.57%;
-  width: 4.54%;
-  height: 4.15%;
-  color: #69ffb1;
-  overflow: hidden;
+  inset: 30.07% auto auto 22.64%;
+  width: 12.87%;
+  height: auto;
   pointer-events: none;
-  background: linear-gradient(90deg, #79ffc935 1px, transparent 1px) center / 10% 100%,
-    linear-gradient(#79ffc935 1px, transparent 1px) center / 100% 25%, #082822;
-  box-shadow: 0 0 1.4cqw #29ffa845;
+  font: 600 5px var(--mono);
 }
-.trace { filter: drop-shadow(0 0 2px currentColor); }
+#printing img[src*="printing-night"] + .scope .case { filter: brightness(.68); }
 @media (prefers-reduced-motion: no-preference) {
   .trace { animation: drift 5s ease-in-out infinite; }
 }
 @keyframes drift {
-  24% { transform: translateY(-1.3%); }
-  47% { transform: translateY(.35%); }
-  63% { transform: translateY(-.3%); }
-  80% { transform: translateY(1.1%); }
+  24% { transform: translateY(-.55%); }
+  47% { transform: translateY(.15%); }
+  63% { transform: translateY(-.12%); }
+  80% { transform: translateY(.45%); }
 }
 .routers { inset: 30% 36% 61% 38%; }
 .ethernet { inset: 21% 36% 74% 55%; }
