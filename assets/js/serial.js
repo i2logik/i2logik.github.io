@@ -1,4 +1,4 @@
-import { startLinux } from "./terminal.js?v=3";
+import { startLinux } from "./terminal.js?v=4";
 
 const bench = document.querySelector("#bench");
 const computer = document.querySelector("#computer");
