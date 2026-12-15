@@ -1,4 +1,6 @@
-import { connect, device, example, ping } from "./routing.js";
+import {
+  assignLeases, checkNetwork, connect, device, example, isBridge, join, ping, wirelessExample
+} from "./routing.js?v=2";
 
 const panel = document.querySelector("#netlab");
 const map = panel.querySelector("#net-map");
@@ -12,7 +14,16 @@ const to = panel.querySelector("#net-to");
 const test = panel.querySelector("#net-ping");
 const status = panel.querySelector("#net-result");
 const compact = matchMedia("(max-width: 580px)");
-let nodes = example();
+const mode = panel.querySelector("#net-mode");
+const ssid = panel.querySelector("#net-ssid");
+const radio = panel.querySelector("#radio-on");
+const isolation = panel.querySelector("#net-isolate");
+const serving = panel.querySelector("#net-serving");
+const dhcp = panel.querySelector("#dhcp-on");
+const poolInputs = panel.querySelectorAll("[data-pool]");
+const examples = panel.querySelector("#net-example");
+const check = panel.querySelector("#net-check");
+let nodes = wirelessExample();
 let selected = nodes[0];
 let endpoints = [];
 let result;
@@ -32,8 +43,9 @@ function drawLinks() {
   links.replaceChildren();
   for (const node of nodes) {
     for (const port of node.ports) {
-      if (!port.peer || node.name > port.peer.node.name) continue;
-      line(node, port.peer.node, port.up && port.peer.up ? "cable" : "down");
+      if (!port.peer || (!port.peer.wireless && node.name > port.peer.node.name)) continue;
+      const style = port.peer.wireless ? "wireless" : "cable";
+      line(node, port.peer.node, port.up && port.peer.up ? style : "down");
     }
   }
   if (!result) return;
@@ -59,7 +71,7 @@ function clearTest() {
 function updateEndpoints() {
   const previousFrom = endpoints[from.selectedIndex];
   const previousTo = endpoints[to.selectedIndex];
-  endpoints = nodes.filter(node => node.type !== "Switch").flatMap(node => node.ports);
+  endpoints = nodes.filter(node => !isBridge(node)).flatMap(node => node.ports);
   for (const select of [from, to]) {
     select.replaceChildren();
     for (const port of endpoints) {
@@ -73,6 +85,7 @@ function updateEndpoints() {
     to.selectedIndex = endpoints.findIndex(p => p.node !== endpoints[from.selectedIndex]?.node);
   }
   clearTest();
+  check.disabled = !nodes.length;
   test.disabled = !endpoints.some(p => p.node !== endpoints[0].node);
 }
 
@@ -152,15 +165,26 @@ function addIcon(node) {
   };
 }
 
+function showLeases() {
+  if (selected?.pool?.enabled) {
+    const leases = nodes.filter(node => node.automatic && node.server === selected);
+    const rows = leases.map(client => client.name + " · " + client.ports[0].address);
+    panel.querySelector("#net-leases").textContent = rows.join("\n") || "No leases";
+  }
+}
+
 function updateLabels() {
+  assignLeases(nodes);
+  showLeases();
   const buttons = map.querySelectorAll(".net-device");
   nodes.forEach((node, i) => {
     const label = buttons[i].querySelector("small");
     const up = node.ports.filter(port => port.up);
     const active = up.filter(port => port.peer?.up);
     const address = up.find(port => port.address)?.address;
-    if (!up.length) label.textContent = "Down";
-    else if (node.type === "Client") label.textContent = address?.split("/")[0] || "No IP";
+    if (node.type === "AP") label.textContent = node.radio ? node.ssid || "No SSID" : "Radio off";
+    else if (!up.length) label.textContent = "Down";
+    else if (node.type === "Client" || node.type === "Server") label.textContent = address?.split("/")[0] || "No IP";
     else label.textContent = active.length + " / " + node.ports.length + " ports";
   });
   updateEndpoints();
@@ -185,7 +209,9 @@ function inspect() {
   if (!selected) return;
   settings.querySelector("h3").textContent = selected.name;
   ports.replaceChildren();
-  const isSwitch = selected.type === "Switch";
+  const client = selected.type === "Client";
+  const ap = selected.type === "AP";
+  const bridge = isBridge(selected);
   for (const port of selected.ports) {
     const row = document.createElement("div");
     row.className = "net-port";
@@ -194,8 +220,8 @@ function inspect() {
     state.textContent = port.name + (port.up ? " · Up" : " · Down");
     state.onclick = () => {
       port.up = !port.up;
-      inspect();
       updateLabels();
+      inspect();
     };
     row.append(state);
     const cable = document.createElement("select");
@@ -206,20 +232,54 @@ function inspect() {
     for (const peer of peers) {
       cable.add(new Option(peer.node.name + " · " + peer.name));
     }
-    cable.selectedIndex = peers.indexOf(port.peer) + 1;
+    const accessPoints = client ? nodes.filter(node => node.type === "AP") : [];
+    for (const point of accessPoints) {
+      cable.add(new Option("Wi-Fi · " + point.ssid + " (" + point.name + ")"));
+    }
+    if (port.peer?.wireless) cable.selectedIndex = 1 + peers.length + accessPoints.indexOf(port.peer.node);
+    else cable.selectedIndex = peers.indexOf(port.peer) + 1;
     cable.onchange = () => {
-      connect(port, peers[cable.selectedIndex - 1] || null);
-      inspect();
+      const index = cable.selectedIndex - 1;
+      if (index >= peers.length) join(port, accessPoints[index - peers.length]);
+      else connect(port, peers[index] || null);
       updateLabels();
+      inspect();
     };
     row.append(cable);
-    if (!isSwitch) {
+    if (!bridge && !selected.automatic) {
       row.append(field(port.name + " IPv4 address and prefix", port, "address", "IPv4 / prefix"));
     }
     ports.append(row);
   }
-  gateway.hidden = isSwitch;
-  gateway.querySelector("input").value = selected.gateway;
+  panel.querySelector("#net-client").hidden = !client;
+  mode.value = selected.automatic ? "auto" : "manual";
+  const lease = panel.querySelector("#net-lease");
+  lease.hidden = !selected.automatic;
+  if (selected.automatic) {
+    lease.textContent = selected.leaseError || selected.ports[0].address + " from " + selected.server.name;
+  }
+  panel.querySelector("#net-radio").hidden = !ap;
+  if (ap) {
+    ssid.value = selected.ssid;
+    radio.checked = selected.radio;
+    isolation.checked = selected.isolated;
+    const clients = selected.stations.map(port => port.peer.node.name);
+    panel.querySelector("#net-stations").textContent = clients.join(", ") || "No clients";
+  }
+  gateway.hidden = bridge;
+  const gatewayField = gateway.querySelector("input");
+  gatewayField.readOnly = Boolean(selected.automatic);
+  gatewayField.value = selected.gateway;
+  panel.querySelector("#net-server").hidden = !selected.pool;
+  if (selected.pool) {
+    dhcp.checked = selected.pool.enabled;
+    panel.querySelector("#net-pool").hidden = !dhcp.checked;
+    serving.parentElement.hidden = selected.ports.length === 1;
+    serving.replaceChildren(...selected.ports.map(port => new Option(port.name)));
+    serving.selectedIndex = selected.pool.port;
+    for (const input of poolInputs) input.value = selected.pool[input.dataset.pool];
+    showLeases();
+  }
   panel.querySelector("#net-static").hidden = selected.type !== "Router";
   routes.replaceChildren();
   if (selected.routes.length) {
@@ -269,6 +329,46 @@ function add(type) {
   render();
 }
 
+mode.onchange = () => {
+  selected.automatic = mode.value === "auto";
+  if (selected.automatic) {
+    selected.manualAddress = selected.ports[0].address;
+    selected.manualGateway = selected.gateway;
+  } else {
+    selected.ports[0].address = selected.manualAddress || "";
+    selected.gateway = selected.manualGateway || "";
+    selected.server = null;
+  }
+  updateLabels();
+  inspect();
+};
+ssid.oninput = () => {
+  selected.ssid = ssid.value.trim();
+  updateLabels();
+};
+radio.onchange = () => {
+  selected.radio = radio.checked;
+  updateLabels();
+};
+isolation.onchange = () => {
+  selected.isolated = isolation.checked;
+  updateLabels();
+};
+dhcp.onchange = () => {
+  selected.pool.enabled = dhcp.checked;
+  updateLabels();
+  inspect();
+};
+serving.onchange = () => {
+  selected.pool.port = serving.selectedIndex;
+  updateLabels();
+};
+for (const input of poolInputs) {
+  input.oninput = () => {
+    selected.pool[input.dataset.pool] = input.value.trim();
+    updateLabels();
+  };
+}
 gateway.querySelector("input").oninput = event => {
   selected.gateway = event.target.value.trim();
   clearTest();
@@ -279,6 +379,7 @@ panel.querySelector("#net-add-route").onclick = () => {
   routes.lastElementChild.querySelector("input").focus();
 };
 panel.querySelector("#net-delete").onclick = () => {
+  for (const station of [...(selected.stations || [])]) connect(station.peer, null);
   for (const port of selected.ports) connect(port, null);
   nodes.splice(nodes.indexOf(selected), 1);
   selected = nodes[0];
@@ -292,8 +393,23 @@ panel.querySelector("#net-clear").onclick = () => {
   selected = null;
   render();
 };
-panel.querySelector("#net-reset").onclick = () => {
-  nodes = example();
+check.onclick = () => {
+  clearTest();
+  const issues = checkNetwork(nodes);
+  status.dataset.state = issues.length ? "failed" : "success";
+  const title = document.createElement("strong");
+  title.textContent = issues.length ? "Check configuration" : "No configuration issues found";
+  status.append(title);
+  for (const issue of issues) {
+    const item = document.createElement("div");
+    item.textContent = issue;
+    status.append(item);
+  }
+};
+examples.onchange = () => {
+  if (!examples.value) return;
+  nodes = examples.value === "wifi" ? wirelessExample() : example();
+  examples.value = "";
   selected = nodes[0];
   render();
 };

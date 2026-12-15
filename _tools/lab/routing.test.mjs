@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { connect, device, example, ping } from "../../assets/js/routing.js";
+import { assignLeases, checkNetwork, connect, device, example, join, ping, wirelessExample } from "../../assets/js/routing.js";
 
 test("a ping crosses two routed networks in both directions", () => {
   const [a, b, first, second, west, east] = example();
@@ -71,4 +71,111 @@ test("prefixes, gateway addresses and local network boundaries are checked", () 
   assert.match(run().error, /outside/);
   a.gateway = "192.168.1.10";
   assert.match(run().error, /this device/);
+});
+
+test("the wireless client receives a gateway and can reach the wired network", () => {
+  const nodes = wirelessExample();
+  const [client, wired, ap, lan, router, server] = nodes;
+  assignLeases(nodes);
+  assert.equal(client.ports[0].address, "192.168.1.100/24");
+  assert.equal(client.server, server);
+  assert.equal(client.gateway, router.ports[0].address.split("/")[0]);
+  assert.deepEqual(checkNetwork(nodes), []);
+  const result = ping(client.ports[0], wired.ports[0]);
+  assert.equal(result.error, "");
+  assert.deepEqual(result.request, [client, ap, lan, router, wired]);
+  assert.deepEqual(result.reply, [...result.request].reverse());
+});
+
+test("a router can serve one interface without forwarding DHCP to the other", () => {
+  const nodes = wirelessExample();
+  const [wireless, wired, , , router, server] = nodes;
+  server.pool.enabled = false;
+  router.pool = { enabled: true, port: 1, start: "192.168.2.1", end: "192.168.2.3", gateway: "192.168.2.1" };
+  wired.automatic = true;
+  assignLeases(nodes);
+  assert.match(wireless.leaseError, /No DHCP server/);
+  assert.equal(wired.ports[0].address, "192.168.2.2/24");
+  assert.equal(wired.server, router);
+});
+
+test("an isolated wireless client gets a distinct lease but cannot reach its neighbour", () => {
+  const nodes = wirelessExample();
+  const [a, wired, ap] = nodes;
+  const b = device("Client", 3, 0, 0);
+  b.automatic = true;
+  join(b.ports[0], ap);
+  nodes.push(b);
+  ap.isolated = true;
+  assignLeases(nodes);
+  assert.equal(b.ports[0].address, "192.168.1.101/24");
+  assert.match(ping(a.ports[0], b.ports[0]).error, /No answer/);
+  assert.equal(ping(b.ports[0], wired.ports[0]).error, "");
+  ap.isolated = false;
+  assert.equal(ping(a.ports[0], b.ports[0]).error, "");
+});
+
+test("an unplugged access point, radio shutdown and a network change revoke the old lease", () => {
+  const nodes = wirelessExample();
+  const [client, , ap, lan] = nodes;
+  const port = client.ports[0];
+  assignLeases(nodes);
+  ap.radio = false;
+  assignLeases(nodes);
+  assert.equal(port.address, "");
+  assert.match(client.leaseError, /radio is off/);
+  ap.radio = true;
+  connect(ap.ports[0], null);
+  assignLeases(nodes);
+  assert.match(client.leaseError, /No DHCP server/);
+  connect(port, lan.ports[3]);
+  assignLeases(nodes);
+  assert.equal(port.name, "eth0");
+  assert.equal(ap.stations.length, 0);
+  assert.equal(port.address, "192.168.1.100/24");
+});
+
+test("the pool skips static addresses and reports exhaustion", () => {
+  const nodes = wirelessExample();
+  const [client, , , lan, , server] = nodes;
+  const fixed = device("Client", 3, 0, 0);
+  fixed.ports[0].address = "192.168.1.100/24";
+  connect(fixed.ports[0], lan.ports[3]);
+  nodes.push(fixed);
+  assignLeases(nodes);
+  assert.equal(client.ports[0].address, "192.168.1.101/24");
+  server.pool.end = "192.168.1.100";
+  assignLeases(nodes);
+  assert.match(client.leaseError, /no free addresses/);
+  assert.equal(client.ports[0].address, "");
+});
+
+test("conflicting servers, invalid pools and missing gateways are reported", () => {
+  const nodes = wirelessExample();
+  const [client, , , , router, server] = nodes;
+  router.pool.enabled = true;
+  assignLeases(nodes);
+  assert.match(client.leaseError, /Multiple DHCP servers/);
+  router.pool.enabled = false;
+  server.pool.end = "192.168.2.140";
+  assignLeases(nodes);
+  assert.match(client.leaseError, /serving subnet/);
+  server.pool.end = "192.168.1.140";
+  server.pool.gateway = "";
+  assignLeases(nodes);
+  assert.match(checkNetwork(nodes).join(" "), /No gateway/);
+  server.pool.gateway = "192.168.1.3";
+  assignLeases(nodes);
+  assert.match(checkNetwork(nodes).join(" "), /No answer from 192.168.1.3/);
+});
+
+test("checking a network flags a failed access point uplink and disabled client port", () => {
+  const nodes = wirelessExample();
+  const [, wired, ap] = nodes;
+  ap.ports[0].up = false;
+  wired.ports[0].up = false;
+  assignLeases(nodes);
+  const issues = checkNetwork(nodes);
+  assert(issues.includes("AP 1 · No wired uplink."));
+  assert(issues.includes("Client 2 · eth0 is down."));
 });
