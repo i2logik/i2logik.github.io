@@ -32,6 +32,7 @@
   overflow: hidden;
   container-type: inline-size;
 }
+#bench { overflow: visible; transform-style: preserve-3d; }
 #network { --wall: 90deg; }
 #boards { --wall: -90deg; }
 #printing { --wall: 180deg; }
@@ -596,6 +597,7 @@ dialog:has(#full-scale:checked) { width: 96vw; }
   inset: 34.43% auto auto 71.18%;
   width: 7.27%;
   height: 5.67%;
+  transform: translateZ(.1px);
   background: #cbcec1;
   color: #1c2024;
   grid-template-columns: minmax(0, 1fr);
