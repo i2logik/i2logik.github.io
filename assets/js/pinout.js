@@ -1,4 +1,4 @@
-import { boards } from "./boards.js";
+import { boards } from "./boards.js?v=2";
 
 const embedded = window.parent !== window;
 if (embedded) document.documentElement.classList.add("lab-frame");
@@ -101,7 +101,9 @@ function addPin(side, row) {
 
 function displayBoard() {
   const hash = location.hash.slice(1);
-  model.value = Object.hasOwn(boards, hash) ? hash : "pi";
+  const wireless = hash === "picow" || hash === "pico2w";
+  const id = wireless ? hash.slice(0, -1) : hash;
+  model.value = Object.hasOwn(boards, id) ? id : "pi";
   const board = boards[model.value];
   document.querySelector("#orientation").textContent = board.orientation;
   document.querySelector("#datasheet").href = board.source;
@@ -112,6 +114,9 @@ function displayBoard() {
   find.value = "";
   storage.textContent = "Labels stay in this browser.";
   try {
+    if (model.value.startsWith("pico") && (wireless || !localStorage.getItem(key)) && localStorage.getItem(key + "w")) {
+      key += "w";
+    }
     const saved = JSON.parse(localStorage.getItem(key));
     if (saved && typeof saved === "object") labels = saved;
   } catch {
