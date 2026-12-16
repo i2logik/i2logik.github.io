@@ -24,7 +24,7 @@ name                     : "I2LOGIK LTD"
 company_number           : "17632041"
 registered_office        : "133 Station Road, Sidcup, England, DA15 7AA"
 email                    : "hello@i2logik.com"
-description              : "i2logik provides embedded Linux development, firmware engineering, board bring-up and hardware prototyping for connected products."
+description              : "i2logik provides firmware development, embedded Linux support, board bring-up and hardware prototyping for connected products."
 url                      : https://i2logik.com
 baseurl                  : "/"
 repository               : #
