@@ -143,7 +143,7 @@
   content: "";
   position: absolute;
   left: 29.36%;
-  top: 44.06%;
+  top: 44.58%;
   width: .67cqw;
   height: 1.74cqw;
   transform: skewX(-26deg);
@@ -218,7 +218,7 @@
 }
 .scorched .scorch::before {
   left: 18.25%;
-  top: 43.05%;
+  top: 43.55%;
   width: 3.4%;
   height: 1.95%;
   background:
@@ -228,7 +228,7 @@
 }
 .scorched .scorch::after {
   left: 19.16%;
-  top: 44.53%;
+  top: 45.07%;
   width: 4.91%;
   height: 1.9%;
   clip-path: polygon(30% 10%, 100% 0, 73% 91%, 0 100%);
@@ -239,7 +239,7 @@
   width: 2.9cqw;
   height: 2.9cqw;
   left: 18.32%;
-  top: 42.39%;
+  top: 42.89%;
   background: radial-gradient(#fff 0 6%, #ffefaf 11%, #ff9936a8 23%, #ff741800 69%);
 }
 .power-flash::before {
@@ -255,7 +255,7 @@
 }
 .chip-smoke {
   left: 20.44%;
-  bottom: 54.44%;
+  bottom: 53.9%;
   width: 2.12cqw;
   height: 3.71cqw;
   stroke: #e4e9e8;

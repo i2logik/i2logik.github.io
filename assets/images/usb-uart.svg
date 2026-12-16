@@ -16,9 +16,9 @@
       <feGaussianBlur stdDeviation="2.5"/>
     </filter>
     <path id="usb" d="M626 60C640 85 576 82 542 79S465 82 414 74C374 68 360 38 314 52L287 60"/>
-    <path id="ground" d="M70 74C67 34 103 47 133 54S199 55 238 66"/>
-    <path id="rx" d="M78 74C77 41 105 40 148 65S196 73 239 70"/>
-    <path id="tx" d="M86 74C87 48 115 57 143 69S208 86 241 74"/>
+    <path id="ground" d="M70 84C67 40 103 47 133 54S199 55 238 66"/>
+    <path id="rx" d="M78 84C77 47 105 40 148 65S196 73 239 70"/>
+    <path id="tx" d="M86 84C87 54 115 57 143 69S208 86 241 74"/>
   </defs>
   <g fill="none" stroke-linecap="round">
     <g transform="translate(2 5)" stroke="#02060b" opacity=".8" filter="url(#shadow)">
@@ -47,7 +47,7 @@
     <use href="#tx" stroke="#1c555d"/>
     <use href="#tx" y="-1" stroke="#5bbebe" stroke-width="2.4"/>
   </g>
-  <path fill="url(#plug)" stroke="#03090e" d="M66 90V72H73V90ZM74 90V72H81V90ZM82 90V72H89V90Z"/>
+  <path fill="url(#plug)" stroke="#03090e" d="M66 104V82H73V104ZM74 104V82H81V104ZM82 104V82H89V104Z"/>
   <g transform="matrix(1 -.23 .37 .85 230 61)">
     <path d="M54 9H75V19H54Z" fill="url(#plug)"/>
     <path stroke="#0a0c0e" stroke-width="1.6" d="M67 9V19M70 9V19M73 9V19"/>

@@ -272,7 +272,7 @@ grain(mod, 28, 0.002)
 grain(iron, 32, 0.0015)
 
 
-def worktop(width):
+def worktop(width, mat_x):
     w = mat('875137')
     nodes = w.node_tree.nodes
     links = w.node_tree.links
@@ -297,13 +297,13 @@ def worktop(width):
     links.new(bump.outputs['Normal'], nodes.get('Principled BSDF').inputs['Normal'])
     cube(0, -0.8, -0.19, width, 10.9, 0.38, w, 0.032)
     cube(0, 4.13, 0.15, width, 0.21, 0.45, w)
-    cube(0, -2.69, 0.018, 10.3, 6.1, 0.035, matte, 0.1)
+    cube(mat_x, -2.69, 0.018, 10.3, 6.1, 0.035, matte, 0.1)
     for i in range(-20, 21):
-        cube(i * 0.25, -2.69, 0.037, 0.008 if i % 4 else 0.017, 5.88, 0.002, grid, 0)
+        cube(mat_x + i * 0.25, -2.69, 0.037, 0.008 if i % 4 else 0.017, 5.88, 0.002, grid, 0)
     for i in range(-11, 12):
-        cube(0, -2.69 + i * 0.25, 0.037, 10.1, 0.008 if i % 4 else 0.017, 0.002, grid, 0)
+        cube(mat_x, -2.69 + i * 0.25, 0.037, 10.1, 0.008 if i % 4 else 0.017, 0.002, grid, 0)
     for i in range(-99, 100):
-        cube(i * 0.05, -5.62, 0.038, 0.008, 0.05 + (i % 5 == 0) * 0.09, 0.002, bone, 0)
+        cube(mat_x + i * 0.05, -5.62, 0.038, 0.008, 0.05 + (i % 5 == 0) * 0.09, 0.002, bone, 0)
 
 
 def shelf(x, z, w):
@@ -1004,7 +1004,7 @@ def prototype():
     cube(0, 0, 0.126, 3.326, 2.424, 0.062, mask, 0.026)
     for x in [-1.506, 1.506]:
         for y in [-1.056, 1.056]:
-            cyl(x, y, 0.048, 0.074, 0.096, rubber, 0.006)
+            cyl(x, y, 0.085, 0.104, 0.02, rubber, 0.006)
             cyl(x, y, 0.163, 0.087, 0.012, brass, 0.002)
             cyl(x, y, 0.176, 0.05, 0.018, steel, 0.004)
             cube(x, y, 0.186, 0.067, 0.013, 0.004, ink, 0, (0, 0, 0.56))
@@ -1091,7 +1091,7 @@ def prototype():
         cube(-1.468, y, 0.202, 0.141, 0.139, 0.098, black, 0.008)
         cube(-1.468, y, 0.372, 0.104, 0.108, 0.251, iron, 0.009)
         signals.append(Vector((-1.468, y, 0.493)))
-    assembly = group(start, -6.171, -3.591, 0.039, (0, 0, 0.118))
+    assembly = group(start, -6.171, -3.591, -0.075, (0, 0, 0.118))
     lamp((-6.34, -3.79, 3.45), (-6.171, -3.591, 0), 2.5, 115, 'f8f3de')
     return [assembly.matrix_basis @ pin for pin in power], [assembly.matrix_basis @ pin for pin in signals]
 
@@ -1519,20 +1519,22 @@ def meter(x, y):
     body = group(start, x, y, 0.247, (-1.11, 0, -0.371), 0.85)
     common = body.matrix_basis @ Vector((0.138, -0.566, -0.036))
     volts = body.matrix_basis @ Vector((0.414, -0.566, -0.036))
-    wire([common, (-4.27, -2.29, 0.317), (-4.04, -3.015, 0.135),
-          (-4.205, -4.372, 0.118), (-4.38, -5.279, 0.103), (-5.095, -5.477, 0.119)], 0.035, rubber)
-    wire([volts, (-3.8, -2.17, 0.33), (-3.31, -2.59, 0.151),
-          (-3.699, -3.87, 0.091), (-3.871, -4.934, 0.117), (-4.863, -5.869, 0.119)], 0.036, red)
-    for px, py, angle, colour in [(-5.095, -5.477, 3.08, rubber), (-4.863, -5.869, 2.99, red)]:
+    wire([common, (-4.27, -2.29, 0.317), (-3.99, -3.015, 0.105),
+          (-4.067, -4.226, 0.084), (-4.392, -5.129, 0.052), (-4.985, -5.338, 0.038),
+          (-5.365, -5.315, 0.078)], 0.035, rubber)
+    wire([volts, (-3.8, -2.17, 0.33), (-3.31, -2.59, 0.142),
+          (-3.64, -3.87, 0.074), (-3.79, -4.934, 0.078), (-4.27, -5.629, 0.065),
+          (-4.53, -5.82, 0.034), (-4.863, -5.785, 0.078)], 0.036, red)
+    for px, py, angle, colour in [(-5.365, -5.315, 3.08, rubber), (-4.863, -5.785, 3.02, red)]:
         start = len(scene.objects)
-        cyl(0.083, 0, 0, 0.046, 0.176, colour, 0.012, side)
-        cyl(0.648, 0, 0, 0.073, 0.984, colour, 0.023, side)
+        cyl(0.075, 0, 0, 0.045, 0.202, colour, 0.012, side, 0.065)
+        cyl(0.648, 0, 0, 0.069, 0.984, colour, 0.023, side, 0.076)
         for i in range(3):
-            cyl(0.237 + i * 0.087, 0, 0, 0.08, 0.034, colour, 0.008, side)
-        cyl(1.124, 0, 0, 0.099, 0.05, colour, 0.009, side)
+            cyl(0.237 + i * 0.087, 0, 0, 0.083 + i * 0.0018, 0.034, colour, 0.008, side)
+        cyl(1.124, 0, 0, 0.101, 0.05, colour, 0.009, side)
         cyl(1.285, 0, 0, 0.062, 0.284, colour, 0.012, side, 0.031)
         cyl(1.576, 0, 0, 0.019, 0.306, tin, 0.004, side, 0.009)
-        group(start, px, py, 0.119, (0, -0.017, angle))
+        group(start, px, py, 0.078, (0, -0.021, angle))
 
 
 def sample_books(z):
@@ -1799,7 +1801,7 @@ def make_wall(n):
     cube(0, 4.66, -6.47, 41, 0.204, 0.7, iron)
     if n in (0, 2):
         width = 24 if n == 0 else 17.4
-        worktop(width)
+        worktop(width, 1 if n == 0 else 0)
         feet(width / 2 - 0.504)
     lamp((-4, -6, 10), (0, 0, 1), 5.6, 246 if night else 905, 'a6caff' if night else 'fff1dc')
     lamp((0, -8, 3), (0, 0, 2), 6, 97 if night else 240, 'b5d9ff')
