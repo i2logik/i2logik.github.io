@@ -175,14 +175,12 @@
 </section>
 
 <section id="industries" class="section">
-  <div class="wrap{% if page.lab %} split{% endif %}">
+  <div class="wrap">
     <h2>Industries</h2>
     <ul class="industries">
       {% for industry in site.data.industries %}
         <li>
-          {% unless page.lab %}
-            <img src="{{ industry.image | prepend: '/assets/images/' | relative_url }}" alt="" width="1050" height="700" loading="lazy">
-          {% endunless %}
+          <img src="{{ industry.image | prepend: '/assets/images/' | relative_url }}" alt="" width="1050" height="700" loading="lazy">
           {{ industry.title | escape }}
         </li>
       {% endfor %}

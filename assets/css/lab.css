@@ -1,5 +1,23 @@
 :root { --bg: #090c10; --rule: #2b323a; }
 [hidden] { display: none !important; }
+.lab-links {
+  position: absolute;
+  top: max(2.5svh, 12px);
+  right: max(2vw, 12px);
+  z-index: 2;
+  border: 1px solid #ffffff21;
+  border-radius: 6px;
+  background: #070e14cc;
+  backdrop-filter: blur(10px);
+  font-size: 14px;
+}
+.lab-links a[href] { padding: 11px 14px; border: 0; }
+.lab-links span { color: var(--accent); }
+.lab-links a:focus-visible { outline-offset: -3px; }
+@media (max-width: 560px) {
+  .lab-links { top: 1.25svh; right: 10px; font-size: 13px; line-height: 1.4; }
+  .lab-links a[href] { padding: min(1.4svh, 10px) 12px; }
+}
 .stage {
   --radius: max(51vw, 86svh);
   position: relative;
@@ -354,22 +372,9 @@ dialog::backdrop { background: #01050bc2; backdrop-filter: blur(8px); }
   place-items: center;
 }
 .close:hover { color: var(--accent); }
-dialog .wrap, .panel { width: 100%; padding: clamp(22px, 4.6vw, 42px); }
+.panel { width: 100%; padding: clamp(22px, 4.6vw, 42px); }
 dialog h2 { font-size: clamp(23px, 3vw, 32px); margin: 0 38px 24px 0; text-transform: none; font-weight: 590; line-height: 1.2; }
-dialog .section { border: 0; }
-dialog .section .wrap::before, dialog .section .wrap::after { display: none; }
-dialog .service { grid-template-columns: 1fr; gap: 24px; }
-dialog .service-lists ul { padding: 0; border: 0; }
-dialog .services svg { width: 29px; height: 29px; }
 dialog h3 { font-size: 19px; margin: 4px 0; }
-dialog .services p { font-size: 15px; }
-dialog .service-lists { margin-top: 0; }
-dialog .industries { display: block; margin: 0; }
-dialog .industries li { display: block; font-size: 22px; text-align: left; }
-dialog .split { display: block; }
-dialog .split p { font-size: 20px; }
-dialog .split p + p { font-size: 17px; }
-dialog #contact a { font-size: min(7vw, 52px); }
 .row, .details { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 20px; }
 .row button, .row a, select {
   padding: 10px 15px;

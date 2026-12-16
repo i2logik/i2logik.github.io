@@ -10,6 +10,7 @@ const browser = document.querySelector("#browser");
 const serial = document.querySelector("#serial");
 const player = document.querySelector("#player");
 const frame = browser.querySelector("iframe");
+const site = "i2logik.com" + frame.dataset.src;
 const address = document.querySelector("#address");
 const back = document.querySelector("#back");
 const forward = document.querySelector("#forward");
@@ -44,7 +45,7 @@ function navigate(hash, record) {
   }
   back.disabled = index === 0;
   forward.disabled = index >= pages.length - 1;
-  address.textContent = "i2logik.com/" + (hash === "#top" ? "" : hash);
+  address.textContent = site + (hash === "#top" ? "" : hash);
   frame.contentWindow.scrollTo({ top: hash === "#top" ? 0 : target.offsetTop });
 }
 
@@ -53,7 +54,7 @@ function loadSite() {
   index = 0;
   back.disabled = forward.disabled = true;
   loading.hidden = false;
-  address.textContent = "i2logik.com/";
+  address.textContent = site;
   frame.contentWindow.location.replace(frame.dataset.src);
 }
 

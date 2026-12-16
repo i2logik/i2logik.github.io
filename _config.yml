@@ -293,6 +293,10 @@ compress_html:
 
 # Defaults
 defaults:
+  - scope:
+      path: "assets/lab/console.html"
+    values:
+      sitemap: false
   # _posts
   - scope:
       path: ""
