@@ -1,7 +1,7 @@
 ---
 layout: company
-title: UK embedded systems consultancy | i2logik
-description: i2logik provides embedded Linux development, firmware engineering, board bring-up and hardware prototyping for connected products.
+sitemap: false
+robots: noindex, indexifembedded
 header:
   og_image: /assets/images/splash.jpg
 ---

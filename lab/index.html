@@ -6,7 +6,7 @@ sitemap: false
 <html lang="{{ site.locale }}">
   <head>
     <meta charset="utf-8">
-    <title>i2logik | Electronics lab</title>
+    <title>{{ site.company_title | escape }}</title>
     <link rel="icon" type="image/png" href="{{ site.logo | relative_url }}">
     <link rel="canonical" href="{{ '/' | absolute_url }}">
     <script>location.replace({{ '/' | relative_url | jsonify }} + location.search + location.hash);</script>

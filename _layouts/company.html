@@ -7,7 +7,7 @@
       <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
     {% endif %}
     {% include seo.html %}
-    {% if page.sitemap == false %}<meta name="robots" content="noindex">{% endif %}
+    {% if page.sitemap == false %}<meta name="robots" content="{{ page.robots | default: 'noindex' }}">{% endif %}
     <link rel="icon" type="image/png" sizes="512x512" href="{{ site.logo | relative_url }}">
     <link rel="preload" href="{{ '/assets/fonts/geist.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}">

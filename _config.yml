@@ -17,13 +17,14 @@ minimal_mistakes_skin    : "aqua" #"default" "air", "aqua", "contrast", "dark", 
 locale                   : "en-GB"
 rtl                      : # true, false (default) # turns direction of the page into right to left for RTL languages
 title                    : "i2logik"
+company_title            : "UK embedded systems consultancy | i2logik"
 title_separator          : "-"
 subtitle                 : # site tagline that appears below site title in masthead
 name                     : "I2LOGIK LTD"
 company_number           : "17632041"
 registered_office        : "133 Station Road, Sidcup, England, DA15 7AA"
 email                    : "hello@i2logik.com"
-description              : "Expert consultancy in embedded systems, firmware, IoT, and software architecture"
+description              : "i2logik provides embedded Linux development, firmware engineering, board bring-up and hardware prototyping for connected products."
 url                      : https://i2logik.com
 baseurl                  : "/"
 repository               : #
