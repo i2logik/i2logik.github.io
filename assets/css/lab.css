@@ -1,23 +1,5 @@
 :root { --bg: #090c10; --rule: #2b323a; }
 [hidden] { display: none !important; }
-.lab-links {
-  position: absolute;
-  top: max(2.5svh, 12px);
-  right: max(2vw, 12px);
-  z-index: 2;
-  border: 1px solid #ffffff21;
-  border-radius: 6px;
-  background: #070e14cc;
-  backdrop-filter: blur(10px);
-  font-size: 14px;
-}
-.lab-links a[href] { padding: 11px 14px; border: 0; }
-.lab-links span { color: var(--accent); }
-.lab-links a:focus-visible { outline-offset: -3px; }
-@media (max-width: 560px) {
-  .lab-links { top: 1.25svh; right: 10px; font-size: 13px; line-height: 1.4; }
-  .lab-links a[href] { padding: min(1.4svh, 10px) 12px; }
-}
 .stage {
   --radius: max(51vw, 86svh);
   position: relative;

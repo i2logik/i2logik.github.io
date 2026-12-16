@@ -27,13 +27,7 @@
       </symbol>
     </svg>
     <a class="skip" href="#main">Skip to content</a>
-    {% if page.lab %}
-    <nav class="lab-links" aria-label="Main">
-      <a class="company-link" href="{{ '/company/' | relative_url }}">Company</a>
-      <span aria-hidden="true">·</span>
-      <a href="{{ '/company/' | relative_url }}#contact">Contact</a>
-    </nav>
-    {% else %}
+    {% unless page.lab %}
     {% if page.permalink == '/404.html' or page.pinout %}{% assign home = '/company/' | relative_url %}{% endif %}
     <header>
       <div class="wrap bar">
@@ -55,7 +49,7 @@
         {% endif %}
       </div>
     </header>
-    {% endif %}
+    {% endunless %}
     <main id="main">
       {{ content }}
     </main>

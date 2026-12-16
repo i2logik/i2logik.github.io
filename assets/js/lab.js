@@ -129,7 +129,7 @@ window.addEventListener("keydown", event => {
 
 function openPanel() {
   if (companySections.includes(location.hash)) {
-    location.replace(document.querySelector(".company-link").href + location.search + location.hash);
+    location.replace(document.querySelector("#browser iframe").src + location.search + location.hash);
     return;
   }
   const section = document.getElementById(location.hash.slice(1));
