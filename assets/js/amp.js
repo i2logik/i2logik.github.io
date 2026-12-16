@@ -144,7 +144,7 @@ function stopAmp() {
   live.setAttribute("aria-pressed", "false");
   live.disabled = !navigator.mediaDevices?.getUserMedia;
   status.textContent = !isSecureContext ? "Live input needs HTTPS or localhost." :
-    live.disabled ? "Live input is unavailable in this browser." : "Use headphones and select your guitar interface.";
+    live.disabled ? "Live input is unavailable in this browser." : "Select your guitar interface.";
 }
 
 stopAmp();

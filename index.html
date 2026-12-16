@@ -1,0 +1,142 @@
+---
+layout: company
+lab: true
+header:
+  og_image: /assets/images/lab-night.webp
+---
+
+<section class="lab" aria-label="Electronics lab">
+  <div class="stage">
+    <div class="panorama">
+      <div class="room" id="bench">
+        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser" fetchpriority="high" draggable="false">
+        <img class="uart" src="{{ '/assets/images/usb-uart.svg' | relative_url }}?v={{ site.time | date: '%s' }}" alt="USB serial adapter connecting the workstation to the development board" draggable="false">
+        <img class="sign" src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="" draggable="false">
+        <div class="crt">
+          <h1>i2logik <span>Embedded Systems</span></h1>
+          <a href="{{ '/company/' | relative_url }}" class="graphical">Boot</a>
+        </div>
+        <a class="target keyboard" href="#terminal" aria-label="Keyboard"></a>
+        <a class="target trackball" href="#terminal" aria-label="Trackball"></a>
+        <a class="target power" href="#terminal" aria-label="Open workstation"></a>
+        {% include computer.html %}
+        <button class="target supply-knob" id="voltage-knob" type="button" aria-label="Supply voltage" aria-controls="supply-control" aria-expanded="false"></button>
+        <button class="target supply-knob" id="current-knob" type="button" aria-label="Current limit" aria-controls="supply-control" aria-expanded="false"></button>
+        <div id="supply-meter" hidden aria-hidden="true"><span></span><span></span></div>
+        <div class="scorch" aria-hidden="true"></div>
+        <div class="power-flash" aria-hidden="true"></div>
+        <svg class="chip-smoke" viewBox="0 0 80 140" fill="none" aria-hidden="true">
+          <path pathLength="1" d="M40 139 C38 117 56 113 38 97 S22 71 42 62 S64 29 34 4"/>
+          <path pathLength="1" d="M37 139 C33 120 48 114 37 91 S31 65 50 57 S47 18 27 7"/>
+          <path pathLength="1" d="M41 139 C46 114 26 108 33 93 S56 78 44 59 S18 38 32 4"/>
+        </svg>
+        <a class="target calendar" href="#agenda" aria-label="Reminders" aria-describedby="next-reminder"><time></time><span></span><small id="next-reminder">No reminders</small></a>
+        <a class="target books" href="#library" aria-label="Bookshelf"></a>
+        <button class="target lamp" aria-label="Switch to daylight" type="button"></button>
+      </div>
+      <div class="room" id="printing" hidden>
+        <img data-src="{{ '/assets/images/printing-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="Electronics bench with a clamp magnifier, development boards, hand tools, soldering station and oscilloscope" draggable="false">
+        {% include oscilloscope.html %}
+        <a class="target pi" href="{{ '/pinout/' | relative_url }}#pi" aria-label="Raspberry Pi 40-pin header"></a>
+        <a class="target uno" href="{{ '/pinout/' | relative_url }}#uno" aria-label="Arduino Uno R3 pinout"></a>
+        <a class="target nano" href="{{ '/pinout/' | relative_url }}#nano" aria-label="Arduino Nano pinout"></a>
+        <a class="target pico" href="{{ '/pinout/' | relative_url }}#pico" aria-label="Raspberry Pi Pico and Pico W pinout"></a>
+        <a class="target esp32" href="{{ '/pinout/' | relative_url }}#esp32" aria-label="ESP32 DevKitC V4 pinout"></a>
+        <a class="target pico2" href="{{ '/pinout/' | relative_url }}#pico2" aria-label="Raspberry Pi Pico 2 and Pico 2 W pinout"></a>
+        <a class="target teensy" href="{{ '/pinout/' | relative_url }}#teensy41" aria-label="Teensy 4.1 pinout"></a>
+        <a class="target parts" href="#drawers" aria-label="Component drawers"></a>
+        <a class="target calipers" href="#caliper" aria-label="Digital caliper"></a>
+        <a class="target guitar-neck" href="#amp" aria-label="Guitar"></a>
+      </div>
+      <div class="room" id="boards" hidden>
+        <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
+        <a class="target" href="#stock" data-bin="wire" aria-label="Hook-up wire"></a>
+        <a class="target" href="#stock" data-bin="resistors" aria-label="Resistors"></a>
+        <a class="target" href="#stock" data-bin="caps" aria-label="Capacitors"></a>
+        <a class="target" href="#stock" data-bin="diodes" aria-label="Diodes"></a>
+        <a class="target" href="#stock" data-bin="inductors" aria-label="Inductors"></a>
+        <a class="target" href="#stock" data-bin="switches" aria-label="Switches"></a>
+        <a class="target" href="#stock" data-bin="connectors" aria-label="Connectors"></a>
+        <a class="target" href="#stock" data-bin="reels" aria-label="Surface-mount reels"></a>
+        <a class="target" href="#stock" data-bin="pcb" aria-label="Circuit boards"></a>
+        <a class="target" href="#stock" data-bin="cables" aria-label="Cables"></a>
+        <a class="target" href="#stock" data-bin="debug" aria-label="Debug adapters"></a>
+        <a class="target" href="#stock" data-bin="power" aria-label="Power supplies"></a>
+      </div>
+      <div class="room" id="network" hidden>
+        <img data-src="{{ '/assets/images/network-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A framed PDA and stylus above the guitar amp. A 200 mm wafer and a photograph of a 100 MHz processor with exposed wire bonds hang beside the network shelf." draggable="false">
+        <a class="target routers" href="#netlab" aria-label="Network simulator"></a>
+        <a class="target ethernet" href="#netlab" aria-label="Network switch"></a>
+        <a class="target guitar-body" href="#amp" aria-label="Electric guitar"></a>
+        <a class="target amplifier" href="#amp" aria-label="Guitar amp"></a>
+        <a class="target pedals" href="#amp" aria-label="Guitar effects"></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="supply-control" role="group" aria-labelledby="supply-label" hidden>
+  <div class="supply-head">
+    <label for="supply-range" id="supply-label"></label>
+    <button type="button" id="supply-output" aria-pressed="true">Output on</button>
+  </div>
+  <div class="supply-value">
+    <button type="button" aria-label="Decrease" id="supply-minus">−</button>
+    <output for="supply-range"></output>
+    <button type="button" aria-label="Increase" id="supply-plus">+</button>
+  </div>
+  <input id="supply-range" type="range" min="0">
+</div>
+
+<div hidden>
+  {% include instruments.html %}
+  {% include bench-tools.html %}
+  {% include amp.html %}
+  {% include network.html %}
+  <section class="panel" id="agenda">
+    <h2>Reminders</h2>
+    <form id="reminder-form">
+      <label>Remind me to
+        <input id="reminder-message" type="text" maxlength="160" required autocomplete="off">
+      </label>
+      <div class="reminder-when">
+        <label>Date<input type="date" id="reminder-date" required></label>
+        <label>Time<input type="time" id="reminder-time" required></label>
+      </div>
+      <div class="reminder-options">
+        <label><input type="checkbox" id="reminder-sound" checked>Chime</label>
+        <label hidden><input type="checkbox" id="reminder-desktop">Desktop notification</label>
+      </div>
+      <div class="reminder-actions">
+        <button type="submit">Set reminder</button>
+        <small>Keep this lab tab open.</small>
+      </div>
+      <p role="status" id="reminder-status"></p>
+    </form>
+    <ul id="reminders" aria-live="polite"></ul>
+  </section>
+  <section class="panel" id="pins">
+    <h2>Board pinouts</h2>
+    <iframe title="Board pinouts"></iframe>
+  </section>
+</div>
+<dialog>
+  <button class="close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
+</dialog>
+<dialog id="reminder-alert" aria-labelledby="alert-title" aria-describedby="alert-message">
+  <form method="dialog">
+    <h2 id="alert-title">Reminder</h2>
+    <p id="alert-message"></p>
+    <div class="reminder-actions">
+      <button value="dismiss" autofocus>Dismiss</button>
+      <button value="snooze">Snooze 5 min</button>
+    </div>
+  </form>
+</dialog>
+<script src="{{ '/assets/lab/xterm.js' | relative_url }}?v=6.0.0"></script>
+{% assign modules = "lab,desktop,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
+{% for module in modules %}
+<script type="module" src="{{ '/assets/js/' | append: module | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% endfor %}

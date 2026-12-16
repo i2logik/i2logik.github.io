@@ -1,6 +1,9 @@
 const stage = document.querySelector(".stage");
 const lamp = document.querySelector(".lamp");
-const info = document.querySelector(".info");
+const companySections = [
+  "#services", "#industries", "#about", "#contact",
+  "#core-expertise", "#product-realization", "#connected-technologies"
+];
 const dialog = document.querySelector("body > main > dialog");
 const computer = document.querySelector("#computer");
 const rooms = ["network", "bench", "boards", "printing"].map(id => document.getElementById(id));
@@ -125,6 +128,10 @@ window.addEventListener("keydown", event => {
 });
 
 function openPanel() {
+  if (companySections.includes(location.hash)) {
+    location.replace(document.querySelector("#browser iframe").src + location.search + location.hash);
+    return;
+  }
   const section = document.getElementById(location.hash.slice(1));
   const previous = dialog.querySelector("section");
   if (previous) {
@@ -142,7 +149,7 @@ function openPanel() {
     computer.close();
     computer.inert = true;
   }
-  if (!section?.matches(".section, .panel")) {
+  if (!section?.matches(".panel")) {
     dialog.close();
     return;
   }
@@ -182,13 +189,11 @@ if (typeof dialog.showModal === "function") {
       openPanel();
     };
   }
-  document.querySelector("header").hidden = true;
   rooms.forEach(room => { room.hidden = false; });
   setLight();
   rotate(0);
   window.addEventListener("resize", () => rotate(yaw));
   stage.classList.add("interactive");
-  info.hidden = true;
   for (const modal of [dialog, computer]) {
     modal.querySelector(".close").onclick = closePanel;
     modal.oncancel = event => {

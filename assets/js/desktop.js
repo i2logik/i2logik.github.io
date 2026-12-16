@@ -10,11 +10,12 @@ const browser = document.querySelector("#browser");
 const serial = document.querySelector("#serial");
 const player = document.querySelector("#player");
 const frame = browser.querySelector("iframe");
+const site = "i2logik.com" + frame.getAttribute("src");
 const address = document.querySelector("#address");
 const back = document.querySelector("#back");
 const forward = document.querySelector("#forward");
 const loading = document.querySelector("#loading-site");
-let pages = [];
+let pages = ["#top"];
 let index = 0;
 let clockTimer;
 
@@ -44,7 +45,7 @@ function navigate(hash, record) {
   }
   back.disabled = index === 0;
   forward.disabled = index >= pages.length - 1;
-  address.textContent = "i2logik.com/" + (hash === "#top" ? "" : hash);
+  address.textContent = site + (hash === "#top" ? "" : hash);
   frame.contentWindow.scrollTo({ top: hash === "#top" ? 0 : target.offsetTop });
 }
 
@@ -53,32 +54,30 @@ function loadSite() {
   index = 0;
   back.disabled = forward.disabled = true;
   loading.hidden = false;
-  address.textContent = "i2logik.com/";
-  frame.contentWindow.location.replace(frame.dataset.src);
+  address.textContent = site;
+  frame.contentWindow.location.replace(frame.src);
 }
 
-frame.onload = () => {
+function setupSite() {
   const doc = frame.contentDocument;
-  if (!doc?.querySelector(".hero")) return;
-  loading.hidden = true;
+  if (!doc?.querySelector(".hero") || doc.documentElement.classList.contains("in-workstation")) return;
   doc.documentElement.classList.add("in-workstation");
+  doc.querySelector(".lab-link").remove();
   doc.querySelector("#about a").target = "_blank";
   doc.querySelector("#about a").rel = "noopener noreferrer";
   doc.addEventListener("click", event => {
     const link = event.target.closest("a");
     if (!link) return;
-    if (link.classList.contains("lab-link")) {
-      event.preventDefault();
-      computer.querySelector(".close").click();
-      return;
-    }
     if (link.hash && doc.getElementById(link.hash.slice(1))) {
       event.preventDefault();
       navigate(link.hash, true);
     }
   });
   navigate("#top", false);
-};
+  loading.hidden = true;
+}
+frame.onload = setupSite;
+if (frame.contentDocument?.readyState === "complete") setupSite();
 back.onclick = () => navigate(pages[--index], false);
 forward.onclick = () => navigate(pages[++index], false);
 document.querySelector("#home").onclick = () => navigate("#top", true);

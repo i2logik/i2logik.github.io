@@ -82,7 +82,7 @@ aside { position: sticky; align-self: start; top: 12px; }
   #storage { grid-column: 1 / -1; margin: 0; font-size: 11px; }
   .reference :is(input, select, #clear, #export) { font-size: 14px; padding: 10px; }
   .toolbar { grid-template-columns: 1fr auto; }
-  #model { grid-column: 1 / -1; }
+  #model { grid-column: 1 / -1; font-family: Geist, sans-serif; }
   .pinmap button { gap: 5px; font-size: 13px; min-height: 38px; }
   .pinmap b { min-width: 3em; font-size: 11px; }
   .orientation { font-size: 12px; }

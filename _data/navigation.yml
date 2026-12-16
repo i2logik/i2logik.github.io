@@ -9,4 +9,4 @@ main:
   - title: "Contact"
     url: "#contact"
   - title: "Lab"
-    url: "/lab/"
+    url: "/"

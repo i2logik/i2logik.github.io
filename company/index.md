@@ -1,6 +1,7 @@
 ---
 layout: company
-title: i2logik | Embedded systems engineering
+sitemap: false
+robots: noindex, indexifembedded
 header:
   og_image: /assets/images/splash.jpg
 ---

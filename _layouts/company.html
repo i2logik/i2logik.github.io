@@ -7,7 +7,7 @@
       <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
     {% endif %}
     {% include seo.html %}
-    {% if page.sitemap == false %}<meta name="robots" content="noindex">{% endif %}
+    {% if page.sitemap == false %}<meta name="robots" content="{{ page.robots | default: 'noindex' }}">{% endif %}
     <link rel="icon" type="image/png" sizes="512x512" href="{{ site.logo | relative_url }}">
     <link rel="preload" href="{{ '/assets/fonts/geist.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}">
@@ -27,27 +27,29 @@
       </symbol>
     </svg>
     <a class="skip" href="#main">Skip to content</a>
-    {% if page.permalink == '/404.html' or page.lab or page.pinout %}{% assign home = '/' | relative_url %}{% endif %}
+    {% unless page.lab %}
+    {% if page.permalink == '/404.html' or page.pinout %}{% assign home = '/company/' | relative_url %}{% endif %}
     <header>
       <div class="wrap bar">
         <a href="{{ home }}#top" class="brand" aria-label="i2logik home">
           <img src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="i2logik" width="112" height="37">
         </a>
         {% if page.pinout %}
-          <a class="text-link" href="{{ '/lab/' | relative_url }}">Electronics lab <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="text-link" href="{{ '/' | relative_url }}">Electronics lab <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         {% else %}
         <nav aria-label="Main">
           {% for item in site.data.navigation.main %}
-            {% if item.url == '/lab/' %}
+            {% if item.url == '/' %}
               <a href="{{ item.url | relative_url }}" class="lab-link">{{ item.title }}</a>
             {% else %}
-              <a href="{% unless page.lab %}{{ home }}{% endunless %}{{ item.url }}">{{ item.title }}{% if item.url == '#contact' %}<svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg>{% endif %}</a>
+              <a href="{{ home }}{{ item.url }}">{{ item.title }}{% if item.url == '#contact' %}<svg class="diagonal" aria-hidden="true"><use href="#arrow"/></svg>{% endif %}</a>
             {% endif %}
           {% endfor %}
         </nav>
         {% endif %}
       </div>
     </header>
+    {% endunless %}
     <main id="main">
       {{ content }}
     </main>

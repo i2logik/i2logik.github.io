@@ -15,9 +15,9 @@ export const boards = {
     ]
   },
   pico: {
-    name: "Raspberry Pi Pico · RP2040",
-    orientation: "Top view · USB at the top",
-    source: "https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf",
+    name: "Raspberry Pi Pico / Pico W",
+    orientation: "RP2040 · Top view · USB at the top",
+    source: "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html#board-layouts",
     left: [
       "GP0 UART0 TX · I2C0 SDA · SPI0 RX", "GP1 UART0 RX · I2C0 SCL · SPI0 CSn", "GND",
       "GP2 I2C1 SDA · SPI0 SCK", "GP3 I2C1 SCL · SPI0 TX", "GP4 UART1 TX · I2C0 SDA · SPI0 RX",
@@ -83,14 +83,11 @@ export const boards = {
   }
 };
 
-const picoSource = "https://www.raspberrypi.com/documentation/microcontrollers/pico-series.html";
-boards.pico2 = { ...boards.pico, name: "Raspberry Pi Pico 2 · RP2350", source: picoSource };
-boards.picow = {
+boards.pico2 = {
   ...boards.pico,
-  name: "Raspberry Pi Pico W · RP2040",
-  source: "https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf"
+  name: "Raspberry Pi Pico 2 / Pico 2 W",
+  orientation: "RP2350 · Top view · USB at the top"
 };
-boards.pico2w = { ...boards.pico, name: "Raspberry Pi Pico 2 W · RP2350", source: picoSource };
 
 const teensy = {
   orientation: "Top view · USB at the top · outer headers only",

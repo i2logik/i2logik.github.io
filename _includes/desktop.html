@@ -44,15 +44,15 @@
         <button data-close aria-label="Close browser"></button>
       </div>
       <div class="toolbar">
-        <button id="back" aria-label="Back" title="Back">←</button>
-        <button id="forward" aria-label="Forward" title="Forward">→</button>
+        <button id="back" aria-label="Back" title="Back" disabled>←</button>
+        <button id="forward" aria-label="Forward" title="Forward" disabled>→</button>
         <button id="home">Home</button>
         <button id="reload">Reload</button>
         <span>Location</span>
         <output id="address"></output>
         <svg aria-label="Browser"><use href="#browser-icon"/></svg>
       </div>
-      <iframe title="i2logik website" data-src="{{ '/' | relative_url }}"></iframe>
+      <iframe title="i2logik website" src="{{ '/company/' | relative_url }}"></iframe>
       <div id="loading-site"><svg><use href="#browser-icon"/></svg>Loading i2logik…</div>
     </div>
     <div id="serial" class="window" data-board hidden>

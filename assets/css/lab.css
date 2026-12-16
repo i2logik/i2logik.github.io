@@ -125,7 +125,7 @@
   content: "";
   position: absolute;
   left: 29.36%;
-  top: 44.06%;
+  top: 44.58%;
   width: .67cqw;
   height: 1.74cqw;
   transform: skewX(-26deg);
@@ -200,7 +200,7 @@
 }
 .scorched .scorch::before {
   left: 18.25%;
-  top: 43.05%;
+  top: 43.55%;
   width: 3.4%;
   height: 1.95%;
   background:
@@ -210,7 +210,7 @@
 }
 .scorched .scorch::after {
   left: 19.16%;
-  top: 44.53%;
+  top: 45.07%;
   width: 4.91%;
   height: 1.9%;
   clip-path: polygon(30% 10%, 100% 0, 73% 91%, 0 100%);
@@ -221,7 +221,7 @@
   width: 2.9cqw;
   height: 2.9cqw;
   left: 18.32%;
-  top: 42.39%;
+  top: 42.89%;
   background: radial-gradient(#fff 0 6%, #ffefaf 11%, #ff9936a8 23%, #ff741800 69%);
 }
 .power-flash::before {
@@ -237,7 +237,7 @@
 }
 .chip-smoke {
   left: 20.44%;
-  bottom: 54.44%;
+  bottom: 53.9%;
   width: 2.12cqw;
   height: 3.71cqw;
   stroke: #e4e9e8;
@@ -354,22 +354,9 @@ dialog::backdrop { background: #01050bc2; backdrop-filter: blur(8px); }
   place-items: center;
 }
 .close:hover { color: var(--accent); }
-dialog .wrap, .panel { width: 100%; padding: clamp(22px, 4.6vw, 42px); }
+.panel { width: 100%; padding: clamp(22px, 4.6vw, 42px); }
 dialog h2 { font-size: clamp(23px, 3vw, 32px); margin: 0 38px 24px 0; text-transform: none; font-weight: 590; line-height: 1.2; }
-dialog .section { border: 0; }
-dialog .section .wrap::before, dialog .section .wrap::after { display: none; }
-dialog .service { grid-template-columns: 1fr; gap: 24px; }
-dialog .service-lists ul { padding: 0; border: 0; }
-dialog .services svg { width: 29px; height: 29px; }
 dialog h3 { font-size: 19px; margin: 4px 0; }
-dialog .services p { font-size: 15px; }
-dialog .service-lists { margin-top: 0; }
-dialog .industries { display: block; margin: 0; }
-dialog .industries li { display: block; font-size: 22px; text-align: left; }
-dialog .split { display: block; }
-dialog .split p { font-size: 20px; }
-dialog .split p + p { font-size: 17px; }
-dialog #contact a { font-size: min(7vw, 52px); }
 .row, .details { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 20px; }
 .row button, .row a, select {
   padding: 10px 15px;
