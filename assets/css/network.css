@@ -195,8 +195,6 @@ dialog:has(#netlab) {
 .wifi-preview output:empty { display: none; }
 .wifi-preview canvas { width: min(100%, 252px); height: auto; image-rendering: pixelated; }
 .net-pair select { text-overflow: ellipsis; }
-.net-route span { font-size: 13px; color: #a7b6bd; }
-.net-route { display: grid; grid-template-columns: 1.15fr 1fr 30px; gap: 5px; margin-top: 5px; }
 #netlab .net-route button { padding: 2px; font-size: 20px; }
 @media (min-width: 861px) {
   #net-settings { max-height: max(490px, 95dvh - 130px); overflow: auto; }
@@ -240,4 +238,82 @@ dialog:has(#netlab) {
     border-left: 1px solid var(--line);
     padding: 8px 12px;
   }
+}
+#netlab #net-file {
+  width: 78px;
+  margin-left: auto;
+  margin-right: 42px;
+  font: 14px Geist, sans-serif;
+  padding: 7px;
+}
+#netlab:has(#wifi-qr:not([hidden])) #net-file,
+#net-add, #net-back { display: none; }
+#net-tabs {
+  display: flex;
+  margin-top: 12px;
+  padding: 3px;
+  border-radius: 7px;
+  background: #090f14;
+}
+#netlab #net-tabs button {
+  flex: 1;
+  color: #a7b6bd;
+  background: transparent;
+  padding: 8px 2px;
+  border-color: transparent;
+}
+#netlab #net-tabs [aria-pressed=true] { background: #21363b; color: var(--accent); }
+#net-settings:not([data-view=routes]) :is(#net-direct,#net-static),
+#net-settings.router:not([data-view=routes]) #net-gateway,
+#net-settings:not([data-view=dhcp]) #net-server,
+#net-settings:not([data-view=ports]) #net-ports,
+#net-settings[data-view=dhcp] #net-gateway { display: none; }
+#net-direct { margin-top: 16px; }
+#net-radio > label { margin-bottom: 12px; }
+#net-static small { color: #a7b6bd; font-size: 12px; line-height: 1.4; display: block; }
+.net-route {
+  display: grid;
+  margin-top: 10px;
+  grid-template-columns: minmax(0,1fr) 70px 32px;
+  gap: 8px;
+  align-items: end;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #11191f;
+  padding: 10px;
+}
+.net-route label:first-child { grid-column: span 2; }
+.net-route label:nth-child(2) { grid-column: 1; }
+#net-settings .net-route label:has(input[type=checkbox]) { margin: 0; grid-column: 1; flex-direction: row-reverse; justify-content: flex-end; }
+#netlab .net-route button { grid-area: 1 / 3; min-height: 36px; }
+#net-result details { margin-top: 8px; }
+#net-result summary { color: var(--accent); cursor: pointer; padding-block: 4px; }
+#net-result details b { display: block; padding-block: 5px 2px; }
+#net-result details div { border-left: 2px solid #415565; padding: 4px 10px; font: 12px/1.5 var(--mono); }
+#netlab .net-device { grid-template-columns: minmax(0,1fr); }
+@media (max-width: 860px) {
+  #netlab .net-tools { display: flex; gap: 5px; flex-wrap: nowrap; padding: 9px; }
+  #netlab .net-tools [data-add] { display: none; }
+  #netlab .net-tools :is(select,button) { min-height: 40px; padding: 6px; font: 13px Geist,sans-serif; }
+  #netlab .net-tools #net-add, #netlab .net-tools #net-example { display: block; flex: 1; width: auto; max-width: 155px; }
+  #netlab .net-tools #net-add { color: var(--accent); }
+  #netlab #net-example { margin-left: auto; }
+  #netlab #net-settings :is(input:not([type=checkbox]),select,button) { min-height: 40px; }
+  #netlab #net-settings input[type=checkbox] { width: 20px; height: 20px; }
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 689px) {
+  #netlab .net-heading { padding: 14px 12px; gap: 4px; min-height: 64px; }
+  #netlab .net-heading h2 { font-size: clamp(16px, 5vw, 21px); }
+  #netlab #net-file { width: 62px; margin-right: 44px; }
+  #netlab #net-back { display: block; color: var(--accent); }
+  #netlab:not(.editing) #net-settings, #netlab.editing :is(.net-left,.net-tools,#net-file) { display: none; }
+  #netlab .net-workspace { grid-template-columns: 100%; }
+  #netlab #net-settings { max-height: none; overflow: visible; padding-top: 0; }
+  #net-settings > .net-title { position: sticky; top: 0; padding: 10px 0; z-index: 2; background: #151c22; }
+  #net-map { min-height: clamp(266px, 48dvh, 520px); }
+  #netlab #net-wifi svg { display: none; }
+}
+@media (max-width: 370px) {
+  #netlab .net-tools :is(select,button) { padding: 3px; font-size: 12px; }
+  #netlab .net-tools { gap: 3px; padding-inline: 4px; }
 }

@@ -58,8 +58,20 @@
   <div class="net-heading">
     <h2>Network simulator</h2>
     <span>IPv4</span>
+    <select id="net-file" aria-label="Save or open a network">
+      <option value="">File</option>
+      <option value="png">Download PNG</option>
+      <option value="save">Save network</option>
+      <option value="open">Open network…</option>
+    </select>
+    <input type="file" accept=".json,application/json" id="net-open" hidden>
   </div>
   <div class="net-tools">
+    <select id="net-add" aria-label="Add device">
+      <option value="">+ Device</option>
+      <option>Router</option><option>Switch</option><option>Client</option>
+      <option value="Server">DHCP server</option><option value="AP">Wi-Fi AP</option>
+    </select>
     <button data-add="Router">+ Router</button>
     <button data-add="Switch">+ Switch</button>
     <button data-add="Client">+ Client</button>
@@ -77,6 +89,8 @@
       <option value="wifi">Wi-Fi and DHCP</option>
       <option value="dual">Ethernet + Wi-Fi</option>
       <option value="routed">Two routers</option>
+      <option value="backup">Backup route</option>
+      <option value="bridge">Wi-Fi bridge</option>
     </select>
     <button id="net-clear">Clear</button>
   </div>
@@ -125,10 +139,24 @@
         <div id="net-result" role="status"></div>
       </div>
     </div>
-    <aside id="net-settings">
-      <div class="net-title"><h3></h3><button id="net-delete">Remove</button></div>
+    <aside id="net-settings" data-view="ports">
+      <div class="net-title"><button id="net-back">← Map</button><h3></h3><button id="net-delete">Remove</button></div>
       <input id="net-name" aria-label="Device name" placeholder="Device name (optional)" maxlength="32" autocomplete="off" spellcheck="false" aria-describedby="net-name-error">
       <small id="net-name-error" hidden>Name already in use.</small>
+      <div id="net-tabs">
+        <button data-view="ports">Interfaces</button>
+        <button data-view="routes">Routing</button>
+        <button data-view="dhcp">DHCP</button>
+      </div>
+      <div id="net-radio">
+        <label>Wi-Fi mode
+          <select id="net-mode"><option value="ap">Access point</option><option value="sta">Station bridge (STA)</option></select>
+        </label>
+        <label>Wi-Fi name (SSID)<input id="net-ssid" maxlength="32" autocomplete="off"></label>
+        <label><input type="checkbox" id="radio-on">Enable radio</label>
+        <label><input type="checkbox" id="net-isolate">Isolate wireless clients</label>
+        <output id="net-stations"></output>
+      </div>
       <div id="net-ports"></div>
       <template id="net-client">
         <select>
@@ -138,13 +166,13 @@
         <output></output>
         <label>Gateway<input placeholder="None" inputmode="decimal" autocomplete="off"></label>
       </template>
-      <div id="net-radio">
-        <label>Wi-Fi name (SSID)<input id="net-ssid" maxlength="32" autocomplete="off"></label>
-        <label><input type="checkbox" id="radio-on">Enable radio</label>
-        <label><input type="checkbox" id="net-isolate">Isolate wireless clients</label>
-        <output id="net-stations"></output>
+      <div id="net-direct">
+        <div class="net-title"><h4>Connected networks</h4></div>
+        <output id="net-subnets"></output>
       </div>
-      <label id="net-gateway">Default gateway<input placeholder="None" inputmode="decimal" autocomplete="off"></label>
+      <label id="net-gateway">Default gateway<input placeholder="None" list="net-hops" inputmode="decimal" autocomplete="off"></label>
+      <datalist id="net-hops"></datalist>
+      <datalist id="net-destinations"></datalist>
       <div id="net-server">
         <label><input type="checkbox" id="dhcp-on">DHCP server</label>
         <div id="net-pool">
@@ -157,6 +185,7 @@
       </div>
       <div id="net-static">
         <div class="net-title"><h4>Static routes</h4><button id="net-add-route">+ Route</button></div>
+        <small>Most specific network first. Lower metric wins a tie.</small>
         <div id="net-routes"></div>
       </div>
     </aside>
