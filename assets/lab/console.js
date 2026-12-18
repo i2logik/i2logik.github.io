@@ -30,14 +30,27 @@ function resize() {
 }
 
 let port;
+let connected = false;
+terminal.onData(input => {
+  if (connected) port?.postMessage({ input });
+});
 window.addEventListener("message", event => {
   if (event.source !== parent || parent === window || event.origin !== location.origin) return;
-  if (!port && event.ports.length === 1) {
-    port = event.ports[0];
-    port.onmessage = ({ data }) => terminal.write(data, () => port.postMessage({ flushed: true }));
-    terminal.onData(input => port.postMessage({ input }));
-  }
-  if (event.data === "clear") {
+  if (event.data === "connect" && event.ports.length === 1) {
+    const channel = event.ports[0];
+    port = channel;
+    const flushed = () => channel.postMessage({ flushed: true });
+    channel.onmessage = ({ data }) => {
+      if (connected) terminal.write(data, flushed);
+      else flushed();
+    };
+  } else if (event.data === "poweroff") {
+    port?.close();
+    port = null;
+  } else if (typeof event.data?.connected === "boolean") {
+    connected = event.data.connected;
+    terminal.options.disableStdin = !connected;
+  } else if (event.data === "clear") {
     terminal.clear();
     terminal.write("\x1b[2J\x1b[H");
     terminal.focus();

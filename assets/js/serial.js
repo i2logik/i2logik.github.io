@@ -1,4 +1,4 @@
-import { startLinux } from "./terminal.js?v=4";
+import { createBoard } from "./terminal.js?v=5";
 
 const bench = document.querySelector("#bench");
 const computer = document.querySelector("#computer");
@@ -14,22 +14,13 @@ const state = document.querySelector("#serial-state");
 const received = document.querySelector("#received");
 const sent = document.querySelector("#sent");
 const encoder = new TextEncoder();
+let board;
 let terminal;
 let session;
 let device;
 
 function updateBoard() {
-  if (!session?.board) return;
-  if (bench.matches(".output-off, .brownout, .scorched")) {
-    session.linux?.stop();
-    session.linux = null;
-  } else if (!session.linux) {
-    try {
-      session.linux = startLinux(disconnect);
-    } catch {
-      disconnect("Linux could not start. Connect to retry.");
-    }
-  }
+  board?.power(!bench.matches(".output-off, .brownout, .scorched"));
 }
 bench.addEventListener("powerchange", updateBoard);
 
@@ -50,15 +41,10 @@ function resize() {
 new ResizeObserver(resize).observe(display);
 
 function focus() {
-  if (serial.hidden || !computer.open) return;
-  if (session?.linux) return session.linux.sync();
+  if (serial.hidden || !computer.open || document.hidden) return;
+  if (session?.board) return board.focus();
   if (session?.writer) terminal.focus();
   else connect.focus({ preventScroll: true });
-}
-
-export function syncSerial() {
-  if (session?.board) session.linux?.sync();
-  else if (!computer.open) disconnect();
 }
 
 function hardwareTerminal() {
@@ -126,7 +112,7 @@ export async function disconnect(message = "Disconnected") {
   const current = session;
   if (!current) return;
   session = null;
-  current.linux?.stop();
+  if (current.board) board.connect(false);
   if (terminal) terminal.options.disableStdin = true;
   serial.removeAttribute("data-connected");
   connect.disabled = ports.disabled = true;
@@ -192,10 +178,10 @@ async function chooseDevice() {
 }
 
 function selectPort() {
-  const board = ports.value === "board";
-  serial.toggleAttribute("data-board", board);
+  const devboard = ports.value === "board";
+  serial.toggleAttribute("data-board", devboard);
   forgetDevice();
-  if (board) {
+  if (devboard) {
     state.textContent = "Disconnected";
     connect.disabled = ports.disabled;
     return;
@@ -208,9 +194,13 @@ ports.onchange = selectPort;
 connect.onclick = async () => {
   if (session) return disconnect();
   if (ports.value === "board") {
+    if (!board) board = createBoard(message => {
+      if (session?.board) disconnect(message);
+    });
     session = { board: true };
     ports.disabled = true;
     connected();
+    board.connect(true);
     updateBoard();
     return;
   }
@@ -244,20 +234,9 @@ connect.onclick = async () => {
   }
 };
 document.querySelector("#serial-clear").onclick = () => {
-  if (ports.value === "board") return session?.linux?.clear();
+  if (ports.value === "board") return board?.clear();
   terminal.clear();
   terminal.write("\x1b[2J\x1b[H");
   focus();
 };
 lineEnd.onchange = echo.onchange = focus;
-
-export function resetSerial() {
-  disconnect();
-  ports.value = "board";
-  selectPort();
-  terminal?.dispose();
-  terminal = null;
-  display.replaceChildren();
-  received.textContent = "RX 0 B";
-  sent.textContent = "TX 0 B";
-}

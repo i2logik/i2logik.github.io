@@ -16,6 +16,9 @@ header:
           <h1>i2logik <span>Embedded Systems</span></h1>
           <a href="{{ '/company/' | relative_url }}" class="graphical">Boot</a>
         </div>
+        <a class="expand-site" href="{{ '/company/' | relative_url }}" target="_blank" rel="noopener" aria-label="Open full website in a new tab" title="Open full website">
+          <svg aria-hidden="true"><use href="#expand"/></svg>
+        </a>
         <a class="target keyboard" href="#terminal" aria-label="Keyboard"></a>
         <a class="target trackball" href="#terminal" aria-label="Trackball"></a>
         <a class="target power" href="#terminal" aria-label="Open workstation"></a>
@@ -77,15 +80,23 @@ header:
 
 <div id="supply-control" role="group" aria-labelledby="supply-label" hidden>
   <div class="supply-head">
-    <label for="supply-range" id="supply-label"></label>
+    <strong id="supply-label">Bench supply</strong>
     <button type="button" id="supply-output" aria-pressed="true">Output on</button>
   </div>
   <div class="supply-value">
-    <button type="button" aria-label="Decrease" id="supply-minus">−</button>
-    <output for="supply-range"></output>
-    <button type="button" aria-label="Increase" id="supply-plus">+</button>
+    <label for="supply-voltage">Voltage</label>
+    <button type="button" aria-label="Decrease voltage">−</button>
+    <output for="supply-voltage"></output>
+    <button type="button" aria-label="Increase voltage">+</button>
+    <input id="supply-voltage" type="range" min="0" max="30" step="0.05" value="5">
   </div>
-  <input id="supply-range" type="range" min="0">
+  <div class="supply-value current">
+    <label for="supply-current">Current limit</label>
+    <button type="button" aria-label="Decrease current limit">−</button>
+    <output for="supply-current"></output>
+    <button type="button" aria-label="Increase current limit">+</button>
+    <input id="supply-current" type="range" min="0" max="5" step="0.01" value="1">
+  </div>
 </div>
 
 <div hidden>

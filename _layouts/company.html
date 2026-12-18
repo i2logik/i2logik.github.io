@@ -25,6 +25,11 @@
       <symbol id="arrow" viewBox="0 0 24 24">
         <path d="M3 12h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/>
       </symbol>
+      {% if page.lab %}
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      {% endif %}
     </svg>
     <a class="skip" href="#main">Skip to content</a>
     {% unless page.lab %}
@@ -59,6 +64,7 @@
           <div>
             <p>{{ site.name }} is registered in England and Wales under company number {{ site.company_number }}.</p>
             <p>Registered office: {{ site.registered_office }}</p>
+            <p>© {{ site.time | date: '%Y' }} {{ site.copyright }}</p>
           </div>
           <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>

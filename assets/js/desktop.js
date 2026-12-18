@@ -1,4 +1,4 @@
-import { disconnect, openSerial, resetSerial, syncSerial } from "./serial.js?v=4";
+import { disconnect, openSerial } from "./serial.js?v=5";
 import { stopPlayer } from "./player.js";
 
 const computer = document.querySelector("#computer");
@@ -10,6 +10,7 @@ const browser = document.querySelector("#browser");
 const serial = document.querySelector("#serial");
 const player = document.querySelector("#player");
 const frame = browser.querySelector("iframe");
+const expandLinks = document.querySelectorAll(".expand-site");
 const site = "i2logik.com" + frame.getAttribute("src");
 const address = document.querySelector("#address");
 const back = document.querySelector("#back");
@@ -46,6 +47,7 @@ function navigate(hash, record) {
   back.disabled = index === 0;
   forward.disabled = index >= pages.length - 1;
   address.textContent = site + (hash === "#top" ? "" : hash);
+  for (const link of expandLinks) link.hash = hash === "#top" ? "" : hash;
   frame.contentWindow.scrollTo({ top: hash === "#top" ? 0 : target.offsetTop });
 }
 
@@ -102,7 +104,6 @@ function launch(app) {
   if (app !== "audio") {
     browser.hidden = app !== "web";
     serial.hidden = app !== "serial";
-    if (serial.hidden) syncSerial();
   }
   player.hidden = app !== "audio";
   for (const [win, task] of taskButtons) {
@@ -180,13 +181,13 @@ for (const [win, task] of taskButtons) {
   win.querySelector("[data-close]").onclick = () => {
     minimise();
     task.hidden = true;
+    if (win === serial) return;
     win.removeAttribute("style");
     if (win === browser) {
       pages = [];
       frame.contentWindow.location.replace("about:blank");
     }
     if (win === player) stopPlayer();
-    if (win === serial) resetSerial();
   };
 }
 
@@ -200,14 +201,12 @@ window.addEventListener("pagehide", () => {
 });
 
 function updateVisibility() {
-  syncSerial();
   clearInterval(clockTimer);
-  if (!computer.open || document.hidden) {
-    stopPlayer();
-  } else {
-    updateClock();
-    clockTimer = setInterval(updateClock, 10000);
-  }
+  if (!computer.open || document.hidden) stopPlayer();
+  if (document.hidden) return;
+  if (computer.open && !serial.hidden && player.hidden) openSerial();
+  updateClock();
+  clockTimer = setInterval(updateClock, 10000);
 }
 
 computer.addEventListener("open", updateVisibility);

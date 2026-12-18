@@ -9,7 +9,7 @@ with zipfile.ZipFile('assets/lab/lab-source.zip', 'w', zipfile.ZIP_DEFLATED) as 
     for name in ['sources.txt', 'worker.js', 'console.html', 'console.js', 'console.css', 'GPL-2.txt',
                  'LGPL-2.1.txt', 'mini-rv32ima-LICENSE.txt', 'xterm-LICENSE.txt']:
         archive.write(Path('assets/lab') / name)
-    for name in ['terminal.js', 'desktop.js', 'serial.js', 'player.js']:
+    for name in ['terminal.js', 'desktop.js', 'serial.js', 'player.js', 'supply.js', 'lab-sound.js']:
         archive.write(Path('assets/js') / name)
     archive.write('assets/images/block.svg')
     for name in ['mini-rv32ima.h', 'default64mbdtc.h']:
