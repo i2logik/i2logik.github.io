@@ -13,16 +13,11 @@
     <output id="calibration"></output>
     <label class="wide-scale"><input type="checkbox" id="full-scale">Full width</label>
   </div>
-  <div class="row">
-    <button type="button" id="match-card" aria-expanded="false" aria-controls="card-scale">Set scale with a bank card</button>
-    <button type="button" id="default-scale" hidden>Reset scale</button>
-  </div>
-  <div id="card-scale" hidden>
-    <p>Fit the short edge of a bank card between the jaws.</p>
-    <div class="row">
-      <button type="button" id="calibrate">Use this width</button>
-      <button type="button" id="cancel-scale">Cancel</button>
-    </div>
+  <div class="row screen-scale">
+    <label>Screen diagonal (in)<input type="number" id="screen-diagonal" min="1" max="300" step="any" inputmode="decimal"></label>
+    <span>or</span>
+    <label>Pixels per inch<input type="number" id="pixel-density" min="10" max="2000" step="any" inputmode="decimal"></label>
+    <button type="button" id="default-scale" hidden>Reset</button>
   </div>
 </section>
 

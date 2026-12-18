@@ -80,7 +80,7 @@ export function createBoard(onStop) {
 
   frame.sandbox = "allow-scripts";
   frame.title = "Devboard Linux console";
-  frame.src = new URL("console.html?v=4", assets);
+  frame.src = new URL("console.html?v=5", assets);
   frame.addEventListener("load", () => {
     loaded = true;
     connect(connected);

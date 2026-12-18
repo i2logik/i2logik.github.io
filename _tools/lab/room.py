@@ -635,8 +635,9 @@ def rail(x, y, z, l, rotation=None):
 def printer():
     start = len(scene.objects)
     anodised = mat('222d35', 0.66, 0.25)
-    plate = mat('af8a50', 0.63, 0.38)
-    grain(plate, 47, 0.003)
+    plate = mat('b99159', 0.46, 0.49)
+    grain(plate, 107, 0.014)
+    lamp((1.65, -4.5, 4.3), (0, -1, 1.45), 3.4, 122 if night else 180, 'cadfff')
     cube(0, -0.21, 0.354, 4.789, 4.434, 0.443, anodised, 0.082)
     for x in [-2.053, 2.053]:
         for y in [-2.08, 1.69]:
@@ -647,10 +648,15 @@ def printer():
     for x in [-2.42, 2.42]:
         rail(x, 0, 3.036, 5.88)
         rail(x, 0, 0.318, 4.08, front)
-        cyl(x, -0.296, 2.964, 0.043, 5.36, tin)
+        cyl(x, -0.296, 2.964, 0.063, 5.36, steel)
+        cyl(x * 0.913, -0.281, 3.23, 0.046, 4.983, tin)
+        cyl(x * 0.913, -0.281, 1.094, 0.104, 0.214, steel, 0.011)
+        cube(x * 0.954, -0.273, 5.726, 0.617, 0.32, 0.191, anodised, 0.025)
         cube(x, -0.295, 0.742, 0.44, 0.465, 0.581, mod)
         cube(x, -0.287, 5.723, 0.421, 0.393, 0.37, orange)
         carriage.append(cube(x, -0.31, 2.775, 0.536, 0.614, 0.744, orange))
+        carriage.append(cyl(x, -0.64, 2.763, 0.141, 0.117, iron, 0.015, front))
+        carriage.append(cyl(x, -0.701, 2.763, 0.063, 0.024, tin, 0.006, front))
         cube(x, -0.391, 0.729, 0.522, 0.462, 0.611, anodised, 0.027)
         for z in [0.469, 0.991]:
             cube(x, -0.395, z, 0.544, 0.477, 0.074, steel, 0.014)
@@ -661,15 +667,24 @@ def printer():
     for z in [0.313, 5.98]:
         rail(0, 0, z, 5.126, side)
     cube(0, -0.03, 5.842, 4.169, 0.073, 0.052, lights, 0.006)
+    cube(0, -0.159, 5.987, 4.912, 0.034, 0.044, mod, 0.002)
     lamp((0, -0.168, 5.636), (0, -1.67, 0.65), 2, 240, '94fcff')
     for x in [-1.5, 1.5]:
         cyl(x, -0.212, 0.62, 0.078, 4.722, tin, 0.01, front)
+        for y in [-2.312, 1.819]:
+            cube(x, y, 0.583, 0.364, 0.252, 0.291, anodised, 0.021)
+    cube(0, -0.161, 0.653, 0.133, 4.559, 0.089, rubber)
     bed_start = len(scene.objects)
-    cube(0, -0.495, 0.824, 4.215, 4.211, 0.255, iron)
-    cube(0, -0.495, 0.975, 4.334, 4.334, 0.085, plate)
+    cube(0, -0.495, 0.848, 4.215, 4.211, 0.197, anodised)
+    cube(0, -0.495, 0.956, 4.338, 4.338, 0.048, steel, 0.012)
+    cube(0, -0.495, 1.004, 4.334, 4.334, 0.048, plate, 0.017)
     for i in [-1, 1]:
+        cube(i * 1.125, -2.728, 0.998, 0.568, 0.182, 0.047, plate, 0.029)
         for j in [-1, 1]:
-            cyl(i * 1.87, -0.495 + j * 1.87, 1.03, 0.085, 0.04, tin)
+            y = -0.495 + j * 1.87
+            cyl(i * 1.87, y, 1.03, 0.085, 0.026, tin, 0.004)
+            cyl(i * 1.87, y, 1.044, 0.038, 0.005, ink, 0)
+            cyl(i * 1.87, y, 0.711, 0.157, 0.094, rubber, 0.011)
     bed = group(bed_start, 0, 0, 0)
     cube(0, -2.505, 0.392, 3.118, 0.557, 0.731, anodised, 0.068)
     cube(-0.328, -2.79, 0.4, 1.888, 0.027, 0.513, black)
@@ -679,6 +694,8 @@ def printer():
     cyl(1.025, -2.831, 0.362, 0.274, 0.092, orange, 0.014, front)
     cyl(1.025, -2.88, 0.362, 0.237, 0.316, black, 0.018, front)
     rails = len(scene.objects)
+    for z in [2.642, 2.885]:
+        cube(0, -0.637, z, 4.813, 0.145, 0.043, rubber, 0.008)
     for z in [2.512, 2.997]:
         cyl(0, -0.715, z, 0.063, 5.18, tin, 0.01, side)
     rail(0, -0.435, 2.777, 5.162, side)
@@ -691,16 +708,25 @@ def printer():
     for i in range(7):
         a = i * 2 * pi / 7
         cube(x + 0.28 * sin(a), -1.506, 2.833 + 0.28 * cos(a), 0.164, 0.064, 0.329, mod, 0.04, (0, a + 0.491, 0))
+    for r in [0.227, 0.334, 0.445]:
+        torus(x, -1.577, 2.833, r, 0.014, steel, front)
     for sign in [-1, 1]:
         for direction in [-1, 1]:
-            cyl(x + sign * 0.447, -1.404, 2.833 + direction * 0.444, 0.044, 0.137, tin, 0.005, front)
+            sx = x + sign * 0.447
+            sz = 2.833 + direction * 0.444
+            cyl(sx, -1.472, sz, 0.055, 0.241, steel, 0.007, front)
+            rod((sx, -1.578, sz), (x + sign * 0.113, -1.578, 2.833 + direction * 0.113), 0.014, steel)
     torus(x, -1.536, 2.833, 0.44, 0.017, ash, front)
     cyl(x, -1.547, 2.833, 0.148, 0.062, ink, 0.012, front)
-    cube(x, -1.063, 2.119, 0.521, 0.466, 0.262, steel)
-    cyl(x, -1.063, 1.858, 0.082, 0.261, brass, 0.007, None, 0.182)
+    for z in [2.075, 2.152, 2.229]:
+        cube(x, -1.063, z, 0.497, 0.508, 0.045, steel, 0.008)
+    cube(x, -1.063, 1.994, 0.421, 0.429, 0.135, rubber, 0.019)
+    cyl(x, -1.063, 1.823, 0.047, 0.22, brass, 0.007, None, 0.146)
+    cyl(x, -0.912, 3.596, 0.107, 0.157, steel, 0.016)
+    cyl(x, -0.912, 3.681, 0.119, 0.056, blue, 0.01)
     head = group(tool, 0, 0, 0)
-    feed = wire([(x, -0.912, 3.488), (0.429, -0.69, 5), (1.216, 0.28, 6.918), (2.711, 0.852, 6.929), (4.067, 1.336, 2.748)], 0.038, bone)
-    loom = wire([(x, -0.725, 3.498), (-0.319, -0.702, 4.027), (-1.782, -0.614, 3.489), (-2.618, -0.497, 2.907), (-2.726, 0.067, 0.787)], 0.109, black)
+    feed = wire([(x, -0.912, 3.681), (0.765, -0.69, 5.05), (1.846, 0.28, 6.839), (3.371, 0.852, 6.473), (4.067, 1.336, 2.748)], 0.041, cream)
+    loom = wire([(x - 0.217, -0.725, 3.498), (0.043, -0.702, 4.075), (-1.782, -0.614, 3.889), (-2.618, -0.497, 2.907), (-2.726, 0.067, 0.787)], 0.093, rubber)
     enclosure = len(scene.objects)
     cube(0.1, -1.178, 1.064, 2.146, 1.554, 0.071, teal, 0.026)
     for sign in [-1, 1]:
@@ -724,14 +750,15 @@ def animate_printer(carriage, head, feed, loom, bed, case, progress):
     bends = []
     for cable in [feed, loom]:
         for point, weight in zip(cable.data.splines[0].bezier_points, [1, .63, .18]):
-            bends.append((point, point.co.copy(), weight))
+            point.handle_left_type = point.handle_right_type = 'FREE'
+            bends.append((point, point.co.copy(), point.handle_left.copy(), point.handle_right.copy(), weight))
     layers = []
     for part in case:
         bottom = min(p[2] for p in part.bound_box)
         top = max(p[2] for p in part.bound_box)
         layers.append((part, part.location.z + bottom, top - bottom, bottom))
-    scene.render.fps = 8
-    side_frames = 12
+    scene.render.fps = 12
+    side_frames = 18
     print_frames = 16 * 4 * side_frames
     park_frames = 4 * scene.render.fps
     scene.frame_end = print_frames + park_frames
@@ -754,9 +781,13 @@ def animate_printer(carriage, head, feed, loom, bed, case, progress):
             obj.keyframe_insert("location", frame=frame)
         for obj in [head, bed, progress]:
             obj.keyframe_insert("location", frame=frame)
-        for point, origin, weight in bends:
-            point.co = origin + Vector((dx, 0, dz)) * weight
-            point.keyframe_insert("co", frame=frame)
+        for point, origin, left, right, weight in bends:
+            shift = Vector((dx, 0, dz)) * weight
+            point.co = origin + shift
+            point.handle_left = left + shift
+            point.handle_right = right + shift
+            for field in ['co', 'handle_left', 'handle_right']:
+                point.keyframe_insert(field, frame=frame)
         for part, base, size, bottom in layers:
             part.hide_render = height < base
             part.keyframe_insert("hide_render", frame=frame)
@@ -2034,7 +2065,10 @@ group(g, -14.49, -10.83, -6.808, (0, 0, 2.225), 1.731)
 bpy.context.view_layer.update()
 
 for wall_name in args.walls:
-    if wall_name == 'lab':
+    if wall_name == 'boards':
+        width = 2400
+        samples = 10 if args.print_frames else 32
+    elif wall_name == 'lab':
         width = 2140 if night else 2030
         samples = 27 if night else 22
     else:
@@ -2050,8 +2084,8 @@ for wall_name in args.walls:
     if args.print_frames:
         scene.render.use_persistent_data = True
         scene.render.use_border = scene.render.use_crop_to_border = True
-        scene.render.border_min_x, scene.render.border_max_x = .009, .225
-        scene.render.border_min_y, scene.render.border_max_y = .542, .779
+        scene.render.border_min_x, scene.render.border_max_x = 20 / width, 620 / width
+        scene.render.border_min_y, scene.render.border_max_y = 1236 / 2280, 1776 / 2280
         scene.render.image_settings.file_format = 'PNG'
         scene.render.filepath = str(args.output.resolve() / 'frame-')
         bpy.ops.render.render(animation=True)

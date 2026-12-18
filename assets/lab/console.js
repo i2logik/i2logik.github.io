@@ -3,7 +3,8 @@ const terminal = new window.Terminal({
   lineHeight: 1.14,
   scrollback: 500,
   linkHandler: { activate: () => false },
-  cursorBlink: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  cursorBlink: false,
+  disableStdin: true,
   allowTransparency: true,
   theme: {
     background: "#00000000", foreground: "#c4eadc", cursor: "#72ffc5",
@@ -31,6 +32,13 @@ function resize() {
 
 let port;
 let connected = false;
+function updateCursor() {
+  const active = connected && Boolean(port);
+  terminal.options.disableStdin = !active;
+  terminal.options.cursorBlink = active && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  terminal.write(active ? "\x1b[?25h" : "\x1b[?25l");
+}
+updateCursor();
 terminal.onData(input => {
   if (connected) port?.postMessage({ input });
 });
@@ -39,6 +47,7 @@ window.addEventListener("message", event => {
   if (event.data === "connect" && event.ports.length === 1) {
     const channel = event.ports[0];
     port = channel;
+    updateCursor();
     const flushed = () => channel.postMessage({ flushed: true });
     channel.onmessage = ({ data }) => {
       if (connected) terminal.write(data, flushed);
@@ -47,9 +56,10 @@ window.addEventListener("message", event => {
   } else if (event.data === "poweroff") {
     port?.close();
     port = null;
+    updateCursor();
   } else if (typeof event.data?.connected === "boolean") {
     connected = event.data.connected;
-    terminal.options.disableStdin = !connected;
+    updateCursor();
   } else if (event.data === "clear") {
     terminal.clear();
     terminal.write("\x1b[2J\x1b[H");

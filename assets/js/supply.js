@@ -11,21 +11,12 @@ const currentKnob = document.querySelector("#current-knob");
 const loadOhms = 5 / .428;
 const brownoutVoltage = 2.7;
 const tripVoltage = 5.5;
-const damageKey = "lab-board-burned";
 let enabled = true;
 let knob;
 
-try {
-  if (localStorage.getItem(damageKey) === "1") bench.classList.add("scorched");
-} catch (error) {
-  console.warn("Could not read board damage", error);
-}
-
-window.addEventListener("storage", event => {
-  if (event.key !== damageKey || event.newValue !== "1") return;
-  bench.classList.add("scorched");
-  update();
-});
+voltage.value = voltage.defaultValue;
+current.value = current.defaultValue;
+output.disabled = false;
 
 function close() {
   panel.hidden = true;
@@ -39,11 +30,6 @@ function trip() {
   voltage.value = voltage.defaultValue;
   current.value = current.defaultValue;
   bench.classList.add("tripped", "scorched");
-  try {
-    localStorage.setItem(damageKey, "1");
-  } catch (error) {
-    console.warn("Could not save board damage", error);
-  }
   output.disabled = true;
   setTimeout(() => {
     bench.classList.remove("tripped");

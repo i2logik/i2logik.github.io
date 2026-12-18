@@ -1,4 +1,4 @@
-import { disconnect, openSerial } from "./serial.js?v=6";
+import { disconnect, openSerial } from "./serial.js?v=7";
 import { stopPlayer } from "./player.js";
 
 const computer = document.querySelector("#computer");
@@ -10,7 +10,9 @@ const browser = document.querySelector("#browser");
 const serial = document.querySelector("#serial");
 const player = document.querySelector("#player");
 const frame = browser.querySelector("iframe");
-const expandLinks = document.querySelectorAll(".expand-site");
+const expand = browser.querySelector(".expand-site");
+const scrollbar = browser.querySelector(".site-scroll");
+const scrollPosition = scrollbar.querySelector("input");
 const site = "i2logik.com" + frame.getAttribute("src");
 const address = document.querySelector("#address");
 const back = document.querySelector("#back");
@@ -47,7 +49,7 @@ function navigate(hash, record) {
   back.disabled = index === 0;
   forward.disabled = index >= pages.length - 1;
   address.textContent = site + (hash === "#top" ? "" : hash);
-  for (const link of expandLinks) link.hash = hash === "#top" ? "" : hash;
+  expand.hash = hash === "#top" ? "" : hash;
   frame.contentWindow.scrollTo({ top: hash === "#top" ? 0 : target.offsetTop });
 }
 
@@ -60,10 +62,32 @@ function loadSite() {
   frame.contentWindow.location.replace(frame.src);
 }
 
+const siteSize = new ResizeObserver(() => {
+  const page = frame.contentDocument?.documentElement;
+  if (!page?.clientHeight) return;
+  const size = scrollPosition.clientHeight * page.clientHeight / page.scrollHeight;
+  scrollPosition.style.setProperty("--thumb", Math.max(22, size) + "px");
+  scrollPosition.max = page.scrollHeight - page.clientHeight;
+  scrollPosition.value = page.scrollTop;
+});
+scrollPosition.oninput = () => frame.contentWindow.scrollTo({ top: scrollPosition.valueAsNumber, behavior: "instant" });
+scrollbar.firstElementChild.onclick = () => frame.contentWindow.scrollBy({ top: -64, behavior: "instant" });
+scrollbar.lastElementChild.onclick = () => frame.contentWindow.scrollBy({ top: 64, behavior: "instant" });
+scrollbar.onwheel = event => {
+  if (event.ctrlKey) return;
+  event.preventDefault();
+  const step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientHeight : 1;
+  frame.contentWindow.scrollBy({ top: event.deltaY * step, behavior: "instant" });
+};
+
 function setupSite() {
   const doc = frame.contentDocument;
   if (!doc?.querySelector(".hero") || doc.documentElement.classList.contains("in-workstation")) return;
   doc.documentElement.classList.add("in-workstation");
+  siteSize.disconnect();
+  siteSize.observe(frame);
+  siteSize.observe(doc.body);
+  doc.addEventListener("scroll", () => { scrollPosition.value = doc.documentElement.scrollTop; });
   doc.querySelector(".lab-link").remove();
   doc.querySelector("#about a").target = "_blank";
   doc.querySelector("#about a").rel = "noopener noreferrer";

@@ -15,9 +15,6 @@ header:
           <h1>i2logik <span>Embedded Systems</span></h1>
           <a href="{{ '/company/' | relative_url }}" class="graphical">Boot</a>
         </div>
-        <a class="expand-site" href="{{ '/company/' | relative_url }}" target="_blank" rel="noopener" aria-label="Open full website in a new tab" title="Open full website">
-          <svg aria-hidden="true"><use href="#expand"/></svg>
-        </a>
         <a class="target keyboard" href="#terminal" aria-label="Keyboard"></a>
         <a class="target trackball" href="#terminal" aria-label="Trackball"></a>
         <a class="target power" href="#terminal" aria-label="Open workstation"></a>
@@ -52,7 +49,7 @@ header:
       </div>
       <div class="room" id="boards" hidden>
         <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
-        <video id="print" data-src="{{ '/assets/images/print-night.mp4' | relative_url }}?v=2" preload="none" playsinline muted aria-hidden="true"></video>
+        <canvas id="print" width="600" height="540" data-src="{{ '/assets/images/print-night.mp4' | relative_url }}?v=3" aria-hidden="true"></canvas>
         <a class="target" href="#stock" data-bin="wire" aria-label="Hook-up wire"></a>
         <a class="target" href="#stock" data-bin="resistors" aria-label="Resistors"></a>
         <a class="target" href="#stock" data-bin="caps" aria-label="Capacitors"></a>
