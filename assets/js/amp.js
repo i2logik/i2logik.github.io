@@ -16,6 +16,11 @@ const status = amp.querySelector("#amp-status");
 let activeChannel = clean;
 let audio;
 let drive;
+let mids;
+let crunchDrive;
+let speaker;
+let crunchMix;
+let cleanMix;
 let filter;
 let wet;
 let echo;
@@ -31,10 +36,16 @@ function updateControls() {
   const time = audio.currentTime;
   const overdrive = activeChannel === crunch;
   const amount = gain.valueAsNumber / 100;
-  const preamp = overdrive ? 3 + 45 * amount ** 2 : .25 + 2.5 * amount;
   const boost = Math.max(0, (gain.valueAsNumber - 40) / 60) ** 2;
-  drive.gain.setTargetAtTime(preamp * (1 + boost * (overdrive ? 3 : 1)), time, .01);
-  filter.frequency.setTargetAtTime(900 * 9 ** (tone.valueAsNumber / 100), time, .01);
+  const toneLevel = tone.valueAsNumber / 100;
+  drive.gain.setTargetAtTime(overdrive ? 2 + 26 * amount ** 2 : (.25 + 2.5 * amount) * (1 + boost), time, .01);
+  input.frequency.setTargetAtTime(overdrive ? 155 : 65, time, .01);
+  mids.gain.setTargetAtTime(overdrive ? 4.5 : 0, time, .01);
+  crunchDrive.gain.setTargetAtTime(1.5 + amount * 4, time, .01);
+  cleanMix.gain.setTargetAtTime(overdrive ? 0 : 1, time, .008);
+  crunchMix.gain.setTargetAtTime(overdrive ? .62 : 0, time, .008);
+  speaker.frequency.setTargetAtTime(3400 + 1700 * toneLevel, time, .01);
+  filter.frequency.setTargetAtTime(overdrive ? 1550 * 3.5 ** toneLevel : 900 * 9 ** toneLevel, time, .01);
   wet.gain.setTargetAtTime(reverb.valueAsNumber / 100, time, .02);
   echo.delayTime.setTargetAtTime(delayTime.valueAsNumber / 1000, time, .03);
   echoLevel.gain.setTargetAtTime(delay.valueAsNumber / 100, time, .015);
@@ -90,14 +101,35 @@ for (const knob of knobs) {
 }
 
 function startAmp() {
-  audio = new AudioContext({ latencyHint: "interactive" });
+  audio = new AudioContext({ latencyHint: .002 });
   input = audio.createBiquadFilter();
   input.type = "highpass";
   input.frequency.value = 65;
+  mids = audio.createBiquadFilter();
+  mids.type = "peaking";
+  mids.frequency.value = 780;
+  mids.Q.value = .8;
   drive = audio.createGain();
   const saturation = audio.createWaveShaper();
   saturation.curve = Float32Array.from({ length: 4097 }, (_, i) => Math.tanh((i - 2048) / 1500));
   saturation.oversample = "2x";
+  cleanMix = audio.createGain();
+  crunchDrive = audio.createGain();
+  const powerAmp = audio.createWaveShaper();
+  powerAmp.curve = Float32Array.from({ length: 4097 }, (_, i) => {
+    const sample = (i - 2048) / 2048;
+    return Math.tanh(sample * (sample < 0 ? 1.5 : 2.1));
+  });
+  powerAmp.oversample = "2x";
+  const cabinet = audio.createBiquadFilter();
+  cabinet.type = "highpass";
+  cabinet.frequency.value = 95;
+  cabinet.Q.value = 2;
+  speaker = audio.createBiquadFilter();
+  speaker.type = "lowpass";
+  speaker.Q.value = -3;
+  crunchMix = audio.createGain();
+  crunchMix.gain.value = 0;
   filter = audio.createBiquadFilter();
   filter.type = "lowpass";
   const room = audio.createConvolver();
@@ -120,7 +152,10 @@ function startAmp() {
   echoLevel.gain.value = 0;
   master = audio.createGain();
   master.gain.value = 0;
-  input.connect(drive).connect(saturation).connect(filter).connect(master);
+  input.connect(mids).connect(drive).connect(saturation);
+  saturation.connect(cleanMix).connect(filter);
+  saturation.connect(crunchDrive).connect(powerAmp).connect(cabinet).connect(speaker).connect(crunchMix).connect(filter);
+  filter.connect(master);
   filter.connect(room).connect(wet).connect(master);
   filter.connect(echo).connect(damping).connect(echoLevel).connect(master);
   damping.connect(feedback).connect(echo);
@@ -185,6 +220,8 @@ live.onclick = async () => {
     const capture = await navigator.mediaDevices.getUserMedia({
       audio: {
         deviceId: { exact: device.value },
+        latency: { ideal: .002 },
+        sampleRate: { ideal: audio.sampleRate },
         channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false
       }
     });

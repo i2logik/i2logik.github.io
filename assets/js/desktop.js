@@ -169,7 +169,7 @@ for (const [win, task] of taskButtons) {
     maximise.onclick = () => {
       win.removeAttribute("style");
       const large = win.classList.toggle("maximised");
-      const name = win === browser ? "browser" : "serial terminal";
+      const name = win === browser ? "browser" : win === player ? "player" : "serial terminal";
       maximise.setAttribute("aria-label", (large ? "Restore " : "Maximise ") + name);
     };
     win.querySelector(".titlebar").ondblclick = event => {
