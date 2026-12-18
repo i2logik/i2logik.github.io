@@ -10,7 +10,7 @@
     {% if page.sitemap == false %}<meta name="robots" content="{{ page.robots | default: 'noindex' }}">{% endif %}
     <link rel="icon" type="image/png" sizes="512x512" href="{{ site.logo | relative_url }}">
     <link rel="preload" href="{{ '/assets/fonts/geist.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {% if page.lab %}
       <link rel="stylesheet" href="{{ '/assets/lab/xterm.css' | relative_url }}?v=6.0.0">
       {% assign styles = "lab,network,amp,desktop,solder" | split: "," %}

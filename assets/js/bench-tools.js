@@ -2,16 +2,13 @@ const caliper = document.querySelector(".caliper-body");
 const left = document.querySelector(".fixed");
 const right = document.querySelector(".moving");
 const reading = document.querySelector("#reading");
-const diagonal = document.querySelector("#screen-diagonal");
-const density = document.querySelector("#pixel-density");
-const resetScale = document.querySelector("#default-scale");
-const units = document.querySelector("#units");
+const units = document.querySelectorAll("#units button");
 const calibration = document.querySelector("#calibration");
 const scale = caliper.querySelector("canvas");
 let screenKey;
 let pixelsPerInch;
 let pixelsPerMm;
-let inches = false;
+let unit = "px";
 let origin = null;
 let start = 0;
 let end;
@@ -25,23 +22,37 @@ function drawScale() {
   context.font = "11px monospace";
   context.fillStyle = "#323639";
   context.textAlign = "center";
-  const spacing = pixelsPerMm || 1;
-  const step = pixelsPerMm ? Math.max(1, Math.ceil(3 / spacing)) : 5;
-  for (let mm = 0; mm * spacing <= width - start; mm += step) {
-    const x = start + mm * spacing;
-    const major = mm % (10 * step) === 0;
-    context.fillRect(x, 2, 1, major ? 22 : mm % (5 * step) === 0 ? 16 : 10);
-    if (major) context.fillText(mm, x, 39);
+  let interval = 50;
+  let spacing = 1;
+  if (unit === "mm") {
+    spacing = pixelsPerMm;
+    interval = 10 * Math.max(1, Math.ceil(3 / spacing));
+  } else if (unit === "in") {
+    spacing = pixelsPerMm * 25.4;
+    interval = Math.max(1, Math.ceil(48 / spacing));
+  }
+  const divisions = unit === "in" ? 16 : 10;
+  const step = interval * spacing / divisions;
+  for (let tick = 0; tick * step <= width - start; tick++) {
+    const x = start + tick * step;
+    const major = tick % divisions === 0;
+    context.fillRect(x, 2, 1, major ? 22 : tick % (divisions / 2) === 0 ? 16 : 10);
+    if (!major || tick === 0) continue;
+    const label = String(tick / divisions * interval);
+    const half = context.measureText(label).width / 2;
+    if (x + half > width || (x + half > end && x - half < end + 32)) continue;
+    context.fillText(label, x, 39);
   }
 }
 
 function measure() {
-  const gap = (end - start) / (pixelsPerMm || 1) - (origin ?? 0);
-  reading.textContent = Math.round(gap) + " px";
-  if (pixelsPerMm) reading.textContent = inches ? (gap / 25.4).toFixed(3) + " in" : gap.toFixed(1) + " mm";
+  const gap = end - start - (origin ?? 0);
+  const estimate = unit !== "px" && !pixelsPerInch;
+  let value = Math.round(gap);
+  if (unit === "mm") value = (gap / pixelsPerMm).toFixed(1);
+  if (unit === "in") value = (gap / pixelsPerMm / 25.4).toFixed(estimate ? 2 : 3);
+  reading.textContent = (estimate ? "≈" : "") + value + " " + unit;
   calibration.textContent = origin === null ? "" : "Relative";
-  units.disabled = !pixelsPerMm;
-  resetScale.hidden = !pixelsPerMm;
   caliper.style.setProperty("--opening", end + "px");
   left.style.left = start + "px";
   right.style.left = end + "px";
@@ -51,7 +62,7 @@ function measure() {
   right.setAttribute("aria-valuemax", caliper.clientWidth);
   right.setAttribute("aria-valuenow", end);
   for (const jaw of [left, right]) {
-    jaw.setAttribute("aria-valuetext", reading.textContent);
+    jaw.setAttribute("aria-valuetext", reading.textContent.replace("≈", "Approximately "));
   }
   drawScale();
 }
@@ -88,81 +99,63 @@ for (const jaw of [left, right]) {
 }
 
 document.querySelector("#zero").onclick = () => {
-  origin = (end - start) / (pixelsPerMm || 1);
+  origin = end - start;
   measure();
 };
 document.querySelector("#absolute").onclick = () => {
   origin = null;
   measure();
 };
-units.onclick = () => {
-  inches = !inches;
-  measure();
-};
-
-function screenPixels() {
-  return Math.hypot(screen.width, screen.height) * devicePixelRatio;
+function selectUnit(name) {
+  unit = name;
+  for (const button of units) button.setAttribute("aria-pressed", button.textContent === unit);
 }
-
-function showScale(ppi, size) {
-  pixelsPerInch = ppi;
-  density.value = ppi ? +ppi.toFixed(3) : "";
-  diagonal.value = size ? +size.toFixed(3) : "";
-  origin = null;
-}
-
-function setScale(ppi, size) {
-  showScale(ppi, size);
-  try {
-    if (ppi) localStorage.setItem(screenKey, JSON.stringify({ ppi, size }));
-    else localStorage.removeItem(screenKey);
-  } catch (error) {
-    console.warn("Screen size could not be saved", error);
-  }
-  resizeCaliper();
-}
-
-for (const field of [diagonal, density]) {
-  field.onchange = () => {
-    if (!field.value) return setScale(null, null);
-    if (!field.reportValidity()) return;
-    const value = field.valueAsNumber;
-    if (field === diagonal) setScale(screenPixels() / value, value);
-    else setScale(value, screenPixels() / value);
+for (const button of units) {
+  button.onclick = () => {
+    selectUnit(button.textContent);
+    measure();
   };
 }
-resetScale.onclick = () => setScale(null, null);
 
 function loadScreen() {
   const side = screen.availLeft ?? screen.left ?? 0;
   const top = screen.availTop ?? screen.top ?? 0;
   const key = "caliper:" + [side, top, Math.max(screen.width, screen.height), Math.min(screen.width, screen.height)].join(":");
   if (screenKey === key) return;
+  const first = !screenKey;
   screenKey = key;
-  showScale(null, null);
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (Number.isFinite(saved?.ppi) && saved.ppi > 0 && Number.isFinite(saved.size)) showScale(saved.ppi, saved.size);
-  } catch (error) {
-    console.warn("Screen size could not be loaded", error);
+  pixelsPerInch = null;
+  origin = null;
+  const ppi = Number(new URLSearchParams(location.search).get("ppi"));
+  if (first && location.hash === "#caliper" && ppi >= 10 && ppi <= 2000) {
+    pixelsPerInch = ppi;
+    try {
+      localStorage.setItem(key, JSON.stringify({ ppi }));
+    } catch (error) {
+      console.warn("Screen scale could not be saved", error);
+    }
+  } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (Number.isFinite(saved?.ppi) && saved.ppi >= 10 && saved.ppi <= 2000) pixelsPerInch = saved.ppi;
+    } catch (error) {
+      console.warn("Screen scale could not be loaded", error);
+    }
   }
+  selectUnit(pixelsPerInch ? "mm" : "px");
 }
 
 function resizeCaliper() {
   if (!caliper.clientWidth) return;
   loadScreen();
-  const zoom = devicePixelRatio * (window.visualViewport?.scale || 1);
-  pixelsPerMm = pixelsPerInch / (25.4 * zoom);
-  end = Math.min(caliper.clientWidth, end ?? (pixelsPerMm ? 50 * pixelsPerMm : 200));
+  const zoom = window.visualViewport?.scale || 1;
+  const cssPixelsPerInch = pixelsPerInch ? pixelsPerInch / devicePixelRatio : 96;
+  pixelsPerMm = cssPixelsPerInch / (25.4 * zoom);
+  end = Math.min(caliper.clientWidth, end ?? (pixelsPerInch ? 50 * pixelsPerMm : 200));
   start = Math.min(start, end);
   measure();
 }
 
-const ppi = Number(new URLSearchParams(location.search).get("ppi"));
-if (location.hash === "#caliper" && ppi >= 10 && ppi <= 2000) {
-  loadScreen();
-  setScale(ppi, screenPixels() / ppi);
-}
 new ResizeObserver(resizeCaliper).observe(caliper);
 window.visualViewport?.addEventListener("resize", resizeCaliper);
 window.addEventListener("resize", resizeCaliper);

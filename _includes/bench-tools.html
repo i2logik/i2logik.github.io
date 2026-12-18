@@ -7,17 +7,15 @@
     <div class="gauge"><output id="reading"></output></div>
   </div>
   <div class="row">
-    <button type="button" id="units">mm / in</button>
+    <div id="units" role="group" aria-label="Measurement unit">
+      <button type="button" aria-pressed="true">px</button>
+      <button type="button" aria-pressed="false">mm</button>
+      <button type="button" aria-pressed="false">in</button>
+    </div>
     <button type="button" id="zero">Zero</button>
     <button type="button" id="absolute">Absolute</button>
     <output id="calibration"></output>
     <label class="wide-scale"><input type="checkbox" id="full-scale">Full width</label>
-  </div>
-  <div class="row screen-scale">
-    <label>Screen diagonal (in)<input type="number" id="screen-diagonal" min="1" max="300" step="any" inputmode="decimal"></label>
-    <span>or</span>
-    <label>Pixels per inch<input type="number" id="pixel-density" min="10" max="2000" step="any" inputmode="decimal"></label>
-    <button type="button" id="default-scale" hidden>Reset</button>
   </div>
 </section>
 

@@ -551,14 +551,17 @@ dialog:has(#full-scale:checked) { width: 96vw; }
   color: #1c2620;
   box-shadow: inset 1px 2px 5px #18271c;
 }
-#caliper [hidden] { display: none; }
-.screen-scale { border-top: 1px solid var(--rule); padding-top: 16px; }
-.screen-scale span { color: var(--muted); font-size: 14px; padding-block: 9px; }
-.screen-scale label { width: 145px; }
+#caliper .row { align-items: center; }
+#units { display: flex; }
+#units button { min-width: 44px; border-radius: 0; }
+#units button:first-child { border-radius: 5px 0 0 5px; }
+#units button:last-child { border-radius: 0 5px 5px 0; }
+#units button[aria-pressed=true] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+#calibration:empty { display: none; }
 @media (max-width: 610px) {
   #caliper { padding-inline: 12px; }
+  #caliper .row button { padding-inline: 7px; }
   .caliper-body { margin-inline: 23px; }
-  .screen-scale label { width: calc(50% - 17px); font-size: 12px; }
 }
 .folio {
   padding: 2%;
@@ -713,8 +716,8 @@ dialog:has(#pins) { width: min(96vw,1240px); }
   main > dialog > .panel { padding: 16px 22px; }
   main > dialog h2 { margin-bottom: 12px; font-size: 22px; }
   #pins iframe { height: calc(91dvh - 78px); }
-  .caliper-body { height: 115px; margin-top: 76px; }
-  .jaw { height: 136px; }
+  .caliper-body { height: 107px; margin-top: 70px; }
+  .jaw { height: 128px; }
   #caliper .row { margin-top: 10px; }
   #reminder-form { gap: 10px; }
 }
