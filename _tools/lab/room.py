@@ -730,13 +730,17 @@ def animate_printer(carriage, head, feed, loom, bed, case, progress):
         bottom = min(p[2] for p in part.bound_box)
         top = max(p[2] for p in part.bound_box)
         layers.append((part, part.location.z + bottom, top - bottom, bottom))
-    scene.frame_end = 156
+    scene.render.fps = 8
+    side_frames = 12
+    print_frames = 16 * 4 * side_frames
+    park_frames = 4 * scene.render.fps
+    scene.frame_end = print_frames + park_frames
     for frame in range(1, scene.frame_end + 1):
-        t = min(1, frame / 144)
-        corner = ((frame - 1) % 24) / 6
+        t = min(1, frame / print_frames)
+        corner = (min(frame - 1, print_frames) / side_frames) % 4
         x = max(-1, min(1, 1 - 2 * abs(corner - 1.5)))
         y = max(-1, min(1, 1 - 2 * abs(corner - 2.5)))
-        park = max(0, (frame - 144) / 12)
+        park = max(0, (frame - print_frames) / park_frames)
         height = 1.032 + .681 * t
         dx = .1 + x * 1.026 - .629 - .65 * park
         dz = height - 1.713 + .86 * park
@@ -1151,9 +1155,79 @@ def prototype():
         cube(-1.468, y, 0.202, 0.141, 0.139, 0.098, black, 0.008)
         cube(-1.468, y, 0.372, 0.104, 0.108, 0.251, iron, 0.009)
         signals.append(Vector((-1.468, y, 0.493)))
+    uart = []
+    for i in (6, 7, 8):
+        x = 0.113 + 0.078 * i
+        uart.append(jumper_socket(x, 0.988, 0.242))
     assembly = group(start, -6.171, -3.591, -0.075, (0, 0, 0.118))
     lamp((-6.34, -3.79, 3.45), (-6.171, -3.591, 0), 2.5, 115, 'f8f3de')
-    return [assembly.matrix_basis @ pin for pin in power], [assembly.matrix_basis @ pin for pin in signals]
+    return [[assembly.matrix_basis @ pin for pin in row] for row in (power, signals, uart)]
+
+
+def jumper_socket(x, y, z, rotation=None):
+    start = len(scene.objects)
+    cube(0, 0, 0.173, 0.074, 0.074, 0.346, black, 0.006)
+    cube(0, -0.037, 0.226, 0.041, 0.003, 0.077, rubber, 0.002)
+    cube(0, -0.039, 0.231, 0.027, 0.003, 0.036, steel, 0.002)
+    cyl(0, 0, 0.346, 0.028, 0.012, ink, 0.002)
+    socket = group(start, x, y, z, rotation)
+    return socket.matrix_basis @ Vector((0, 0, 0.346))
+
+
+def usb_uart(pins):
+    start = len(scene.objects)
+    mask = mat('18567a', 0.2, 0.35)
+    cube(0, 0, 0.039, 0.912, 0.472, 0.044, mask, 0.012)
+    sockets = []
+    for i in range(5):
+        y = (2 - i) * 0.078
+        cyl(-0.389, y, 0.016, 0.029, 0.031, tin, 0.006)
+        cube(-0.389, y, 0.068, 0.021, 0.021, 0.107, brass, 0.002)
+        cube(-0.504, y, 0.111, 0.249, 0.021, 0.021, brass, 0.002)
+        cube(-0.457, y, 0.111, 0.076, 0.076, 0.084, ink, 0.004)
+        if i in (1, 2, 3):
+            sockets.append(jumper_socket(-0.507, y, 0.111, (-pi / 2, 0, pi / 2)))
+    cube(-0.05, 0, 0.094, 0.28, 0.169, 0.064, black, 0.009)
+    cyl(-0.158, -0.057, 0.126, 0.012, 0.002, ash, 0)
+    for sign in [-1, 1]:
+        for i in range(8):
+            cube(-0.166 + 0.033 * i, sign * 0.107, 0.073, 0.015, 0.059, 0.023, tin, 0.002)
+        for x in (-0.272, 0.145, 0.243):
+            cube(x, sign * 0.161, 0.073, 0.068, 0.033, 0.023, tin, 0.002)
+            cube(x, sign * 0.161, 0.079, 0.04, 0.034, 0.031, ceramic if x > 0 else ink, 0.003)
+        cube(0, sign * 0.213, 0.062, 0.618, 0.009, 0.002, cream, 0)
+    text(-0.049, -0.174, 0.063, 'UART', 0.063, cream, (0, 0, 0))
+    for y, colour in [(0.062, lime), (-0.04, orange)]:
+        cube(-0.28, y, 0.079, 0.068, 0.045, 0.032, bone, 0.004)
+        cube(-0.28, y, 0.098, 0.042, 0.04, 0.017, colour, 0.003)
+    cube(0.38, 0, 0.113, 0.204, 0.271, 0.101, steel, 0.026)
+    for y in (-0.071, 0.071):
+        cyl(0.38, y, 0.016, 0.024, 0.032, tin, 0.004)
+        cube(0.36, y, 0.164, 0.051, 0.022, 0.002, iron, 0.001)
+    cube(0.494, 0, 0.113, 0.033, 0.217, 0.073, tin, 0.012)
+    cube(0.626, 0, 0.113, 0.239, 0.258, 0.165, rubber, 0.037)
+    cyl(0.819, 0, 0.113, 0.073, 0.163, ink, 0.006, side, 0.053)
+    for i in range(4):
+        cyl(0.765 + i * 0.036, 0, 0.113, 0.077 - i * 0.005, 0.019, black, 0.003, side)
+    adapter = group(start, -3.674, -2.584, 0.038, (0, 0, 0.365))
+    leads = [
+        (rubber, (-5.55, -2.238, 0.98), (-5.036, -2.372, 0.864), (-4.851, -2.67, 0.353)),
+        (mat('ff962c'), (-5.424, -2.523, 0.873), (-5.044, -2.639, 0.812), (-4.847, -2.902, 0.363)),
+        (mat('6bd8df'), (-5.351, -2.72, 0.789), (-5.098, -2.881, 0.67), (-4.852, -3.045, 0.349))
+    ]
+    for pin, socket, (colour, rise, arch, bend) in zip(pins, sockets, leads):
+        end = adapter.matrix_basis @ socket
+        wire([pin, pin + Vector((0, 0, 0.118)), rise, arch, bend,
+              end + Vector((-0.118, -0.044, 0.008)), end], 0.021, colour)
+    cube(0.931, -1.733, 0.582, 0.201, 0.102, 0.091, steel, 0.009)
+    cube(0.931, -1.928, 0.582, 0.264, 0.333, 0.156, rubber, 0.029)
+    cyl(0.931, -2.161, 0.582, 0.068, 0.164, ink, 0.007, front)
+    for i in range(4):
+        cyl(0.931, -2.11 - i * 0.035, 0.582, 0.077 - i * 0.002, 0.017, black, 0.003, front)
+    wire([adapter.matrix_basis @ Vector((0.89, 0, 0.113)), (-2.675, -2.184, 0.196), (-2.465, -2.112, 0.311),
+          (-2.237, -2.032, 0.372), (-1.871, -1.981, 0.36), (-1.235, -1.948, 0.149),
+          (-0.462, -1.939, 0.093), (0.474, -2.276, 0.347), (0.863, -2.435, 0.537),
+          (0.931, -2.328, 0.58), (0.931, -2.224, 0.582)], 0.046, mat('343940', 0.07, 0.38))
 
 
 def compact_supply(power):
@@ -1209,7 +1283,8 @@ def test_equipment():
         cube(0, 0, -0.701, 2.296, 1.759, 0.128, rubber)
         cube(0, 0, -0.397, 0.498, 1.113, 0.607, steel)
         group(start, sign * 4.842, 2.458, 0.612, (0, 0, -sign * 0.18), 0.8)
-    power, signals = prototype()
+    power, signals, uart = prototype()
+    usb_uart(uart)
     compact_supply(power)
     meter(-4.71, -1.54)
     start = len(scene.objects)
@@ -1579,10 +1654,12 @@ def meter(x, y):
     body = group(start, x, y, 0.247, (-1.11, 0, -0.371), 0.85)
     common = body.matrix_basis @ Vector((0.138, -0.566, -0.036))
     volts = body.matrix_basis @ Vector((0.414, -0.566, -0.036))
-    wire([common, (-4.27, -2.29, 0.317), (-3.99, -3.015, 0.105),
+    wire([common, (-4.574, -2.134, 0.28), (-4.552, -2.762, 0.047),
+          (-4.441, -3.27, 0.049), (-4.21, -3.748, 0.077),
           (-4.067, -4.226, 0.084), (-4.392, -5.129, 0.052), (-4.985, -5.338, 0.038),
           (-5.365, -5.315, 0.078)], 0.035, rubber)
-    wire([volts, (-3.8, -2.17, 0.33), (-3.31, -2.59, 0.142),
+    wire([volts, (-4.231, -2.114, 0.226), (-4.281, -2.652, 0.045),
+          (-4.235, -3.156, 0.047), (-4.136, -3.431, 0.086),
           (-3.64, -3.87, 0.074), (-3.79, -4.934, 0.078), (-4.27, -5.629, 0.065),
           (-4.53, -5.82, 0.034), (-4.863, -5.785, 0.078)], 0.036, red)
     for px, py, angle, colour in [(-5.365, -5.315, 3.08, rubber), (-4.863, -5.785, 3.02, red)]:
@@ -1874,6 +1951,9 @@ def make_wall(n):
     if night:
         lamp((8, -1.8, 5.4), (2, 2, 1.2), 3.5, 227, 'f744cc')
         lamp((-7, -1.8, 3), (-1, 0, 1.2), 1.8, 129, '23d9ff')
+    if args.print_frames and n != 3:
+        group(start, -R * sin(n * pi / 2), R * cos(n * pi / 2), 0, (0, 0, n * pi / 2))
+        return
     if n == 0:
         window()
         shelf(3.624, 4.842, 10.977)

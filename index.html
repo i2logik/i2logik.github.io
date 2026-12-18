@@ -9,8 +9,7 @@ header:
   <div class="stage">
     <div class="panorama">
       <div class="room" id="bench">
-        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser. The shelf holds Test Driven Development for Embedded C and other engineering books." fetchpriority="high" draggable="false">
-        <img class="uart" src="{{ '/assets/images/usb-uart.svg' | relative_url }}?v={{ site.time | date: '%s' }}" alt="USB serial adapter connecting the workstation to the development board" draggable="false">
+        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply, logic analyser and USB serial adapter. The shelf holds Test Driven Development for Embedded C and other engineering books." fetchpriority="high" draggable="false">
         <img class="sign" src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="" draggable="false">
         <div class="crt">
           <h1>i2logik <span>Embedded Systems</span></h1>
@@ -53,7 +52,7 @@ header:
       </div>
       <div class="room" id="boards" hidden>
         <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
-        <video id="print" data-src="{{ '/assets/images/print-night.mp4' | relative_url }}" preload="none" playsinline muted aria-hidden="true"></video>
+        <video id="print" data-src="{{ '/assets/images/print-night.mp4' | relative_url }}?v=2" preload="none" playsinline muted aria-hidden="true"></video>
         <a class="target" href="#stock" data-bin="wire" aria-label="Hook-up wire"></a>
         <a class="target" href="#stock" data-bin="resistors" aria-label="Resistors"></a>
         <a class="target" href="#stock" data-bin="caps" aria-label="Capacitors"></a>
