@@ -8,7 +8,7 @@ const scale = caliper.querySelector("canvas");
 let screenKey;
 let pixelsPerInch;
 let pixelsPerMm;
-let unit = "px";
+let unit = "mm";
 let origin = null;
 let start = 0;
 let end;
@@ -142,7 +142,6 @@ function loadScreen() {
       console.warn("Screen scale could not be loaded", error);
     }
   }
-  selectUnit(pixelsPerInch ? "mm" : "px");
 }
 
 function resizeCaliper() {
@@ -151,7 +150,7 @@ function resizeCaliper() {
   const zoom = window.visualViewport?.scale || 1;
   const cssPixelsPerInch = pixelsPerInch ? pixelsPerInch / devicePixelRatio : 96;
   pixelsPerMm = cssPixelsPerInch / (25.4 * zoom);
-  end = Math.min(caliper.clientWidth, end ?? (pixelsPerInch ? 50 * pixelsPerMm : 200));
+  end = Math.min(caliper.clientWidth, end ?? 50 * pixelsPerMm);
   start = Math.min(start, end);
   measure();
 }
