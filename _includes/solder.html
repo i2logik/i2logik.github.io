@@ -1,0 +1,100 @@
+<section class="panel" id="solder">
+  <h2>Soldering station</h2>
+  <div class="solder-bench">
+    <div class="solder-board">
+      <svg viewBox="0 0 560 440" aria-hidden="true">
+        <defs>
+          <linearGradient id="mask" x2=".7" y2="1">
+            <stop stop-color="#116054"/><stop offset=".6" stop-color="#07473f"/><stop offset="1" stop-color="#073832"/>
+          </linearGradient>
+          <linearGradient id="ic" x2=".15" y2="1">
+            <stop stop-color="#383d40"/><stop offset="1" stop-color="#14191b"/>
+          </linearGradient>
+          <g id="mount">
+            <circle r="18" fill="#bc904e" stroke="#eac982" stroke-width="3"/>
+            <circle r="11" fill="#0b141a" stroke="#554224" stroke-width="3"/>
+          </g>
+          <g id="smd">
+            <rect x="-28" y="-12" width="56" height="24" rx="3" fill="#aab9b6" stroke="#092b2a" stroke-width="2"/>
+            <rect x="-19" y="-11" width="38" height="22" rx="1" fill="currentColor"/>
+          </g>
+        </defs>
+        <rect width="560" height="440" rx="22" fill="url(#mask)"/>
+        <rect x="9" y="9" width="542" height="422" rx="16" stroke="#82b8a6" fill="none" stroke-width="1.5"/>
+        <g fill="none" stroke="#248677" stroke-width="9" stroke-linejoin="round">
+          <path d="M66 94V75H381V115M381 75H445V115M180 325V366"/>
+          <path d="M381 185H445V161M445 185H493V198"/>
+          <path d="M180 185H252L322 255H486L493 248M441 255V288"/>
+          <path d="M180 255H121V276M121 320V349H94M381 325H408L441 358V368"/>
+          <path d="M180 115H129L108 136H66V159M44 349H27V183L66 144M441 405V414H102L27 339"/>
+          <path d="M313 75V55M267 55H240M441 331H465"/>
+        </g>
+        <g fill="#071e20" stroke="#70aea0" stroke-width="3">
+          <circle cx="172" cy="75" r="5"/>
+          <circle cx="240" cy="55" r="5"/><circle cx="465" cy="331" r="5"/>
+          <circle cx="129" cy="115" r="5"/><circle cx="180" cy="366" r="5"/>
+        </g>
+        <g fill="#d4e8dc" font-family="monospace" font-size="16">
+          <use href="#mount" x="36" y="36"/><use href="#mount" x="524" y="36"/>
+          <use href="#mount" x="36" y="404"/><use href="#mount" x="524" y="404"/>
+          <text x="70" y="44">U1 · REV A</text>
+          <text x="217" y="410">TIMER / 01</text>
+          <g fill="#1e292c" stroke="#070d0e" stroke-width="3">
+            <rect x="45" y="79" width="43" height="98" rx="5"/>
+          </g>
+          <path fill="#d2ae66" d="M59 90h14v14H59zm0 59h14v14H59z"/>
+          <text x="94" y="101">+5V</text><text x="94" y="164">GND</text>
+          <g color="#192225">
+            <use href="#smd" transform="translate(445 138) rotate(90)"/>
+            <use href="#smd" transform="translate(493 225) rotate(90)"/>
+            <use href="#smd" transform="translate(121 298) rotate(90)"/>
+          </g>
+          <text transform="translate(440 124) rotate(90)">103</text>
+          <text transform="translate(488 211) rotate(90)">683</text>
+          <text transform="translate(116 284) rotate(90)">102</text>
+          <text x="465" y="144">R1</text><text x="449" y="231">R2</text><text x="79" y="306">R3</text>
+          <g color="#b38755">
+            <use href="#smd" transform="translate(441 311) rotate(90)"/>
+            <use href="#smd" transform="translate(441 384) rotate(90)"/>
+            <use href="#smd" x="290" y="55"/>
+          </g>
+          <text x="467" y="317">C1</text><text x="467" y="380">C2</text><text x="329" y="60">C3</text>
+          <rect x="41" y="334" width="56" height="30" rx="3" fill="#babfc1"/>
+          <rect id="solder-led" x="49" y="334" width="40" height="30" rx="3" fill="#4a7460"/>
+          <path d="M54 334v30" stroke="#224939" stroke-width="4"/>
+          <text x="61" y="322">D1</text>
+        </g>
+        <rect x="202" y="71" width="156" height="298" rx="6" stroke="#c2dfd5" stroke-width="3" fill="none"/>
+        <rect x="209" y="78" width="142" height="284" rx="6" fill="url(#ic)" stroke="#0c181a" stroke-width="4"/>
+        <circle cx="230" cy="101" r="9" fill="#0b1519" stroke="#4c5657"/>
+        <text transform="translate(270 295) rotate(-90)" font-family="monospace" font-size="36" fill="#c2c9c6">TLC555</text>
+        <text transform="translate(312 280) rotate(-90)" font-family="monospace" font-size="22" fill="#83918f">SOIC 8</text>
+      </svg>
+      {% assign pins = "GND,TRIG,OUT,RESET,CTRL,THRES,DISCH,VDD" | split: "," %}
+      {% for pin in pins %}
+        <button class="pad" type="button" aria-label="Pin {{ forloop.index }} {{ pin }}" data-pin="{{ pin }}"><span>{{ forloop.index }}</span></button>
+      {% endfor %}
+      <div class="iron-tip" hidden></div>
+    </div>
+    <div class="solder-controls">
+      <h3>555 LED flasher</h3>
+      <p>Hold each pin. Release in the green band.</p>
+      <div class="heat"><span></span></div>
+      <div class="solder-count"><output id="joint-count"></output><span>350 °C</span></div>
+      <output id="joint" role="status"></output>
+      <div class="row">
+        <button id="solder-test">Test circuit</button>
+        <button id="solder-reset">Reset</button>
+      </div>
+      <details>
+        <summary>Component values</summary>
+        <dl>
+          <dt>R1 / R2</dt><dd>10 kΩ / 68 kΩ</dd>
+          <dt>R3</dt><dd>1 kΩ</dd>
+          <dt>C1</dt><dd>10 µF</dd>
+          <dt>C2 / C3</dt><dd>10 nF / 100 nF</dd>
+        </dl>
+      </details>
+    </div>
+  </div>
+</section>

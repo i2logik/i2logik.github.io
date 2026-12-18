@@ -15,6 +15,7 @@ parser.add_argument("lighting", choices=["day", "night"])
 parser.add_argument("walls", nargs="+", choices=walls)
 parser.add_argument("--width", type=int)
 parser.add_argument("--samples", type=int)
+parser.add_argument("--print-frames", action="store_true")
 parser.add_argument("--font", help="Path to the medium weight of Plex Mono")
 parser.add_argument("--output", type=Path, default=Path.cwd())
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -338,7 +339,7 @@ def window():
 
 
 def books(x, z):
-    books = [('THE ART OF ELECTRONICS', '144969', 0.6, 2.43), ('CODE', 'dbb151', 0.35, 2.06), ('THE C PROGRAMMING LANGUAGE', '954734', 0.34, 2.27), ('HACKERS', '626149', 0.41, 1.94), ('DESIGN PATTERNS', '973b29', 0.41, 2.22), ('UNIX POWER TOOLS', '263646', 0.66, 2.39), ('THE RISC-V READER', '097989', 0.34, 2.28)]
+    books = [('THE ART OF ELECTRONICS', '144969', 0.6, 2.43), ('CODE', 'dbb151', 0.35, 2.06), ('THE C PROGRAMMING LANGUAGE', '954734', 0.34, 2.27), ('HACKERS', '626149', 0.41, 1.94), ('DESIGN PATTERNS', '973b29', 0.41, 2.22), ('UNIX POWER TOOLS', '263646', 0.66, 2.39), ('THE RISC-V READER', '097989', 0.34, 2.28), ('TEST DRIVEN DEVELOPMENT FOR EMBEDDED C', '7c263b', 0.46, 2.37)]
     for title, color, w, h in books:
         m = mat(color)
         x += w * 0.5
@@ -642,39 +643,47 @@ def printer():
             cyl(x, y, 0.08, 0.21, 0.153, rubber, 0.022)
         for i in range(6):
             cube(x + (i - 2.5) * 0.077, -2.43, 0.357, 0.035, 0.027, 0.252, black, 0.004)
+    carriage = []
     for x in [-2.42, 2.42]:
         rail(x, 0, 3.036, 5.88)
         rail(x, 0, 0.318, 4.08, front)
         cyl(x, -0.296, 2.964, 0.043, 5.36, tin)
         cube(x, -0.295, 0.742, 0.44, 0.465, 0.581, mod)
         cube(x, -0.287, 5.723, 0.421, 0.393, 0.37, orange)
-        cube(x, -0.31, 2.775, 0.536, 0.614, 0.744, orange)
+        carriage.append(cube(x, -0.31, 2.775, 0.536, 0.614, 0.744, orange))
         cube(x, -0.391, 0.729, 0.522, 0.462, 0.611, anodised, 0.027)
         for z in [0.469, 0.991]:
             cube(x, -0.395, z, 0.544, 0.477, 0.074, steel, 0.014)
         for z in [2.54, 3.01, 5.72]:
-            cyl(x, -0.628, z, 0.08, 0.09, steel, 0.012, front)
+            screw = cyl(x, -0.628, z, 0.08, 0.09, steel, 0.012, front)
+            if z < 5:
+                carriage.append(screw)
     for z in [0.313, 5.98]:
         rail(0, 0, z, 5.126, side)
     cube(0, -0.03, 5.842, 4.169, 0.073, 0.052, lights, 0.006)
     lamp((0, -0.168, 5.636), (0, -1.67, 0.65), 2, 240, '94fcff')
     for x in [-1.5, 1.5]:
         cyl(x, -0.212, 0.62, 0.078, 4.722, tin, 0.01, front)
+    bed_start = len(scene.objects)
     cube(0, -0.495, 0.824, 4.215, 4.211, 0.255, iron)
     cube(0, -0.495, 0.975, 4.334, 4.334, 0.085, plate)
     for i in [-1, 1]:
         for j in [-1, 1]:
             cyl(i * 1.87, -0.495 + j * 1.87, 1.03, 0.085, 0.04, tin)
+    bed = group(bed_start, 0, 0, 0)
     cube(0, -2.505, 0.392, 3.118, 0.557, 0.731, anodised, 0.068)
     cube(-0.328, -2.79, 0.4, 1.888, 0.027, 0.513, black)
     text(-0.327, -2.826, 0.498, 'PLA    210 / 60', 0.174, light)
     cube(-0.327, -2.83, 0.297, 1.613, 0.022, 0.044, slate, 0.004)
-    cube(-0.64, -2.85, 0.297, 0.982, 0.022, 0.044, light, 0.004)
+    progress = cube(-0.64, -2.85, 0.297, 0.982, 0.022, 0.044, light, 0.004)
     cyl(1.025, -2.831, 0.362, 0.274, 0.092, orange, 0.014, front)
     cyl(1.025, -2.88, 0.362, 0.237, 0.316, black, 0.018, front)
+    rails = len(scene.objects)
     for z in [2.512, 2.997]:
         cyl(0, -0.715, z, 0.063, 5.18, tin, 0.01, side)
     rail(0, -0.435, 2.777, 5.162, side)
+    carriage.append(group(rails, 0, 0, 0))
+    tool = len(scene.objects)
     x = 0.629
     cube(x, -0.937, 2.818, 1.104, 0.817, 1.138, anodised, 0.036)
     cube(x, -0.937, 3.422, 0.773, 0.668, 0.282, orange)
@@ -689,8 +698,10 @@ def printer():
     cyl(x, -1.547, 2.833, 0.148, 0.062, ink, 0.012, front)
     cube(x, -1.063, 2.119, 0.521, 0.466, 0.262, steel)
     cyl(x, -1.063, 1.858, 0.082, 0.261, brass, 0.007, None, 0.182)
-    wire([(x, -0.912, 3.488), (0.429, -0.69, 5), (1.216, 0.28, 6.918), (2.711, 0.852, 6.929), (4.067, 1.336, 2.748)], 0.038, bone)
-    wire([(x, -0.725, 3.498), (-0.319, -0.702, 4.027), (-1.782, -0.614, 3.489), (-2.618, -0.497, 2.907), (-2.726, 0.067, 0.787)], 0.109, black)
+    head = group(tool, 0, 0, 0)
+    feed = wire([(x, -0.912, 3.488), (0.429, -0.69, 5), (1.216, 0.28, 6.918), (2.711, 0.852, 6.929), (4.067, 1.336, 2.748)], 0.038, bone)
+    loom = wire([(x, -0.725, 3.498), (-0.319, -0.702, 4.027), (-1.782, -0.614, 3.489), (-2.618, -0.497, 2.907), (-2.726, 0.067, 0.787)], 0.109, black)
+    enclosure = len(scene.objects)
     cube(0.1, -1.178, 1.064, 2.146, 1.554, 0.071, teal, 0.026)
     for sign in [-1, 1]:
         cube(0.1 + sign * 1.026, -1.178, 1.387, 0.098, 1.565, 0.653, teal, 0.015)
@@ -699,7 +710,56 @@ def printer():
             torus(0.1 + sign * 0.885, y, 1.652, 0.071, 0.046, teal)
     for i in range(12):
         cube(-0.832 + i * 0.169, -1.925, 1.529, 0.085, 0.081, 0.359, teal, 0.012)
+    if args.print_frames:
+        case = list(scene.objects)[enclosure:]
+        for part in case:
+            part.parent = bed
+        animate_printer(carriage, head, feed, loom, bed, case, progress)
     group(start, -2.094, 0.944, 0, (0, 0, -0.047))
+
+
+def animate_printer(carriage, head, feed, loom, bed, case, progress):
+    bpy.context.view_layer.update()
+    mounts = [(obj, obj.location.z) for obj in carriage]
+    bends = []
+    for cable in [feed, loom]:
+        for point, weight in zip(cable.data.splines[0].bezier_points, [1, .63, .18]):
+            bends.append((point, point.co.copy(), weight))
+    layers = []
+    for part in case:
+        bottom = min(p[2] for p in part.bound_box)
+        top = max(p[2] for p in part.bound_box)
+        layers.append((part, part.location.z + bottom, top - bottom, bottom))
+    scene.frame_end = 156
+    for frame in range(1, scene.frame_end + 1):
+        t = min(1, frame / 144)
+        corner = ((frame - 1) % 24) / 6
+        x = max(-1, min(1, 1 - 2 * abs(corner - 1.5)))
+        y = max(-1, min(1, 1 - 2 * abs(corner - 2.5)))
+        park = max(0, (frame - 144) / 12)
+        height = 1.032 + .681 * t
+        dx = .1 + x * 1.026 - .629 - .65 * park
+        dz = height - 1.713 + .86 * park
+        head.location = (dx, 0, dz)
+        bed.location.y = .115 - .746 * y - 1.54 * park
+        progress.scale.x = 1.64 * t
+        progress.location.x = -1.133 + .806 * t
+        progress.keyframe_insert("scale", frame=frame)
+        for obj, z in mounts:
+            obj.location.z = z + dz
+            obj.keyframe_insert("location", frame=frame)
+        for obj in [head, bed, progress]:
+            obj.keyframe_insert("location", frame=frame)
+        for point, origin, weight in bends:
+            point.co = origin + Vector((dx, 0, dz)) * weight
+            point.keyframe_insert("co", frame=frame)
+        for part, base, size, bottom in layers:
+            part.hide_render = height < base
+            part.keyframe_insert("hide_render", frame=frame)
+            part.scale.z = max(.001, min(1, (height - base) / size))
+            part.location.z = base - bottom * part.scale.z
+            part.keyframe_insert("location", frame=frame)
+            part.keyframe_insert("scale", frame=frame)
 
 
 def print_cabinet():
@@ -1907,4 +1967,13 @@ for wall_name in args.walls:
     camera.rotation_euler = (pi / 2, 0, angle)
     filename = f"{wall_name}-{args.lighting}.webp"
     scene.render.filepath = str((args.output / filename).resolve())
-    bpy.ops.render.render(write_still=True)
+    if args.print_frames:
+        scene.render.use_persistent_data = True
+        scene.render.use_border = scene.render.use_crop_to_border = True
+        scene.render.border_min_x, scene.render.border_max_x = .009, .225
+        scene.render.border_min_y, scene.render.border_max_y = .542, .779
+        scene.render.image_settings.file_format = 'PNG'
+        scene.render.filepath = str(args.output.resolve() / 'frame-')
+        bpy.ops.render.render(animation=True)
+    else:
+        bpy.ops.render.render(write_still=True)

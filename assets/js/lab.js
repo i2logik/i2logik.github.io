@@ -9,12 +9,44 @@ const computer = document.querySelector("#computer");
 const rooms = ["network", "bench", "boards", "printing"].map(id => document.getElementById(id));
 const panorama = document.querySelector(".panorama");
 const pc = document.querySelector("#terminal");
+const printer = document.querySelector("#print");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let printerVisible = false;
+let printTime = 0;
 let yaw = 0;
 let tilt = 14;
 let day = false;
 let drag;
 let moved = false;
 let previousParent;
+
+function updatePrinter() {
+  if (!printerVisible || document.hidden || reducedMotion.matches || document.querySelector("dialog[open]")) {
+    printer.pause();
+    return;
+  }
+  const source = day ? printer.dataset.src.replace("night", "day") : printer.dataset.src;
+  if (printer.getAttribute("src") !== source) {
+    printTime = printer.currentTime;
+    printer.classList.remove("visible");
+    printer.src = source;
+  }
+  if (printer.ended) return;
+  printer.play().catch(error => {
+    if (error.name !== "AbortError") printer.classList.remove("visible");
+  });
+}
+
+printer.onloadedmetadata = () => {
+  if (printTime) printer.currentTime = Math.min(printTime, printer.duration - .05);
+};
+printer.onplaying = () => printer.classList.add("visible");
+new IntersectionObserver(([entry]) => {
+  printerVisible = entry.isIntersecting;
+  updatePrinter();
+}).observe(printer);
+document.addEventListener("visibilitychange", updatePrinter);
+reducedMotion.addEventListener("change", updatePrinter);
 
 function setLight() {
   const name = day ? "day" : "night";
@@ -23,6 +55,7 @@ function setLight() {
     image.src = (image.dataset.src || image.src).replace(/(night|day)\.webp/, name + ".webp");
   }
   lamp.setAttribute("aria-label", day ? "Switch to night" : "Switch to daylight");
+  updatePrinter();
 }
 
 function rotate(angle, animate = false, pitch = tilt) {
@@ -195,6 +228,8 @@ if (typeof dialog.showModal === "function") {
   window.addEventListener("resize", () => rotate(yaw));
   stage.classList.add("interactive");
   for (const modal of [dialog, computer]) {
+    modal.addEventListener("close", updatePrinter);
+    modal.addEventListener("toggle", updatePrinter);
     modal.querySelector(".close").onclick = closePanel;
     modal.oncancel = event => {
       event.preventDefault();

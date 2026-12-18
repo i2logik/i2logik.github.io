@@ -9,7 +9,7 @@ header:
   <div class="stage">
     <div class="panorama">
       <div class="room" id="bench">
-        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser" fetchpriority="high" draggable="false">
+        <img src="{{ '/assets/images/lab-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A workstation, multimeter, e-paper clock and prototype board wired to a bench supply and logic analyser. The shelf holds Test Driven Development for Embedded C and other engineering books." fetchpriority="high" draggable="false">
         <img class="uart" src="{{ '/assets/images/usb-uart.svg' | relative_url }}?v={{ site.time | date: '%s' }}" alt="USB serial adapter connecting the workstation to the development board" draggable="false">
         <img class="sign" src="{{ '/assets/images/i2logik.svg' | relative_url }}" alt="" draggable="false">
         <div class="crt">
@@ -34,12 +34,12 @@ header:
           <path pathLength="1" d="M41 139 C46 114 26 108 33 93 S56 78 44 59 S18 38 32 4"/>
         </svg>
         <a class="target calendar" href="#agenda" aria-label="Reminders" aria-describedby="next-reminder"><time></time><span></span><small id="next-reminder">No reminders</small></a>
-        <a class="target books" href="#library" aria-label="Bookshelf"></a>
         <button class="target lamp" aria-label="Switch to daylight" type="button"></button>
       </div>
       <div class="room" id="printing" hidden>
         <img data-src="{{ '/assets/images/printing-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="Electronics bench with a clamp magnifier, development boards, hand tools, soldering station and oscilloscope" draggable="false">
         {% include oscilloscope.html %}
+        <a class="target station" href="#solder" aria-label="Soldering station"></a>
         <a class="target pi" href="{{ '/pinout/' | relative_url }}#pi" aria-label="Raspberry Pi 40-pin header"></a>
         <a class="target uno" href="{{ '/pinout/' | relative_url }}#uno" aria-label="Arduino Uno R3 pinout"></a>
         <a class="target nano" href="{{ '/pinout/' | relative_url }}#nano" aria-label="Arduino Nano pinout"></a>
@@ -53,6 +53,7 @@ header:
       </div>
       <div class="room" id="boards" hidden>
         <img data-src="{{ '/assets/images/boards-night.webp' | relative_url }}?v={{ site.time | date: '%s' }}" alt="A 3D printer, filament spools, wire reels, an SWD programming fixture, debug probes, component sample books and PCB trays" draggable="false">
+        <video id="print" data-src="{{ '/assets/images/print-night.mp4' | relative_url }}" preload="none" playsinline muted aria-hidden="true"></video>
         <a class="target" href="#stock" data-bin="wire" aria-label="Hook-up wire"></a>
         <a class="target" href="#stock" data-bin="resistors" aria-label="Resistors"></a>
         <a class="target" href="#stock" data-bin="caps" aria-label="Capacitors"></a>
@@ -101,6 +102,7 @@ header:
 
 <div hidden>
   {% include instruments.html %}
+  {% include solder.html %}
   {% include bench-tools.html %}
   {% include amp.html %}
   {% include network.html %}
@@ -147,7 +149,7 @@ header:
   </form>
 </dialog>
 <script src="{{ '/assets/lab/xterm.js' | relative_url }}?v=6.0.0"></script>
-{% assign modules = "lab,desktop,bench-tools,stock,instruments,supply,reminders,amp,network" | split: "," %}
+{% assign modules = "lab,desktop,bench-tools,stock,instruments,solder,supply,reminders,amp,network" | split: "," %}
 {% for module in modules %}
 <script type="module" src="{{ '/assets/js/' | append: module | append: '.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endfor %}

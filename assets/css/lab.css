@@ -35,6 +35,19 @@
 #bench { overflow: visible; transform-style: preserve-3d; }
 #network { --wall: 90deg; }
 #boards { --wall: -90deg; }
+#print {
+  position: absolute;
+  left: .88%;
+  top: 22.13%;
+  width: 21.6%;
+  height: 23.72%;
+  pointer-events: none;
+  object-fit: fill;
+  opacity: 0;
+  mask-image: linear-gradient(to right, transparent, black 4% 95%, transparent), linear-gradient(transparent, black 4% 96%, transparent);
+  mask-composite: intersect;
+}
+#print.visible { opacity: 1; }
 #printing { --wall: 180deg; }
 .guitar-neck { inset: 21% 0 46% 91%; }
 .guitar-body { inset: 47% 92.5% 30% 0; }
@@ -332,7 +345,6 @@
   @keyframes smoke-fade { from { opacity: .32; } to { opacity: 0; } }
 }
 .lamp { inset: 17% 75% 74% 13.5%; }
-.books { inset: 14% 29% 77.5% 60.5%; }
 .parts { inset: 17% 25% 62% 58.5%; }
 .pi { inset: 44.5% 57.4% 49% 36.5%; }
 .uno { inset: 44.5% 52.7% 49% 42.6%; }
@@ -485,9 +497,6 @@ label { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
 @media (max-width: 480px) {
   .console { padding: 8px 4px; }
 }
-.titles { list-style: none; padding: 0; }
-.titles li { padding-block: .64em; border-top: 1px solid var(--rule); font-size: 18px; }
-.titles span { display: block; color: var(--muted); font-size: 14px; }
 .resistor { display: grid; place-items: center; height: 120px; background: linear-gradient(#c7d3da,#778991) center / 100% 7px no-repeat; }
 .resistor div { display: flex; justify-content: space-around; width: 55%; height: 68%; background: #ebd198; border-radius: 28px; overflow: hidden; }
 .resistor i { width: 9%; }
