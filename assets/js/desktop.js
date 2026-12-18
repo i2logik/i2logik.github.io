@@ -1,4 +1,4 @@
-import { disconnect, openSerial } from "./serial.js?v=5";
+import { disconnect, openSerial } from "./serial.js?v=6";
 import { stopPlayer } from "./player.js";
 
 const computer = document.querySelector("#computer");

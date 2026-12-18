@@ -11,8 +11,9 @@ and leaves the board running. A hidden browser tab pauses Linux.
 The simulation uses the 2.7 to 5.5 V range in the
 [Uno R3 datasheet](https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf).
 Below 2.7 V the board loses power and its temporary files. Above 5.5 V the
-simulated supply trips. The damage effect is fictional. Switch the output
-back on to restore the board. The console retains earlier output across boots.
+simulated supply trips and the board burns out. The damaged board draws no
+current and cannot boot. The browser stores this state in local storage under
+`lab-board-burned`. The console retains earlier output across boots.
 
 ## Rebuild
 

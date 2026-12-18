@@ -1,4 +1,4 @@
-import { createBoard } from "./terminal.js?v=5";
+import { createBoard } from "./terminal.js?v=6";
 
 const bench = document.querySelector("#bench");
 const computer = document.querySelector("#computer");

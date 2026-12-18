@@ -33,6 +33,7 @@ export function createBoard(onStop) {
 
   function focus() {
     if (loaded && connected && computer.open && !serial.hidden && !document.hidden) {
+      frame.focus({ preventScroll: true });
       frame.contentWindow.postMessage("focus", "*");
     }
   }

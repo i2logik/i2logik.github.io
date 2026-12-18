@@ -162,7 +162,7 @@
 #supply-meter span + span { color: #ffe4be; }
 .output-off #supply-meter { text-shadow: none; color: #56716c; }
 .output-off #supply-meter span + span { color: #866d55; }
-.output-off::after, .brownout::after {
+.output-off::after, .brownout::after, .scorched::after {
   content: "";
   position: absolute;
   left: 29.36%;

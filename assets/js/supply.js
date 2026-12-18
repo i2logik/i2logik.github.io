@@ -11,8 +11,21 @@ const currentKnob = document.querySelector("#current-knob");
 const loadOhms = 5 / .428;
 const brownoutVoltage = 2.7;
 const tripVoltage = 5.5;
+const damageKey = "lab-board-burned";
 let enabled = true;
 let knob;
+
+try {
+  if (localStorage.getItem(damageKey) === "1") bench.classList.add("scorched");
+} catch (error) {
+  console.warn("Could not read board damage", error);
+}
+
+window.addEventListener("storage", event => {
+  if (event.key !== damageKey || event.newValue !== "1") return;
+  bench.classList.add("scorched");
+  update();
+});
 
 function close() {
   panel.hidden = true;
@@ -26,6 +39,11 @@ function trip() {
   voltage.value = voltage.defaultValue;
   current.value = current.defaultValue;
   bench.classList.add("tripped", "scorched");
+  try {
+    localStorage.setItem(damageKey, "1");
+  } catch (error) {
+    console.warn("Could not save board damage", error);
+  }
   output.disabled = true;
   setTimeout(() => {
     bench.classList.remove("tripped");
@@ -41,16 +59,22 @@ function reading(range, unit) {
 }
 
 function update() {
-  let volts = enabled ? Math.min(voltage.valueAsNumber, current.valueAsNumber * loadOhms) : 0;
-  if (volts > tripVoltage) {
-    trip();
-    volts = 0;
+  const burned = bench.classList.contains("scorched");
+  let volts = enabled ? voltage.valueAsNumber : 0;
+  let amps = 0;
+  if (!burned) {
+    volts = Math.min(volts, current.valueAsNumber * loadOhms);
+    if (volts > tripVoltage) {
+      trip();
+      volts = 0;
+    }
+    amps = volts / loadOhms;
   }
   meter.hidden = false;
   meter.firstElementChild.textContent = volts.toFixed(3) + " V";
-  meter.lastElementChild.textContent = (volts / loadOhms).toFixed(3) + " A";
+  meter.lastElementChild.textContent = amps.toFixed(3) + " A";
   bench.classList.toggle("output-off", !enabled);
-  bench.classList.toggle("brownout", enabled && volts < brownoutVoltage);
+  bench.classList.toggle("brownout", enabled && !burned && volts < brownoutVoltage);
   bench.dispatchEvent(new Event("powerchange"));
   output.textContent = enabled ? "Output on" : "Output off";
   output.setAttribute("aria-pressed", enabled);
@@ -95,7 +119,6 @@ for (const range of [voltage, current]) {
 }
 output.onclick = () => {
   enabled = !enabled;
-  if (enabled) bench.classList.remove("scorched");
   update();
 };
 panel.onkeydown = event => {
