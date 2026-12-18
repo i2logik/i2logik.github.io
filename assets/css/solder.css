@@ -11,6 +11,7 @@
   -webkit-user-select: none;
 }
 .solder-board svg { display: block; width: 100%; height: 100%; }
+.solder-board, .solder-board .pad { cursor: url("../images/cursor-iron.svg") 2 62, crosshair; }
 .pad {
   position: absolute;
   background: none;
@@ -53,21 +54,20 @@
 .pad:nth-of-type(n+5) span { display: block; transform: scaleX(-1); }
 .pad:not(:disabled):hover::before, .pad.heating::before { box-shadow: 0 0 2cqw #ffb138; }
 .pad.heating::before { background: #ffe990; }
-.pad:disabled { cursor: default; }
-.pad:disabled::before { background: radial-gradient(ellipse at 45% 26%, #fff, #adbfc0 24%, #4f666a 60%,#e2e5de); box-shadow: 0 0 0 .45cqw #102f31; }
-.pad.cold::before { background: radial-gradient(circle,#899490,#48554e); }
-.pad.hot::before { background: #8e5528; box-shadow: 0 0 1cqw .65cqw #231710; }
+.pad.molten::before, .pad:disabled::before {
+  background: radial-gradient(ellipse at 45% 26%, #fff, #adbfc0 24%, #4f666a 60%,#e2e5de);
+  box-shadow: 0 0 0 .45cqw #102f31;
+}
+.pad.molten::before { box-shadow: 0 0 1.5cqw #ffae47; }
+.pad.hot::before { box-shadow: inset 0 0 1.2cqw #a45214, 0 0 1cqw .65cqw #542b11; }
 .iron-tip {
   position: absolute;
   pointer-events: none;
-  height: 6%;
-  width: 32%;
-  transform-origin: left center;
-  transform: translateY(-50%) rotate(-53deg);
-  background: linear-gradient(#444e51,#e7f5ff 29%,#858e91 53%,#353433);
-  clip-path: polygon(0 44%,28% 0,100% 0,100% 100%,28% 100%,0 56%);
+  width: clamp(64px, 22%, 112px);
+  aspect-ratio: 1;
+  transform: translate(-3.125%, -96.875%);
+  background: url("../images/cursor-iron.svg") center / contain no-repeat;
 }
-.iron-tip::after { content: ""; position: absolute; inset: 0 0 0 70%; background: repeating-linear-gradient(90deg,#171b21 0 7%,#444b51 7% 10%); }
 .solder-controls h3 { margin-top: 0; }
 .solder-controls p { font-size: 14px; }
 .heat { height: 10px; margin-block: 14px 10px; background: linear-gradient(to right,#526474 40%,#54e4ae 40% 75%,#ef7854 75%); border-radius: 3px; }
@@ -75,14 +75,10 @@
 .solder-count { display: flex; justify-content: space-between; font: 13px var(--mono); color: var(--muted); }
 #joint { display: block; min-height: 50px; font-size: 14px; padding-top: 10px; color: #ffcd89; }
 #solder .row { margin: 6px 0 13px; gap: 8px; }
-#solder-test { background: var(--accent); color: #04271f; font-weight: bold; }
 #solder details { color: var(--muted); font-size: 13px; }
 #solder summary { cursor: pointer; }
 #solder dl { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-family: var(--mono); }
 #solder dd { margin: 0; }
-#solder.testing #joint { color: var(--accent); }
-#solder.testing #solder-led { fill: #bdff9b; filter: drop-shadow(0 0 13px #6bff47); animation: blink-555 1.01178s steps(1) infinite; }
-@keyframes blink-555 { 53.42% { fill: #4a7460; filter: none; } }
 @media (max-width: 660px) and (orientation: portrait) {
   .solder-bench { grid-template-columns: 100%; gap: 20px; }
   .solder-controls h3 { margin-bottom: 5px; }

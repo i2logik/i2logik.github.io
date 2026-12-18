@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#75878e"/>
+      <stop offset=".3" stop-color="#f8fcff"/>
+      <stop offset=".54" stop-color="#acbec7"/>
+      <stop offset="1" stop-color="#465861"/>
+    </linearGradient>
+    <linearGradient id="grip" x2="0" y2="1">
+      <stop stop-color="#254b66"/>
+      <stop offset=".28" stop-color="#4789ad"/>
+      <stop offset=".6" stop-color="#1e577a"/>
+      <stop offset="1" stop-color="#102536"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 62) rotate(-45)" stroke="#101619" stroke-linejoin="round">
+    <path fill="url(#steel)" d="M0 0 9-2.6h8v-1h22v7H17v-1H9Z"/>
+    <path stroke="#fff" d="M0 0 9-1.7"/>
+    <rect x="26" y="-4.5" width="10" height="9" rx="1" fill="url(#steel)"/>
+    <path d="M28-4v8m3-8v8m3-8v8" stroke="#3c4851"/>
+    <rect x="36" y="-6" width="41" height="12" rx="3" fill="url(#grip)"/>
+    <rect x="38" y="-8" width="5" height="16" rx="1.5" fill="#ffac39"/>
+    <rect x="44" y="-6.8" width="19" height="13.6" rx="2" fill="#222c37"/>
+    <path stroke="#536370" stroke-width="1.6" d="M47-5v9m3-9v9m3-9v9m3-9v9m3-9v9"/>
+    <path d="M76-3h5l3 3-3 3h-5Z" fill="#202937"/>
+  </g>
+</svg>

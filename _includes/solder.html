@@ -60,7 +60,7 @@
           </g>
           <text x="467" y="317">C1</text><text x="467" y="380">C2</text><text x="329" y="60">C3</text>
           <rect x="41" y="334" width="56" height="30" rx="3" fill="#babfc1"/>
-          <rect id="solder-led" x="49" y="334" width="40" height="30" rx="3" fill="#4a7460"/>
+          <rect x="49" y="334" width="40" height="30" rx="3" fill="#4a7460"/>
           <path d="M54 334v30" stroke="#224939" stroke-width="4"/>
           <text x="61" y="322">D1</text>
         </g>
@@ -78,12 +78,11 @@
     </div>
     <div class="solder-controls">
       <h3>555 LED flasher</h3>
-      <p>Hold each pin. Release in the green band.</p>
+      <p>Hold each pin until the solder melts. Release in the green band.</p>
       <div class="heat"><span></span></div>
       <div class="solder-count"><output id="joint-count"></output><span>350 °C</span></div>
       <output id="joint" role="status"></output>
       <div class="row">
-        <button id="solder-test">Test circuit</button>
         <button id="solder-reset">Reset</button>
       </div>
       <details>
