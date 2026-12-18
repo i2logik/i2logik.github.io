@@ -2,6 +2,7 @@ export function device(type, number, x, y) {
   const name = type + " " + number;
   const node = { type, name, defaultName: name, x, y, gateway: "", ports: [], routes: [] };
   if (type === "AP") {
+    node.mode = "ap";
     node.ssid = "Lab-" + number;
     node.radio = true;
     node.isolated = false;
@@ -35,9 +36,22 @@ export function connect(port, peer) {
 }
 
 export function join(port, ap) {
+  if (ap.mode !== "ap" || port.node === ap) throw new Error("Incompatible access point.");
   const station = { node: ap, name: "Wi-Fi", wireless: true, get up() { return ap.radio; } };
   connect(port, station);
   ap.stations.push(station);
+}
+
+export function setStation(ap, station) {
+  if (station === (ap.mode === "sta")) return;
+  if (station) {
+    for (const port of [...ap.stations]) connect(port.peer, null);
+    ap.mode = "sta";
+    ap.ports.push({ node: ap, name: "wlan0", wireless: true, get up() { return ap.radio; }, peer: null });
+  } else {
+    connect(ap.ports.pop(), null);
+    ap.mode = "ap";
+  }
 }
 
 export function wirelessExample() {
@@ -75,6 +89,22 @@ export function dualExample() {
   return nodes;
 }
 
+export function bridgeExample() {
+  const nodes = wirelessExample();
+  const [client, wired, ap] = nodes;
+  const station = device("AP", 2, 15, 16);
+  setStation(station, true);
+  connect(client.ports[1], null);
+  client.ports[1].automatic = false;
+  client.ports[0].automatic = true;
+  client.y = 47;
+  ap.y = 16;
+  wired.y = 81;
+  connect(client.ports[0], station.ports[0]);
+  join(station.ports[1], ap);
+  return [...nodes, station];
+}
+
 export function example() {
   const left = device("Client", 1, 31, 81);
   const right = device("Client", 2, 69, 81);
@@ -100,10 +130,33 @@ export function example() {
   return [left, right, first, second, west, east];
 }
 
+export function backupExample() {
+  const [left, right, first, second] = example();
+  const backup = device("Router", 3, 50, 55);
+  left.x = first.x = 16;
+  right.x = second.x = 84;
+  for (const [index, router] of [first, second].entries()) {
+    const client = index === 0 ? left : right;
+    connect(router.ports[0], null);
+    connect(client.ports[0], router.ports[0]);
+    const subnet = "10.0." + (index + 1);
+    router.ports[2].address = subnet + ".1/30";
+    backup.ports[index].address = subnet + ".2/30";
+    connect(router.ports[2], backup.ports[index]);
+    router.routes.push({ network: router.routes[0].network, via: subnet + ".2", metric: 50 });
+    backup.routes.push({ network: "192.168." + (index + 1) + ".0/24", via: subnet + ".1" });
+  }
+  return [left, right, first, second, backup];
+}
+
 function ipv4(value) {
   const parts = value.split(".");
   if (parts.length !== 4 || parts.some(n => !/^(0|[1-9]\d{0,2})$/.test(n) || Number(n) > 255)) return null;
   return parts.reduce((ip, n) => ip * 256 + Number(n), 0);
+}
+
+function dotted(value) {
+  return [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join(".");
 }
 
 function prefix(address, network = false) {
@@ -115,7 +168,29 @@ function prefix(address, network = false) {
   if (network && value !== base) return null;
   if (!network && (value < 2 ** 24 || value >= 224 * 2 ** 24 ||
       (size > 2 && (value === base || value === base + size - 1)))) return null;
-  return { ip, bits: Number(bits), matches: n => n >= base && n < base + size };
+  return { ip, bits: Number(bits), network: dotted(base) + "/" + bits, matches: n => n >= base && n < base + size };
+}
+
+export function networks(node) {
+  const entries = [];
+  for (const port of node.ports) {
+    if (!port.up || !port.address) continue;
+    const subnet = prefix(port.address);
+    if (subnet) entries.push({ port, subnet });
+  }
+  return entries.sort((a, b) => b.subnet.bits - a.subnet.bits);
+}
+
+export function gateways(node) {
+  const hops = [];
+  for (const { port, subnet } of networks(node)) {
+    for (const { peer } of neighbours(port)) {
+      if (peer.node.type !== "Router") continue;
+      const ip = prefix(peer.address)?.ip;
+      if (ip && subnet.matches(ipv4(ip))) hops.push({ ip, name: peer.node.name, port: port.name });
+    }
+  }
+  return hops;
 }
 
 function clientPort(node, target) {
@@ -129,35 +204,34 @@ function clientPort(node, target) {
 
 function route(node, target, source) {
   const value = ipv4(target);
-  const ports = [];
   const client = node.type === "Client";
-  for (const port of client ? [source] : node.ports) {
-    if (!port.up || !port.address) continue;
-    const subnet = prefix(port.address);
-    if (!subnet) return { error: port.name + " needs a valid IPv4 address and prefix." };
-    ports.push({ port, subnet });
-  }
-  ports.sort((a, b) => b.subnet.bits - a.subnet.bits);
+  const ports = client ? [{ port: source, subnet: prefix(source.address) }] : networks(node);
   const direct = ports.find(entry => entry.subnet.matches(value));
-  let best = direct ? direct.subnet.bits : -1;
-  let via;
+  const matches = [];
   for (const row of node.routes) {
-    if (!row.network && !row.via) continue;
+    if (row.enabled === false || (!row.network && !row.via)) continue;
     const subnet = prefix(row.network, true);
     if (!subnet || ipv4(row.via) === null) return { error: "Check the route network and next hop." };
-    if (subnet.matches(value) && subnet.bits > best) {
-      via = row.via;
-      best = subnet.bits;
-    }
+    if (!subnet.matches(value) || (direct && subnet.bits <= direct.subnet.bits)) continue;
+    const exit = ports.find(entry => entry.subnet.matches(ipv4(row.via)));
+    matches.push({ row, exit, bits: subnet.bits, metric: row.metric ?? 10 });
   }
-  if (!via && direct) return { port: direct.port, next: target };
-  const next = via || (client ? source.gateway : node.gateway);
+  matches.sort((a, b) => b.bits - a.bits || a.metric - b.metric);
+  const active = matches.find(match => match.exit?.port.peer?.up);
+  if (!active && direct) {
+    return { port: direct.port, next: target, network: direct.subnet.network, kind: "Direct" };
+  }
+  const gateway = client ? source.gateway : node.gateway;
+  const chosen = active || (gateway ? null : matches[0]);
+  const next = chosen ? chosen.row.via : gateway;
   if (!next) return { error: "No route to " + target + ". Set a gateway or a matching route." };
   if (ipv4(next) === null) return { error: "Invalid gateway address." };
   if (ports.some(entry => entry.subnet.ip === next)) return { error: "The gateway is this device." };
   const exit = ports.find(entry => entry.subnet.matches(ipv4(next)));
   if (!exit) return { error: next + " is outside all enabled subnets." };
-  return { port: exit.port, next };
+  return chosen
+    ? { port: exit.port, next, network: chosen.row.network, metric: chosen.metric, kind: "Static" }
+    : { port: exit.port, next, network: "0.0.0.0/0", kind: "Default" };
 }
 
 export function isBridge(node) {
@@ -232,7 +306,7 @@ function lease(port) {
   used.add(gateway);
   const last = ipv4(end);
   for (let value = ipv4(start); value <= last; value++) {
-    const address = [24, 16, 8, 0].map(shift => (value >>> shift) & 255).join(".");
+    const address = dotted(value);
     if (used.has(address)) continue;
     port.address = address + "/" + subnet.bits;
     port.gateway = gateway;
@@ -269,7 +343,8 @@ export function checkNetwork(nodes) {
     const report = message => issues.add(node.name + " · " + message);
     if (node.type === "AP") {
       if (!node.radio) report("Radio is off.");
-      if (!node.ssid) report("Set a Wi-Fi name.");
+      if (node.mode === "ap" && !node.ssid) report("Set a Wi-Fi name.");
+      if (node.mode === "sta" && !node.ports[1].peer?.up) report("No wireless uplink.");
       if (!node.ports[0].up || !node.ports[0].peer?.up) report("No wired uplink.");
     }
     if (isBridge(node)) continue;
@@ -310,10 +385,11 @@ export function checkNetwork(nodes) {
       }
       continue;
     }
-    for (const entry of node.routes) {
+    const enabled = node.routes.filter(row => row.enabled !== false);
+    for (const entry of enabled) {
       if (!prefix(entry.network, true) || ipv4(entry.via) === null) report("Check the static route.");
     }
-    for (const hop of [node.gateway, ...node.routes.map(row => row.via)].filter(Boolean)) {
+    for (const hop of [node.gateway, ...enabled.map(row => row.via)].filter(Boolean)) {
       const out = node.ports.find(port => port.up && ipv4(hop) !== null && prefix(port.address)?.matches(ipv4(hop)));
       const error = checkHop(out, hop);
       if (error) report(error);
@@ -322,7 +398,7 @@ export function checkNetwork(nodes) {
   return [...issues];
 }
 
-function send(source, target, path) {
+function send(source, target, path, steps) {
   const visited = new Set();
   const destination = prefix(target.address).ip;
   let node = source.node;
@@ -330,7 +406,9 @@ function send(source, target, path) {
     if (visited.has(node)) return "Routing loop at " + node.name + ".";
     visited.add(node);
     if (node !== source.node && node.type !== "Router") return node.name + " cannot forward packets.";
-    const { port, next, error } = route(node, destination, source);
+    const decision = route(node, destination, source);
+    const { port, next, error } = decision;
+    steps.push({ node, ...decision });
     if (error) return node.name + " · " + error;
     const result = resolve(port, next);
     if (result.error) return node.name + " · " + result.error;
@@ -356,12 +434,14 @@ export function ping(source, target) {
   if (prefix(source.address).ip === prefix(target.address).ip) {
     return { request, reply, error: "Both endpoints have the same address." };
   }
-  let error = send(source, target, request);
+  const outbound = [];
+  const inbound = [];
+  let error = send(source, target, request, outbound);
   let returnPort = target;
   if (!error) {
     reply.push(target.node);
     if (target.node.type === "Client") returnPort = clientPort(target.node, prefix(source.address).ip);
-    error = send(returnPort, source, reply);
+    error = send(returnPort, source, reply, inbound);
   }
-  return { request, reply, error, source, returnPort };
+  return { request, reply, error, source, returnPort, outbound, inbound };
 }

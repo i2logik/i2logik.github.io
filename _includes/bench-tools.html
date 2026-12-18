@@ -7,22 +7,15 @@
     <div class="gauge"><output id="reading"></output></div>
   </div>
   <div class="row">
-    <button type="button" id="units">mm / in</button>
+    <div id="units" role="group" aria-label="Measurement unit">
+      <button type="button" aria-pressed="true">mm</button>
+      <button type="button" aria-pressed="false">in</button>
+      <button type="button" aria-pressed="false">px</button>
+    </div>
     <button type="button" id="zero">Zero</button>
     <button type="button" id="absolute">Absolute</button>
     <output id="calibration"></output>
     <label class="wide-scale"><input type="checkbox" id="full-scale">Full width</label>
-  </div>
-  <div class="row">
-    <button type="button" id="match-card" aria-expanded="false" aria-controls="card-scale">Set scale with a bank card</button>
-    <button type="button" id="default-scale" hidden>Reset scale</button>
-  </div>
-  <div id="card-scale" hidden>
-    <p>Fit the short edge of a bank card between the jaws.</p>
-    <div class="row">
-      <button type="button" id="calibrate">Use this width</button>
-      <button type="button" id="cancel-scale">Cancel</button>
-    </div>
   </div>
 </section>
 

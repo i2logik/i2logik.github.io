@@ -9,12 +9,59 @@ const computer = document.querySelector("#computer");
 const rooms = ["network", "bench", "boards", "printing"].map(id => document.getElementById(id));
 const panorama = document.querySelector(".panorama");
 const pc = document.querySelector("#terminal");
+const printArea = document.querySelector("#print");
+const printContext = printArea.getContext("2d");
+const printer = document.createElement("video");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let printerVisible = false;
+let printTime = 0;
 let yaw = 0;
 let tilt = 14;
 let day = false;
 let drag;
 let moved = false;
 let previousParent;
+
+printer.muted = true;
+printer.playsInline = true;
+printer.disablePictureInPicture = true;
+printer.disableRemotePlayback = true;
+
+function drawPrint() {
+  if (printer.readyState >= 2) printContext.drawImage(printer, 0, 0);
+  if (printer.requestVideoFrameCallback) printer.requestVideoFrameCallback(drawPrint);
+}
+if (printer.requestVideoFrameCallback) printer.requestVideoFrameCallback(drawPrint);
+else printer.ontimeupdate = drawPrint;
+
+function updatePrinter() {
+  const source = day ? printArea.dataset.src.replace("night", "day") : printArea.dataset.src;
+  if (printer.getAttribute("src") !== source) {
+    printContext.clearRect(0, 0, printArea.width, printArea.height);
+  }
+  if (!printerVisible || document.hidden || reducedMotion.matches || document.querySelector("dialog[open]")) {
+    printer.pause();
+    return;
+  }
+  if (printer.getAttribute("src") !== source) {
+    printTime = printer.currentTime;
+    printer.src = source;
+  }
+  if (printer.ended) return;
+  printer.play().catch(error => {
+    if (error.name !== "AbortError") console.warn("Printer animation unavailable", error);
+  });
+}
+
+printer.onloadedmetadata = () => {
+  if (printTime) printer.currentTime = Math.min(printTime, printer.duration - .05);
+};
+new IntersectionObserver(([entry]) => {
+  printerVisible = entry.isIntersecting;
+  updatePrinter();
+}).observe(printArea);
+document.addEventListener("visibilitychange", updatePrinter);
+reducedMotion.addEventListener("change", updatePrinter);
 
 function setLight() {
   const name = day ? "day" : "night";
@@ -23,6 +70,7 @@ function setLight() {
     image.src = (image.dataset.src || image.src).replace(/(night|day)\.webp/, name + ".webp");
   }
   lamp.setAttribute("aria-label", day ? "Switch to night" : "Switch to daylight");
+  updatePrinter();
 }
 
 function rotate(angle, animate = false, pitch = tilt) {
@@ -195,6 +243,8 @@ if (typeof dialog.showModal === "function") {
   window.addEventListener("resize", () => rotate(yaw));
   stage.classList.add("interactive");
   for (const modal of [dialog, computer]) {
+    modal.addEventListener("close", updatePrinter);
+    modal.addEventListener("toggle", updatePrinter);
     modal.querySelector(".close").onclick = closePanel;
     modal.oncancel = event => {
       event.preventDefault();

@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {% if page.lab %}
-      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+      <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
     {% endif %}
     {% include seo.html %}
     {% if page.sitemap == false %}<meta name="robots" content="{{ page.robots | default: 'noindex' }}">{% endif %}
     <link rel="icon" type="image/png" sizes="512x512" href="{{ site.logo | relative_url }}">
     <link rel="preload" href="{{ '/assets/fonts/geist.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/company.css' | relative_url }}?v={{ site.time | date: '%s' }}">
     {% if page.lab %}
       <link rel="stylesheet" href="{{ '/assets/lab/xterm.css' | relative_url }}?v=6.0.0">
-      {% assign styles = "lab,network,amp,desktop" | split: "," %}
+      {% assign styles = "lab,network,amp,desktop,solder" | split: "," %}
       {% for style in styles %}
       <link rel="stylesheet" href="{{ '/assets/css/' | append: style | append: '.css' | relative_url }}?v={{ site.time | date: '%s' }}">
       {% endfor %}
@@ -25,6 +25,11 @@
       <symbol id="arrow" viewBox="0 0 24 24">
         <path d="M3 12h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="2"/>
       </symbol>
+      {% if page.lab %}
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      {% endif %}
     </svg>
     <a class="skip" href="#main">Skip to content</a>
     {% unless page.lab %}
@@ -59,6 +64,7 @@
           <div>
             <p>{{ site.name }} is registered in England and Wales under company number {{ site.company_number }}.</p>
             <p>Registered office: {{ site.registered_office }}</p>
+            <p>© {{ site.time | date: '%Y' }} {{ site.copyright }}</p>
           </div>
           <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>

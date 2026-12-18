@@ -1,6 +1,7 @@
 import {
-  assignLeases, checkNetwork, connect, device, dualExample, example, isBridge, join, ping, wirelessExample
-} from "./routing.js?v=4";
+  assignLeases, backupExample, bridgeExample, checkNetwork, connect, device, dualExample, example,
+  gateways, isBridge, join, networks, ping, setStation, wirelessExample
+} from "./routing.js?v=5";
 
 const panel = document.querySelector("#netlab");
 const map = panel.querySelector("#net-map");
@@ -11,6 +12,10 @@ const nameError = panel.querySelector("#net-name-error");
 const ports = panel.querySelector("#net-ports");
 const gateway = panel.querySelector("#net-gateway");
 const routes = panel.querySelector("#net-routes");
+const tabs = panel.querySelector("#net-tabs");
+const mode = panel.querySelector("#net-mode");
+const files = panel.querySelector("#net-file");
+const upload = panel.querySelector("#net-open");
 const from = panel.querySelector("#net-from");
 const to = panel.querySelector("#net-to");
 const test = panel.querySelector("#net-ping");
@@ -108,6 +113,7 @@ function updateEndpoints() {
     : targets.findIndex(port => port.node !== origin);
   clearTest();
   check.disabled = !nodes.length;
+  files.querySelector('[value="png"]').disabled = !nodes.length;
   test.disabled = !targets.some(port => port.node !== origin);
 }
 
@@ -144,6 +150,29 @@ function runTest() {
     back.textContent = format(reversed, target, result.source) === reply
       ? "Reply returned along the same path." : "Reply · " + reply;
     status.append(back);
+  }
+  if (result.outbound) {
+    const details = document.createElement("details");
+    details.ontoggle = () => {
+      if (details.open) details.scrollIntoView({ block: "nearest" });
+    };
+    const summary = document.createElement("summary");
+    summary.textContent = "Routing decisions";
+    details.append(summary);
+    for (const [direction, steps] of [["Request", result.outbound], ["Reply", result.inbound]]) {
+      if (!steps.length) continue;
+      const heading = document.createElement("b");
+      heading.textContent = direction;
+      details.append(heading);
+      for (const step of steps) {
+        const item = document.createElement("div");
+        const metric = step.metric == null ? "" : " · metric " + step.metric;
+        const route = step.error || step.kind + " " + step.network + metric + " · " + step.port.name + " → " + step.next;
+        item.textContent = step.node.name + " · " + route;
+        details.append(item);
+      }
+    }
+    status.append(details);
   }
   drawLinks();
 }
@@ -183,10 +212,7 @@ function addIcon(node) {
   button.onlostpointercapture = () => { drag = null; };
   button.onclick = event => {
     if (event.detail && moved) return;
-    selected = node;
-    map.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", false);
-    button.setAttribute("aria-pressed", true);
-    inspect();
+    edit(node);
   };
 }
 
@@ -218,7 +244,10 @@ function updateLabels() {
     const up = node.ports.filter(port => port.up);
     const active = up.filter(port => port.peer?.up);
     const address = active.find(port => port.address)?.address || up.find(port => port.address)?.address;
-    if (node.type === "AP") label.textContent = node.radio ? node.ssid || "No SSID" : "Radio off";
+    if (node.type === "AP") {
+      const network = node.mode === "sta" ? "STA · " + (node.ports[1].peer?.node.ssid || "Offline") : node.ssid;
+      label.textContent = node.radio ? network || "No SSID" : "Radio off";
+    }
     else if (!up.length) label.textContent = "Down";
     else if (node.type === "Client" && active.length > 1) label.textContent = "LAN + Wi-Fi";
     else if (node.type === "Client" || node.type === "Server") label.textContent = address?.split("/")[0] || "No IP";
@@ -279,6 +308,36 @@ function showName() {
   nameError.hidden = true;
 }
 
+function view(name) {
+  settings.dataset.view = name;
+  for (const tab of tabs.children) tab.setAttribute("aria-pressed", name === tab.dataset.view);
+  if (name !== "routes") return;
+  const interfaces = networks(selected);
+  const local = interfaces.map(entry => entry.subnet.network);
+  panel.querySelector("#net-subnets").textContent = interfaces.map(({ port, subnet }) =>
+    port.name + " · " + subnet.network + (port.peer?.up ? "" : " · Link down")).join("\n") || "Set an interface address first.";
+  const remote = new Set(nodes.flatMap(networks).map(entry => entry.subnet.network).filter(net => !local.includes(net)));
+  panel.querySelector("#net-destinations").replaceChildren(...[...remote, "0.0.0.0/0"].map(net => new Option(net, net)));
+  const choices = gateways(selected).map(hop => new Option(hop.name + " · " + hop.port, hop.ip));
+  panel.querySelector("#net-hops").replaceChildren(...choices);
+}
+
+function edit(node) {
+  selected = node;
+  settings.dataset.view = "ports";
+  panel.classList.add("editing");
+  map.querySelectorAll(".net-device").forEach((button, i) => button.setAttribute("aria-pressed", node === nodes[i]));
+  inspect();
+  settings.scrollTop = 0;
+  panel.closest("dialog").scrollTop = 0;
+}
+
+for (const tab of tabs.children) tab.onclick = () => view(tab.dataset.view);
+panel.querySelector("#net-back").onclick = () => {
+  panel.classList.remove("editing");
+  panel.closest("dialog").scrollTop = 0;
+};
+
 function inspect() {
   settings.hidden = !selected;
   if (!selected) return;
@@ -287,7 +346,11 @@ function inspect() {
   ports.replaceChildren();
   const client = selected.type === "Client";
   const ap = selected.type === "AP";
+  const station = selected.mode === "sta";
   const bridge = isBridge(selected);
+  tabs.hidden = !selected.pool;
+  tabs.querySelector('[data-view="routes"]').hidden = selected.type !== "Router";
+  view(settings.dataset.view);
   for (const port of selected.ports) {
     const row = document.createElement("div");
     row.className = "net-port";
@@ -301,7 +364,8 @@ function inspect() {
     state.setAttribute("aria-pressed", port.up);
     state.textContent = port.name + (port.up ? " · Up" : " · Down");
     state.onclick = () => {
-      port.up = !port.up;
+      if (station && port.wireless) selected.radio = !selected.radio;
+      else port.up = !port.up;
       updateLabels();
       inspect();
     };
@@ -309,7 +373,7 @@ function inspect() {
     const cable = document.createElement("select");
     cable.setAttribute("aria-label", port.name + " connection");
     cable.add(new Option(port.peer ? "Disconnect" : port.wireless ? "Join Wi-Fi…" : "Connect to…"));
-    const peers = port.wireless ? nodes.filter(node => node.type === "AP")
+    const peers = port.wireless ? nodes.filter(node => node.mode === "ap" && node !== selected)
       : nodes.filter(node => node !== selected).flatMap(node => node.ports)
         .filter(other => !other.wireless && (!other.peer || other === port.peer));
     for (const peer of peers) {
@@ -333,13 +397,18 @@ function inspect() {
   }
   panel.querySelector("#net-radio").hidden = !ap;
   if (ap) {
+    mode.value = selected.mode;
+    ssid.parentElement.hidden = station;
+    isolation.parentElement.hidden = station;
     ssid.value = selected.ssid;
     radio.checked = selected.radio;
     isolation.checked = selected.isolated;
     const clients = selected.stations.map(port => port.peer.node.name);
-    panel.querySelector("#net-stations").textContent = clients.join(", ") || "No clients";
+    panel.querySelector("#net-stations").textContent = station
+      ? selected.ports[1].peer?.node.ssid || "Select an uplink on wlan0." : clients.join(", ") || "No clients";
   }
   gateway.hidden = bridge || client;
+  settings.classList.toggle("router", selected.type === "Router");
   const gatewayField = gateway.querySelector("input");
   gatewayField.value = selected.gateway;
   panel.querySelector("#net-server").hidden = !selected.pool;
@@ -354,12 +423,6 @@ function inspect() {
   showLeases();
   panel.querySelector("#net-static").hidden = selected.type !== "Router";
   routes.replaceChildren();
-  if (selected.routes.length) {
-    const labels = document.createElement("div");
-    labels.className = "net-route";
-    labels.innerHTML = "<span>Network / prefix</span><span>Next hop</span>";
-    routes.append(labels);
-  }
   for (const route of selected.routes) {
     const row = document.createElement("div");
     row.className = "net-route";
@@ -371,13 +434,41 @@ function inspect() {
       inspect();
       clearTest();
     };
-    row.append(field("Destination network", route, "network", "Network / prefix"),
-      field("Next hop", route, "via", "Next hop"), remove);
+    const network = field("Destination network", route, "network", "192.168.2.0/24");
+    const via = field("Next hop", route, "via", "10.0.0.2");
+    network.setAttribute("list", "net-destinations");
+    via.setAttribute("list", "net-hops");
+    via.inputMode = "decimal";
+    const metric = document.createElement("input");
+    metric.type = "number";
+    metric.min = 0;
+    metric.max = 65535;
+    metric.value = route.metric ?? 10;
+    metric.oninput = () => {
+      if (metric.validity.valid && metric.value) route.metric = metric.valueAsNumber;
+      clearTest();
+    };
+    metric.onchange = () => { metric.value = route.metric ?? 10; };
+    const enabled = document.createElement("input");
+    enabled.type = "checkbox";
+    enabled.checked = route.enabled !== false;
+    enabled.onchange = () => {
+      route.enabled = enabled.checked;
+      clearTest();
+    };
+    for (const [label, input] of [["Destination", network], ["Next hop", via], ["Metric", metric], ["Enabled", enabled]]) {
+      const control = document.createElement("label");
+      control.append(label, input);
+      row.append(control);
+    }
+    row.append(remove);
     routes.append(row);
   }
 }
 
 function render() {
+  panel.classList.remove("editing");
+  settings.dataset.view = "ports";
   map.querySelectorAll(".net-device").forEach(button => button.remove());
   panel.querySelector("#net-empty").hidden = nodes.length > 0;
   for (const node of nodes) addIcon(node);
@@ -403,6 +494,7 @@ function add(type) {
   selected = device(type, number, slots[0].x, slots[0].y);
   nodes.push(selected);
   render();
+  edit(selected);
 }
 
 deviceName.onfocus = () => {
@@ -423,9 +515,15 @@ ssid.oninput = () => {
   selected.ssid = ssid.value.trim();
   updateLabels();
 };
+mode.onchange = () => {
+  setStation(selected, mode.value === "sta");
+  updateLabels();
+  inspect();
+};
 radio.onchange = () => {
   selected.radio = radio.checked;
   updateLabels();
+  inspect();
 };
 isolation.onchange = () => {
   selected.isolated = isolation.checked;
@@ -465,16 +563,20 @@ panel.querySelector("#net-delete").onclick = () => {
 for (const button of panel.querySelectorAll("[data-add]")) {
   button.onclick = () => add(button.dataset.add);
 }
+panel.querySelector("#net-add").onchange = event => {
+  if (event.target.value) add(event.target.value);
+  event.target.value = "";
+};
 panel.querySelector("#net-clear").onclick = () => {
   nodes = [];
   selected = null;
   render();
 };
 panel.querySelector("#net-wifi").onclick = async () => {
-  const point = selected?.type === "AP" ? selected : selected?.ports.find(port => port.wireless)?.peer?.node;
+  const point = selected?.mode === "ap" ? selected : selected?.ports.find(port => port.wireless)?.peer?.node;
   try {
     const { openWifi } = await import("./wifi.js?v=1");
-    if (panel.closest("dialog[open]")) openWifi(point?.ssid ?? nodes.find(node => node.type === "AP")?.ssid ?? "");
+    if (panel.closest("dialog[open]")) openWifi(point?.ssid ?? nodes.find(node => node.mode === "ap")?.ssid ?? "");
   } catch (error) {
     clearTest();
     status.textContent = "Could not load the QR tool. Reload the page and try again.";
@@ -496,13 +598,42 @@ check.onclick = () => {
 };
 examples.onchange = () => {
   if (!examples.value) return;
-  const load = { wifi: wirelessExample, dual: dualExample, routed: example };
+  const load = { wifi: wirelessExample, dual: dualExample, routed: example, backup: backupExample, bridge: bridgeExample };
   nodes = load[examples.value]();
   examples.value = "";
   selected = nodes[0];
   render();
 };
 compact.addEventListener("change", updateEndpoints);
+files.onchange = async () => {
+  const action = files.value;
+  files.value = "";
+  if (!action) return;
+  if (action === "open") return upload.click();
+  try {
+    const { download, downloadMap, saveNetwork } = await import("./network-file.js");
+    if (action === "png") await downloadMap(panel, nodes);
+    else download(new Blob([saveNetwork(nodes)], { type: "application/json" }), "network.json");
+  } catch (error) {
+    status.textContent = "Could not export the network.";
+    console.error(error);
+  }
+};
+upload.onchange = async () => {
+  const file = upload.files[0];
+  if (!file) return;
+  upload.value = "";
+  try {
+    const { openNetwork } = await import("./network-file.js");
+    if (file.size > 1024 * 1024) throw new Error("Network file exceeds 1 MB.");
+    nodes = openNetwork(await file.text());
+    selected = nodes[0];
+    render();
+  } catch (error) {
+    status.textContent = "Choose a network JSON file under 1 MB.";
+    console.error(error);
+  }
+};
 from.onchange = clearTest;
 to.onchange = clearTest;
 test.onclick = runTest;

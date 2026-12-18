@@ -1,4 +1,4 @@
-import { disconnect, openSerial, resetSerial, syncSerial } from "./serial.js?v=4";
+import { disconnect, openSerial } from "./serial.js?v=7";
 import { stopPlayer } from "./player.js";
 
 const computer = document.querySelector("#computer");
@@ -10,6 +10,9 @@ const browser = document.querySelector("#browser");
 const serial = document.querySelector("#serial");
 const player = document.querySelector("#player");
 const frame = browser.querySelector("iframe");
+const expand = browser.querySelector(".expand-site");
+const scrollbar = browser.querySelector(".site-scroll");
+const scrollPosition = scrollbar.querySelector("input");
 const site = "i2logik.com" + frame.getAttribute("src");
 const address = document.querySelector("#address");
 const back = document.querySelector("#back");
@@ -46,6 +49,7 @@ function navigate(hash, record) {
   back.disabled = index === 0;
   forward.disabled = index >= pages.length - 1;
   address.textContent = site + (hash === "#top" ? "" : hash);
+  expand.hash = hash === "#top" ? "" : hash;
   frame.contentWindow.scrollTo({ top: hash === "#top" ? 0 : target.offsetTop });
 }
 
@@ -58,10 +62,32 @@ function loadSite() {
   frame.contentWindow.location.replace(frame.src);
 }
 
+const siteSize = new ResizeObserver(() => {
+  const page = frame.contentDocument?.documentElement;
+  if (!page?.clientHeight) return;
+  const size = scrollPosition.clientHeight * page.clientHeight / page.scrollHeight;
+  scrollPosition.style.setProperty("--thumb", Math.max(22, size) + "px");
+  scrollPosition.max = page.scrollHeight - page.clientHeight;
+  scrollPosition.value = page.scrollTop;
+});
+scrollPosition.oninput = () => frame.contentWindow.scrollTo({ top: scrollPosition.valueAsNumber, behavior: "instant" });
+scrollbar.firstElementChild.onclick = () => frame.contentWindow.scrollBy({ top: -64, behavior: "instant" });
+scrollbar.lastElementChild.onclick = () => frame.contentWindow.scrollBy({ top: 64, behavior: "instant" });
+scrollbar.onwheel = event => {
+  if (event.ctrlKey) return;
+  event.preventDefault();
+  const step = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? frame.clientHeight : 1;
+  frame.contentWindow.scrollBy({ top: event.deltaY * step, behavior: "instant" });
+};
+
 function setupSite() {
   const doc = frame.contentDocument;
   if (!doc?.querySelector(".hero") || doc.documentElement.classList.contains("in-workstation")) return;
   doc.documentElement.classList.add("in-workstation");
+  siteSize.disconnect();
+  siteSize.observe(frame);
+  siteSize.observe(doc.body);
+  doc.addEventListener("scroll", () => { scrollPosition.value = doc.documentElement.scrollTop; });
   doc.querySelector(".lab-link").remove();
   doc.querySelector("#about a").target = "_blank";
   doc.querySelector("#about a").rel = "noopener noreferrer";
@@ -102,7 +128,6 @@ function launch(app) {
   if (app !== "audio") {
     browser.hidden = app !== "web";
     serial.hidden = app !== "serial";
-    if (serial.hidden) syncSerial();
   }
   player.hidden = app !== "audio";
   for (const [win, task] of taskButtons) {
@@ -169,7 +194,7 @@ for (const [win, task] of taskButtons) {
     maximise.onclick = () => {
       win.removeAttribute("style");
       const large = win.classList.toggle("maximised");
-      const name = win === browser ? "browser" : "serial terminal";
+      const name = win === browser ? "browser" : win === player ? "player" : "serial terminal";
       maximise.setAttribute("aria-label", (large ? "Restore " : "Maximise ") + name);
     };
     win.querySelector(".titlebar").ondblclick = event => {
@@ -180,13 +205,13 @@ for (const [win, task] of taskButtons) {
   win.querySelector("[data-close]").onclick = () => {
     minimise();
     task.hidden = true;
+    if (win === serial) return;
     win.removeAttribute("style");
     if (win === browser) {
       pages = [];
       frame.contentWindow.location.replace("about:blank");
     }
     if (win === player) stopPlayer();
-    if (win === serial) resetSerial();
   };
 }
 
@@ -200,14 +225,12 @@ window.addEventListener("pagehide", () => {
 });
 
 function updateVisibility() {
-  syncSerial();
   clearInterval(clockTimer);
-  if (!computer.open || document.hidden) {
-    stopPlayer();
-  } else {
-    updateClock();
-    clockTimer = setInterval(updateClock, 10000);
-  }
+  if (!computer.open || document.hidden) stopPlayer();
+  if (document.hidden) return;
+  if (computer.open && !serial.hidden && player.hidden) openSerial();
+  updateClock();
+  clockTimer = setInterval(updateClock, 10000);
 }
 
 computer.addEventListener("open", updateVisibility);

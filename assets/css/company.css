@@ -297,10 +297,21 @@ footer a svg { transform: rotate(-90deg); }
   a, a svg { transition: none; }
 }
 
+.in-workstation { scrollbar-width: none; }
+.in-workstation::-webkit-scrollbar { display: none; }
 @media (min-width: 821px) {
   .in-workstation .bar { min-height: 60px; }
   .in-workstation .hero .wrap { min-height: calc(100svh - 61px); padding-block: 24px; }
   .in-workstation h1 { font-size: min(6vw, 11vh); }
+}
+@media (min-width: 440px) and (max-height: 350px) {
+  .in-workstation .bar { min-height: 48px; }
+  .in-workstation .brand img { width: 80px; height: auto; }
+  .in-workstation .hero .wrap { min-height: calc(100svh - 49px); padding-block: 10px; align-items: center; }
+  .in-workstation .hero::before { mask-image: linear-gradient(90deg, transparent, black); }
+  .in-workstation .intro { display: flex; align-items: center; gap: 6vw; }
+  .in-workstation h1 { font-size: clamp(20px, min(5vw, 16vh), 42px); margin: 0; }
+  .in-workstation .button { padding: 10px 14px; }
 }
 @media (max-width: 335px) {
   .bar:has(nav) { flex-direction: column; justify-content: center; padding-top: 8px; }

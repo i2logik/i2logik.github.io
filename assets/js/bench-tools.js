@@ -2,18 +2,13 @@ const caliper = document.querySelector(".caliper-body");
 const left = document.querySelector(".fixed");
 const right = document.querySelector(".moving");
 const reading = document.querySelector("#reading");
-const matchCard = document.querySelector("#match-card");
-const cardScale = document.querySelector("#card-scale");
-const resetScale = document.querySelector("#default-scale");
-const cardWidthMm = 53.98;
+const units = document.querySelectorAll("#units button");
 const calibration = document.querySelector("#calibration");
 const scale = caliper.querySelector("canvas");
-const defaultScale = 96 / 25.4;
-let pixelsPerMm = defaultScale;
-let calibrated = false;
-let calibratedZoom;
-const zoom = () => devicePixelRatio * (window.visualViewport?.scale || 1);
-let inches = false;
+let screenKey;
+let pixelsPerInch;
+let pixelsPerMm;
+let unit = "mm";
 let origin = null;
 let start = 0;
 let end;
@@ -27,21 +22,37 @@ function drawScale() {
   context.font = "11px monospace";
   context.fillStyle = "#323639";
   context.textAlign = "center";
-  const step = Math.max(1, Math.ceil(3 / pixelsPerMm));
-  for (let mm = 0; mm * pixelsPerMm <= width - start; mm += step) {
-    const x = start + mm * pixelsPerMm;
-    const major = mm % (10 * step) === 0;
-    context.fillRect(x, 2, 1, major ? 22 : mm % (5 * step) === 0 ? 16 : 10);
-    if (major) context.fillText(mm, x, 39);
+  let interval = 50;
+  let spacing = 1;
+  if (unit === "mm") {
+    spacing = pixelsPerMm;
+    interval = 10 * Math.max(1, Math.ceil(3 / spacing));
+  } else if (unit === "in") {
+    spacing = pixelsPerMm * 25.4;
+    interval = Math.max(1, Math.ceil(48 / spacing));
+  }
+  const divisions = unit === "in" ? 16 : 10;
+  const step = interval * spacing / divisions;
+  for (let tick = 0; tick * step <= width - start; tick++) {
+    const x = start + tick * step;
+    const major = tick % divisions === 0;
+    context.fillRect(x, 2, 1, major ? 22 : tick % (divisions / 2) === 0 ? 16 : 10);
+    if (!major || tick === 0) continue;
+    const label = String(tick / divisions * interval);
+    const half = context.measureText(label).width / 2;
+    if (x + half > width || (x + half > end && x - half < end + 32)) continue;
+    context.fillText(label, x, 39);
   }
 }
 
 function measure() {
-  const value = ((end - start) / pixelsPerMm - (origin ?? 0)) / (inches ? 25.4 : 1);
-  const unit = inches ? " in" : " mm";
-  reading.textContent = cardScale.hidden ? value.toFixed(inches ? 3 : 1) + unit : "CARD";
-  calibration.textContent = [origin === null ? "" : "Relative", calibrated ? "" : "Estimate"].filter(Boolean).join(" · ");
-  resetScale.hidden = !calibrated || !cardScale.hidden;
+  const gap = end - start - (origin ?? 0);
+  const estimate = unit !== "px" && !pixelsPerInch;
+  let value = Math.round(gap);
+  if (unit === "mm") value = (gap / pixelsPerMm).toFixed(1);
+  if (unit === "in") value = (gap / pixelsPerMm / 25.4).toFixed(estimate ? 2 : 3);
+  reading.textContent = (estimate ? "≈" : "") + value + " " + unit;
+  calibration.textContent = origin === null ? "" : "Relative";
   caliper.style.setProperty("--opening", end + "px");
   left.style.left = start + "px";
   right.style.left = end + "px";
@@ -51,9 +62,8 @@ function measure() {
   right.setAttribute("aria-valuemax", caliper.clientWidth);
   right.setAttribute("aria-valuenow", end);
   for (const jaw of [left, right]) {
-    jaw.setAttribute("aria-valuetext", cardScale.hidden ? reading.textContent : Math.round(end - start) + " pixels");
+    jaw.setAttribute("aria-valuetext", reading.textContent.replace("≈", "Approximately "));
   }
-  document.querySelector("#calibrate").disabled = start === end;
   drawScale();
 }
 
@@ -89,79 +99,67 @@ for (const jaw of [left, right]) {
 }
 
 document.querySelector("#zero").onclick = () => {
-  origin = (end - start) / pixelsPerMm;
+  origin = end - start;
   measure();
 };
 document.querySelector("#absolute").onclick = () => {
   origin = null;
   measure();
 };
-document.querySelector("#units").onclick = () => {
-  inches = !inches;
-  measure();
-};
-function setCardMode(active) {
-  cardScale.hidden = !active;
-  matchCard.parentElement.hidden = active;
-  matchCard.setAttribute("aria-expanded", active);
-  calibration.hidden = active;
-  scale.hidden = active;
-  for (const button of calibration.parentElement.querySelectorAll("button")) button.disabled = active;
-  measure();
-  if (active) right.focus();
-  else matchCard.focus();
+function selectUnit(name) {
+  unit = name;
+  for (const button of units) button.setAttribute("aria-pressed", button.textContent === unit);
 }
-matchCard.onclick = () => setCardMode(true);
-document.querySelector("#cancel-scale").onclick = () => setCardMode(false);
-document.querySelector("#calibrate").onclick = () => {
-  if (start === end) return;
-  pixelsPerMm = (end - start) / cardWidthMm;
-  calibrated = true;
-  calibratedZoom = zoom();
-  origin = null;
-  setCardMode(false);
-  try {
-    localStorage.setItem("caliper", JSON.stringify({ pixelsPerMm, zoom: calibratedZoom }));
-  } catch {
-    calibration.textContent = "Scale saved for this session only.";
-  }
-};
-resetScale.onclick = () => {
-  pixelsPerMm = defaultScale;
-  calibrated = false;
-  origin = null;
-  measure();
-  try {
-    localStorage.removeItem("caliper");
-  } catch {
-    calibration.textContent = "Reset for this session only.";
-  }
-};
+for (const button of units) {
+  button.onclick = () => {
+    selectUnit(button.textContent);
+    measure();
+  };
+}
 
-try {
-  const saved = JSON.parse(localStorage.getItem("caliper"));
-  if (saved?.zoom === zoom() && Number.isFinite(saved.pixelsPerMm) && saved.pixelsPerMm > 0) {
-    pixelsPerMm = saved.pixelsPerMm;
-    calibratedZoom = saved.zoom;
-    calibrated = true;
+function loadScreen() {
+  const side = screen.availLeft ?? screen.left ?? 0;
+  const top = screen.availTop ?? screen.top ?? 0;
+  const key = "caliper:" + [side, top, Math.max(screen.width, screen.height), Math.min(screen.width, screen.height)].join(":");
+  if (screenKey === key) return;
+  const first = !screenKey;
+  screenKey = key;
+  pixelsPerInch = null;
+  origin = null;
+  const ppi = Number(new URLSearchParams(location.search).get("ppi"));
+  if (first && location.hash === "#caliper" && ppi >= 10 && ppi <= 2000) {
+    pixelsPerInch = ppi;
+    try {
+      localStorage.setItem(key, JSON.stringify({ ppi }));
+    } catch (error) {
+      console.warn("Screen scale could not be saved", error);
+    }
+  } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      if (Number.isFinite(saved?.ppi) && saved.ppi >= 10 && saved.ppi <= 2000) pixelsPerInch = saved.ppi;
+    } catch (error) {
+      console.warn("Screen scale could not be loaded", error);
+    }
   }
-} catch {
-  calibrated = false;
 }
+
 function resizeCaliper() {
-  if (calibrated && zoom() !== calibratedZoom) {
-    calibrated = false;
-    origin = null;
-    pixelsPerMm = defaultScale;
-  }
   if (!caliper.clientWidth) return;
+  loadScreen();
+  const zoom = window.visualViewport?.scale || 1;
+  const cssPixelsPerInch = pixelsPerInch ? pixelsPerInch / devicePixelRatio : 96;
+  pixelsPerMm = cssPixelsPerInch / (25.4 * zoom);
   end = Math.min(caliper.clientWidth, end ?? 50 * pixelsPerMm);
   start = Math.min(start, end);
   measure();
 }
+
 new ResizeObserver(resizeCaliper).observe(caliper);
 window.visualViewport?.addEventListener("resize", resizeCaliper);
 window.addEventListener("resize", resizeCaliper);
+window.addEventListener("focus", resizeCaliper);
+caliper.addEventListener("pointerdown", resizeCaliper, true);
 
 const portfolio = document.querySelector("#portfolio");
 const previous = document.querySelector("#prev");

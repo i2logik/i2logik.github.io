@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { assignLeases, checkNetwork, connect, device, dualExample, example, join, ping, wirelessExample } from "../../assets/js/routing.js";
+import { assignLeases, backupExample, bridgeExample, checkNetwork, connect, device, dualExample, example, gateways, join, ping, setStation, wirelessExample } from "../../assets/js/routing.js";
+import { openNetwork, saveNetwork } from "../../assets/js/network-file.js";
 
 test("a ping crosses two routed networks in both directions", () => {
   const [a, b, first, second, west, east] = example();
@@ -256,4 +257,87 @@ test("gateways belong to their interface and the longest local prefix wins", () 
   assert.equal(ping(client, server.ports[0]).source, wifi);
   ethernet.address = wifi.address;
   assert.match(checkNetwork(nodes).join(" "), /Duplicate address/);
+});
+
+test("ping reports the chosen network and gateway in both directions", () => {
+  const [a, b, first, second] = example();
+  const result = ping(a, b.ports[0]);
+  assert.deepEqual(result.outbound.map(row => row.kind), ["Default", "Static", "Direct"]);
+  assert.equal(result.outbound[1].network, "192.168.2.0/24");
+  assert.equal(result.outbound[1].port, first.ports[1]);
+  assert.equal(result.outbound[1].next, "10.0.0.2");
+  assert.equal(result.inbound[1].node, second);
+  assert.equal(result.inbound[1].next, "10.0.0.1");
+  assert.deepEqual(gateways(first), [{ ip: "10.0.0.2", name: "Router 2", port: "eth1" }]);
+});
+
+test("a lower metric wins only for equal prefixes", () => {
+  const [a, b, first, second, backup] = backupExample();
+  const run = () => ping(a, b.ports[0]);
+  assert.deepEqual(run().request, [a, first, second, b]);
+  first.routes[1].metric = 5;
+  assert.deepEqual(run().request, [a, first, backup, second, b]);
+  assert.deepEqual(run().reply, [b, second, first, a]);
+  first.routes[0].network = "192.168.2.10/32";
+  assert.deepEqual(run().request, [a, first, second, b]);
+  first.routes[0].enabled = false;
+  assert.equal(run().outbound[1].metric, 5);
+});
+
+test("a backup path takes over when the primary link fails", () => {
+  const nodes = backupExample();
+  const [a, b, first, second, backup] = nodes;
+  assert.deepEqual(checkNetwork(nodes), []);
+  second.ports[1].up = false;
+  const result = ping(a, b.ports[0]);
+  assert.deepEqual(result.request, [a, first, backup, second, b]);
+  assert.deepEqual(result.reply, [...result.request].reverse());
+  assert.equal(result.error, "");
+  first.ports[2].up = false;
+  assert.ok(ping(a, b.ports[0]).error);
+});
+
+test("a station bridges Ethernet to Wi-Fi for DHCP and routed traffic", () => {
+  const nodes = bridgeExample();
+  const [client, wired, ap, , , server, station] = nodes;
+  assignLeases(nodes);
+  assert.equal(client.ports[0].server, server);
+  assert.deepEqual(checkNetwork(nodes), []);
+  assert.deepEqual(ping(client, wired.ports[0]).request.slice(0, 3), [client, station, ap]);
+  station.radio = false;
+  assignLeases(nodes);
+  assert.match(client.ports[0].leaseError, /No DHCP/);
+  station.radio = true;
+  setStation(ap, true);
+  assert.equal(station.ports[1].peer, null);
+  assert.throws(() => join(station.ports[1], ap), /Incompatible/);
+  setStation(ap, false);
+  join(station.ports[1], ap);
+  assignLeases(nodes);
+  assert.equal(ping(client, wired.ports[0]).error, "");
+});
+
+test("saved networks restore wiring, station mode, routes and DHCP leases", () => {
+  for (const build of [example, backupExample, bridgeExample, wirelessExample, dualExample]) {
+    const nodes = build();
+    nodes[0].name = "Workbench";
+    if (build === backupExample) nodes[2].routes[0].enabled = false;
+    assignLeases(nodes);
+    const restored = openNetwork(saveNetwork(nodes));
+    assignLeases(restored);
+    assert.equal(restored[0].name, "Workbench");
+    assert.deepEqual(checkNetwork(restored), []);
+    const result = ping(restored[0], restored[1].ports[0]);
+    assert.equal(result.error, "");
+    if (build === backupExample) assert.equal(result.outbound[1].metric, 50);
+  }
+});
+
+test("a bad device type or inconsistent cable is rejected before import", () => {
+  const file = JSON.parse(saveNetwork(example()));
+  file.devices[0].type = "Unknown";
+  assert.throws(() => openNetwork(JSON.stringify(file)), /Invalid/);
+  file.devices[0].type = "Client";
+  file.devices[0].ports[0].link = [1, 0];
+  assert.throws(() => openNetwork(JSON.stringify(file)), /Invalid/);
 });

@@ -11,6 +11,7 @@ let stopped = false;
 let timer;
 let ready = false;
 let writing = false;
+let writeDelay = 0;
 let tail = "";
 
 const env = {
@@ -48,7 +49,7 @@ function tick() {
       input.shift();
       idleTicks = 0;
     }
-  } while (!idle && !stopped && output.length < 4096 && performance.now() < end);
+  } while (!idle && !stopped && output.length < (ready ? 4096 : 512) && performance.now() < end);
   if (output) {
     if (!ready) {
       if (!tail) postMessage({ started: true });
@@ -58,6 +59,7 @@ function tick() {
       tail = tail.slice(-32);
     }
     writing = true;
+    writeDelay = ready ? 10 : output.length * 10000 / 115200;
     const bytes = Uint8Array.from(output, char => char.charCodeAt(0));
     port.postMessage(bytes, [bytes.buffer]);
     output = "";
@@ -69,7 +71,7 @@ function tick() {
 function consoleMessage({ data }) {
   if (data.flushed && writing) {
     writing = false;
-    if (!paused) timer = setTimeout(tick, ready ? 10 : 0);
+    if (!paused) timer = setTimeout(tick, writeDelay);
   }
   if (typeof data.input === "string" && ready && !paused && input.length < 4096) {
     input.push(...encoder.encode(data.input.slice(0, 4096 - input.length)));

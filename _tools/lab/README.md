@@ -4,11 +4,16 @@ GitHub Pages serves the files in `assets/lab` directly. In Serial, select
 `/dev/ttyUSB0 · Devboard` and press Connect. The virtual USB adapter needs
 no hardware or browser permission. It stays connected if the board loses power.
 
-Minimising Serial or returning to the room pauses Linux. Disconnecting,
-closing Serial or losing board power discards the guest and its files.
-The simulated board needs at least 4.5 V. The supply trips above 6 V.
-The console stays silent without board power. Restoring power boots Linux
-if the adapter is still connected.
+Linux starts on the first connection with board power. Closing Serial or
+returning to the room leaves the port open. Disconnect releases the port
+and leaves the board running. A hidden browser tab pauses Linux.
+
+The simulation uses the 2.7 to 5.5 V range in the
+[Uno R3 datasheet](https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf).
+Below 2.7 V the board loses power and its temporary files. Above 5.5 V the
+simulated supply trips and the board burns out. The damaged board draws no
+current and cannot boot. Reloading the lab starts a fresh board at 5 V.
+The console retains earlier output across power cycles.
 
 ## Rebuild
 
